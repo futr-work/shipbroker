@@ -133,18 +133,31 @@ cd shipbroker
 
 # 3. Verify pre-flight Sea Trials & launch (delegates to `sy` runtime when installed)
 ./bin/shipbroker launch .harbor/tugboat-pr-babysitter --dry-run
+
+# 4. Generate a brand-new Ship from plain English (CLI or open site/maker.html)
+./bin/shipbroker make "Qualify inbound leads with regulated tenant privacy and human approval" --out ./my-new-ship
+
+# 5. Benchmark any Ship side-by-side across multiple model bindings
+./bin/shipbroker benchmark @futr-work/tugboat-pr-babysitter \
+  --binding fast-cloud/fast-model \
+  --binding frontier-cloud/builder-model \
+  --binding local-runtime/open-weights
 ```
 
-Run the full Classification Society validator + test suite:
+Run the full Classification Society validator, signed registry verification, and test suite:
 ```bash
 python3 conformance/classify.py examples/* --run-sea-trials
+./bin/shipbroker registry verify
 python3 -m unittest discover -s tests -v
 ```
 
 ---
 
-## Reference Fleet & Further Reading
+## Web Directory, Ship Maker & Further Reading
 
+- **[`site/index.html`](site/index.html)** & **[`site/registry.json`](site/registry.json)** — Static Shipbroker Web Directory + deterministic signed JSON registry index (regenerate with `./bin/shipbroker registry build`)
+- **[`site/maker.html`](site/maker.html)** — Browser-ready Interactive Ship Maker (plain English → `classify.py`-compliant `.zip` blueprint)
+- **[`docs/PARTNER-PROGRAM.md`](docs/PARTNER-PROGRAM.md)** — **Certified Harbor Partners** agency kit (100% setup fees, >=50% commercial builder share, recurring channel commissions)
 - **[`examples/`](examples/)** — All **12 free, CI-verified Standard Open-Source Ships** covering Stages 1–6 of the Shipyard pipeline
 - **[`rfcs/0001-shipbroker-standard.md`](rfcs/0001-shipbroker-standard.md)** — Full RFC-0001 specification
 - **[`docs/BUSINESS-MODEL.md`](docs/BUSINESS-MODEL.md)** — Open-source core vs. commercial Shipbroker & Harbor business model

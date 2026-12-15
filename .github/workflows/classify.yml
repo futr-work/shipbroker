@@ -17,6 +17,8 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Classify all example ships and run offline Sea Trials
         run: python3 conformance/classify.py examples/* --run-sea-trials
+      - name: Verify signed registry index matches examples
+        run: ./bin/shipbroker registry verify
       - name: Validate JSON schemas and taxonomy are valid JSON
         run: |
           python3 -c "
