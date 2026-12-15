@@ -17,7 +17,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from conformance.benchmark import render_markdown_report, run_benchmark
 from conformance.classify import classify_package, load_manifest
+from conformance.maker import generate_ship_blueprint
+from conformance.registry import verify_registry_index, write_static_directory
 
 DEFAULT_MODELS = {
     "fast": "your-fast-model (e.g. flash / mini / local)",
@@ -171,6 +174,136 @@ def cmd_launch(args: argparse.Namespace) -> int:
     return proc.returncode
 
 
+def cmd_make(args: argparse.Namespace) -> int:
+    description = args.description
+    if not description:
+        if not sys.stdin.isatty() and not args.interactive:
+            print("[ERROR] Provide a plain-English description or run with --interactive.")
+            return 1
+        print("Shipbroker Interactive Ship Maker", file=sys.stderr)
+        print("---------------------------------", file=sys.stderr)
+        description = input("What should your Ship do (plain English)? ").strip()
+        if not description:
+            print("[ERROR] Description is required.")
+            return 1
+        if not args.vessel_class:
+            vc = input("Vessel class [Enter to auto-detect]: ").strip()
+            if vc:
+                args.vessel_class = vc
+        if not args.containment:
+            ct = input("Containment (standard|regulated|airgapped) [Enter to auto-detect]: ").strip()
+            if ct:
+                args.containment = ct
+
+    out_dir = Path(args.out).resolve() if args.out else None
+    try:
+        result = generate_ship_blueprint(
+            description,
+            out_dir=out_dir,
+            ship_id=args.ship_id,
+            vessel_class=args.vessel_class,
+            containment=args.containment,
+            trigger=args.trigger,
+            gate_mode=args.gate_mode,
+            sync_topology=args.sync,
+            org_handle=args.org,
+            pricing_model=args.pricing,
+        )
+    except Exception as exc:
+        print(f"[ERROR] {exc}")
+        return 1
+
+    if args.json:
+        print(json.dumps({
+            "ok": True,
+            "classification": result["classification"],
+            "ship_yaml": result["ship_yaml"],
+            "listing_yaml": result["listing_yaml"],
+        }, indent=2))
+        return 0
+
+    cls = result["classification"]
+    print(f"[CREATED] {cls['package']} ({cls['rating']})")
+    if out_dir is not None:
+        print(f"  Package dir: {out_dir}")
+        print(f"  Verified:    python3 conformance/classify.py {out_dir} --run-sea-trials")
+    else:
+        print("--- ship.yaml ---")
+        print(result["ship_yaml"], end="")
+        print("--- listing.yaml ---")
+        print(result["listing_yaml"], end="")
+    return 0
+
+
+def cmd_benchmark(args: argparse.Namespace, repo_root: Path) -> int:
+    try:
+        pkg_dir = _resolve_package_dir(args.ship, repo_root)
+    except FileNotFoundError as exc:
+        print(f"[ERROR] {exc}")
+        return 1
+
+    bindings_file = Path(args.bindings_file).resolve() if args.bindings_file else None
+    report = run_benchmark(
+        pkg_dir,
+        bindings=args.binding,
+        bindings_file=bindings_file,
+        runs=args.runs,
+        runner_cmd=args.runner_cmd,
+    )
+    md = render_markdown_report(report)
+    if args.out:
+        out_path = Path(args.out).resolve()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        if args.format == "json" or (args.format == "auto" and out_path.suffix == ".json"):
+            out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        else:
+            out_path.write_text(md, encoding="utf-8")
+    if args.json or args.format == "json":
+        print(json.dumps(report, indent=2))
+    else:
+        print(md, end="")
+    return 0 if report.get("ok") else 1
+
+
+def cmd_registry(args: argparse.Namespace, repo_root: Path) -> int:
+    examples_dir = repo_root / "examples"
+    if args.registry_cmd == "build":
+        pkg_dirs = sorted(p for p in examples_dir.iterdir() if p.is_dir())
+        out_dir = Path(args.out).resolve() if args.out else (repo_root / "site")
+        signing_key = os.environ.get(args.signing_key_env) if args.signing_key_env else None
+        index_data = write_static_directory(
+            pkg_dirs,
+            out_dir,
+            signing_key=signing_key,
+            execute_trials=not args.skip_trials,
+        )
+        att = index_data["attestation"]
+        print(
+            f"[BUILT] {att['entry_count']} ships -> {out_dir} "
+            f"(algorithm={att['algorithm']}, canonical_sha256={att['canonical_sha256'][:12]}...)"
+        )
+        return 0
+
+    if args.registry_cmd == "verify":
+        index_path = Path(args.index).resolve() if args.index else (repo_root / "site" / "registry.json")
+        if not index_path.is_file():
+            print(f"[ERROR] Registry index not found: {index_path}")
+            return 1
+        data = json.loads(index_path.read_text(encoding="utf-8"))
+        signing_key = os.environ.get(args.signing_key_env) if args.signing_key_env else None
+        pkg_root = Path(args.packages_dir).resolve() if args.packages_dir else examples_dir
+        ok, errors = verify_registry_index(data, packages_dir=pkg_root, signing_key=signing_key)
+        if not ok:
+            print(f"[INVALID] {index_path}")
+            for err in errors:
+                print(f"  - {err}")
+            return 1
+        att = data["attestation"]
+        print(f"[VERIFIED] {index_path} ({att['entry_count']} ships, {att['algorithm']})")
+        return 0
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     repo_root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(prog="shipbroker", description="Shipbroker Open Standard CLI")
@@ -199,6 +332,42 @@ def main(argv: list[str] | None = None) -> int:
     p_launch.add_argument("harbor_dir", help="Commissioned Harbor directory")
     p_launch.add_argument("--dry-run", action="store_true", help="Verify Sea Trials and bindings without starting runtime")
 
+    p_make = sub.add_parser("make", help="Interactive Ship Maker: plain English -> valid ship.yaml + listing.yaml")
+    p_make.add_argument("description", nargs="?", help="Plain-English description of what the Ship should do")
+    p_make.add_argument("--interactive", action="store_true", help="Prompt interactively for Ship parameters")
+    p_make.add_argument("--id", dest="ship_id", help="Override ship slug id")
+    p_make.add_argument("--vessel-class", help="Override vessel class slug")
+    p_make.add_argument("--containment", choices=["standard", "regulated", "airgapped"], help="Override containment mode")
+    p_make.add_argument("--trigger", choices=["cron", "webhook", "github", "chat", "on_demand", "event"], help="Override primary trigger")
+    p_make.add_argument("--gate-mode", choices=["human_required", "auto_after_sea_trial", "auto_after_cross_family_audit", "read_only"], help="Override approval gate mode")
+    p_make.add_argument("--sync", choices=["local_only", "hub_and_spoke", "multi_port_mesh"], help="Override logbook sync topology")
+    p_make.add_argument("--org", default="custom", help="Publisher handle (default: custom)")
+    p_make.add_argument("--pricing", default="free", choices=["free", "one_time", "charter_monthly", "enterprise"], help="Listing pricing model")
+    p_make.add_argument("--out", help="Write full runnable Ship package directory here")
+    p_make.add_argument("--json", action="store_true", help="Emit JSON output")
+
+    p_bench = sub.add_parser("benchmark", help="Run a Ship's sea_trials across multiple model bindings side-by-side")
+    p_bench.add_argument("ship", help="Ship package path, @futr-work/<slug>, or Harbor directory")
+    p_bench.add_argument("--binding", action="append", help="Model binding spec: provider/model or label=provider/model (repeatable)")
+    p_bench.add_argument("--bindings-file", help="JSON array of binding profiles")
+    p_bench.add_argument("--runs", type=int, default=1, help="Number of benchmark iterations per binding (default: 1)")
+    p_bench.add_argument("--runner-cmd", help="Optional custom runner command executed per binding")
+    p_bench.add_argument("--format", default="auto", choices=["auto", "markdown", "json"], help="Report output format")
+    p_bench.add_argument("--json", action="store_true", help="Emit JSON output to stdout")
+    p_bench.add_argument("--out", help="Write comparison report to file")
+
+    p_reg = sub.add_parser("registry", help="Build or verify the Shipbroker static web directory & signed registry index")
+    reg_sub = p_reg.add_subparsers(dest="registry_cmd", required=True)
+    p_reg_build = reg_sub.add_parser("build", help="Generate site/registry.json, site/index.html, and site/maker.html")
+    p_reg_build.add_argument("--out", help="Output directory (default: ./site)")
+    p_reg_build.add_argument("--signing-key-env", default="SHIPBROKER_REGISTRY_SIGNING_KEY", help="Env var holding optional HMAC signing key")
+    p_reg_build.add_argument("--skip-trials", action="store_true", help="Skip sea_trials during build (not recommended)")
+
+    p_reg_verify = reg_sub.add_parser("verify", help="Verify registry index digests and optional HMAC signature")
+    p_reg_verify.add_argument("--index", help="Path to registry.json (default: ./site/registry.json)")
+    p_reg_verify.add_argument("--packages-dir", help="Packages directory to verify SHA-256 digests against (default: ./examples)")
+    p_reg_verify.add_argument("--signing-key-env", default="SHIPBROKER_REGISTRY_SIGNING_KEY", help="Env var holding optional HMAC signing key")
+
     args = parser.parse_args(argv)
     if args.command == "classify":
         results = [classify_package(p, execute_trials=args.run_sea_trials) for p in args.packages]
@@ -218,6 +387,12 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_dock(args)
     if args.command == "launch":
         return cmd_launch(args)
+    if args.command == "make":
+        return cmd_make(args)
+    if args.command == "benchmark":
+        return cmd_benchmark(args, repo_root)
+    if args.command == "registry":
+        return cmd_registry(args, repo_root)
     return 1
 
 

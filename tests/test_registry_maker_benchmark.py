@@ -1,0 +1,224 @@
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+from conformance.benchmark import render_markdown_report, run_benchmark
+from conformance.classify import classify_package, load_manifest
+from conformance.cli import main as cli_main
+from conformance.maker import generate_ship_blueprint
+from conformance.registry import (
+    build_registry_index,
+    verify_registry_index,
+    write_static_directory,
+)
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = REPO_ROOT / "examples"
+
+
+class ShipbrokerRegistryTests(unittest.TestCase):
+    def test_committed_site_registry_is_valid_and_deterministic(self) -> None:
+        reg_path = REPO_ROOT / "site" / "registry.json"
+        self.assertTrue(reg_path.is_file())
+        data = json.loads(reg_path.read_text(encoding="utf-8"))
+        ok, errors = verify_registry_index(data, packages_dir=EXAMPLES)
+        self.assertTrue(ok, f"Committed registry verification failed: {errors}")
+        self.assertEqual(len(data["entries"]), 12)
+
+        pkg_dirs = sorted(p for p in EXAMPLES.iterdir() if p.is_dir())
+        rebuilt = build_registry_index(pkg_dirs, execute_trials=False)
+        self.assertEqual(rebuilt["attestation"]["canonical_sha256"], data["attestation"]["canonical_sha256"])
+        self.assertEqual(rebuilt["attestation"]["merkle_root"], data["attestation"]["merkle_root"])
+
+    def test_registry_tamper_and_hmac_verification(self) -> None:
+        pkg_dirs = sorted(p for p in EXAMPLES.iterdir() if p.is_dir())[:3]
+        signed = build_registry_index(pkg_dirs, signing_key="demo-signing-secret", execute_trials=False)
+        self.assertEqual(signed["attestation"]["algorithm"], "hmac-sha256")
+        ok, errors = verify_registry_index(signed, packages_dir=EXAMPLES, signing_key="demo-signing-secret")
+        self.assertTrue(ok, errors)
+
+        # Wrong key fails
+        ok_bad_key, errs_bad_key = verify_registry_index(signed, packages_dir=EXAMPLES, signing_key="wrong-key")
+        self.assertFalse(ok_bad_key)
+        self.assertTrue(any("HMAC-SHA256" in e for e in errs_bad_key))
+
+        # Tampered entry fails canonical digest
+        tampered = json.loads(json.dumps(signed))
+        tampered["entries"][0]["title"] = "Tampered Ship"
+        ok_tampered, errs_tampered = verify_registry_index(tampered, signing_key="demo-signing-secret")
+        self.assertFalse(ok_tampered)
+        self.assertTrue(any("canonical_sha256 mismatch" in e for e in errs_tampered))
+
+    def test_paid_ship_entry_and_static_html_rendering(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            paid_pkg = tmp_path / "pkgs" / "pro-reefer"
+            shutil.copytree(EXAMPLES / "reefer-lead-router", paid_pkg)
+            listing = load_manifest(paid_pkg / "listing.yaml")
+            listing["package_id"] = "@partner/pro-reefer"
+            listing["license"] = "commercial"
+            listing["pricing_model"] = "charter_monthly"
+            listing["commerce"] = {
+                "derived_from": ["@futr-work/reefer-lead-router"],
+                "upstream_royalty_bps": 1500,
+                "broker_commission_bps": 1500,
+                "platform_fee_bps": 1000,
+                "monetization_events": ["commission", "charter_renewal", "refit_royalty"],
+                "checkout_url": "https://futr.work/checkout/partner/pro-reefer",
+                "entitlement": {
+                    "mode": "signed_token",
+                    "verification_url": "https://futr.work/api/entitlements/partner/pro-reefer",
+                    "plan_id": "charter_monthly",
+                },
+            }
+            (paid_pkg / "listing.yaml").unlink()
+            (paid_pkg / "listing.json").write_text(json.dumps(listing), encoding="utf-8")
+
+            site_out = tmp_path / "site"
+            idx = write_static_directory([EXAMPLES / "tugboat-pr-babysitter", paid_pkg], site_out, execute_trials=True)
+            paid_entry = [e for e in idx["entries"] if e["package_id"] == "@partner/pro-reefer"][0]
+            self.assertEqual(paid_entry["distribution"]["kind"], "commercial")
+            self.assertEqual(paid_entry["distribution"]["checkout_url"], "https://futr.work/checkout/partner/pro-reefer")
+            self.assertEqual(paid_entry["distribution"]["entitlement"]["mode"], "signed_token")
+            self.assertEqual(paid_entry["distribution"]["builder_min_share_bps"], 6000)
+
+            index_html = (site_out / "index.html").read_text(encoding="utf-8")
+            maker_html = (site_out / "maker.html").read_text(encoding="utf-8")
+            self.assertIn("Build your AI fleet once. Run it on any model.", index_html)
+            self.assertIn("Your Shipyard. Any AI model. Zero lock-in.", index_html)
+            self.assertIn("@partner/pro-reefer", index_html)
+            self.assertIn("Request Done-For-You Harbor Install", maker_html)
+
+
+class ShipbrokerMakerTests(unittest.TestCase):
+    def test_maker_generates_valid_packages_across_archetypes_without_pyyaml(self) -> None:
+        prompts = [
+            ("Qualify inbound mortgage leads from webhook with HIPAA compliance and human approval", "reefer", "regulated", "Class B"),
+            ("Scan repositories read-only for leaked API keys and CVE vulnerabilities", "minesweeper", "standard", "Class A"),
+            ("Monitor GitHub pull requests and push autonomous CI lint fixes with cross-family audit", "tugboat", "standard", "Class C"),
+            ("Compile weekly fleet logbook receipts into a stakeholder digest", "ferry", "standard", "Class B"),
+        ]
+        with mock.patch.dict(sys.modules, {"yaml": None}):
+            for prompt, exp_class, exp_containment, exp_rating_prefix in prompts:
+                with tempfile.TemporaryDirectory() as tmp:
+                    out = Path(tmp) / "generated-ship"
+                    bundle = generate_ship_blueprint(prompt, out_dir=out)
+                    self.assertTrue(bundle["classification"]["ok"])
+                    self.assertEqual(bundle["ship"]["hull"]["vessel_class"], exp_class)
+                    self.assertEqual(bundle["ship"]["hull"]["containment"], exp_containment)
+                    self.assertTrue(bundle["classification"]["rating"].startswith(exp_rating_prefix))
+                    # Re-verify directly via classify_package with yaml disabled
+                    recheck = classify_package(out, execute_trials=True)
+                    self.assertTrue(recheck["ok"], recheck["errors"])
+
+    def test_maker_rejects_secrets_and_short_prompt(self) -> None:
+        with self.assertRaises(ValueError):
+            generate_ship_blueprint("too short")
+        with self.assertRaises(ValueError):
+            generate_ship_blueprint("Use token ghp_1234567890abcdefghij1234567890 to monitor PRs")
+
+    def test_maker_cli_json_and_interactive(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = cli_main([
+                "make",
+                "Route inbound customer support tickets via webhook with human approval",
+                "--pricing", "charter_monthly",
+                "--org", "acme-agency",
+                "--json",
+            ])
+        self.assertEqual(rc, 0)
+        payload = json.loads(buf.getvalue())
+        self.assertTrue(payload["ok"])
+        self.assertTrue(payload["classification"]["ok"])
+        self.assertIn("checkout_url", payload["listing_yaml"])
+
+        with mock.patch("builtins.input", side_effect=[
+            "Read-only telemetry monitor for web analytics",
+            "survey-vessel",
+            "standard",
+        ]):
+            buf2 = io.StringIO()
+            with redirect_stdout(buf2):
+                rc2 = cli_main(["make", "--interactive", "--json"])
+            self.assertEqual(rc2, 0)
+            payload2 = json.loads(buf2.getvalue())
+            self.assertEqual(payload2["classification"]["vessel_class"], "survey-vessel")
+
+
+class ShipbrokerBenchmarkTests(unittest.TestCase):
+    def test_benchmark_default_profiles_and_reports(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            md_out = Path(tmp) / "bench.md"
+            with redirect_stdout(io.StringIO()):
+                rc = cli_main(["benchmark", "@futr-work/tugboat-pr-babysitter", "--out", str(md_out)])
+            self.assertEqual(rc, 0)
+            md_text = md_out.read_text(encoding="utf-8")
+            self.assertIn("# Harbor Benchmark Report", md_text)
+            self.assertIn("fast-cloud", md_text)
+            self.assertIn("frontier-builder", md_text)
+            self.assertIn("local-open-weights", md_text)
+
+    def test_benchmark_scrubs_env_and_parses_measured_metrics(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bindings_path = Path(tmp) / "bindings.json"
+            probe = Path(tmp) / "probe.py"
+            probe.write_text(
+                "import json, os\n"
+                "assert 'OPENAI_API_KEY' not in os.environ\n"
+                "print(json.dumps({'input_tokens': 1200, 'output_tokens': 300, 'cost_usd': 0.0042}))\n",
+                encoding="utf-8",
+            )
+            bindings_path.write_text(
+                json.dumps([
+                    {
+                        "name": "custom-probe",
+                        "provider": "test-provider",
+                        "model": "test-model-1",
+                        "command": [sys.executable, str(probe)],
+                    }
+                ]),
+                encoding="utf-8",
+            )
+            with mock.patch.dict(os.environ, {"OPENAI_API_KEY": "sk-dummy-test-value-that-must-be-scrubbed"}):
+                report = run_benchmark(
+                    EXAMPLES / "minesweeper-security",
+                    bindings_file=bindings_path,
+                    runs=2,
+                )
+            self.assertTrue(report["ok"], report)
+            res = report["results"][0]
+            self.assertEqual(res["trials_passed"], 4)
+            self.assertEqual(res["trials_total"], 4)
+            self.assertEqual(res["cost_basis"], "measured")
+            self.assertEqual(res["estimated_cost_usd"], 0.0042)
+            self.assertIn("custom-probe", render_markdown_report(report))
+
+    def test_benchmark_fails_closed_on_failing_trial(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bindings_path = Path(tmp) / "bad_bindings.json"
+            bindings_path.write_text(
+                json.dumps([
+                    {
+                        "name": "failing-runner",
+                        "provider": "test-provider",
+                        "model": "bad-model",
+                        "command": [sys.executable, "-c", "import sys; sys.exit(2)"],
+                    }
+                ]),
+                encoding="utf-8",
+            )
+            report = run_benchmark(EXAMPLES / "tugboat-pr-babysitter", bindings_file=bindings_path)
+            self.assertFalse(report["ok"])
+            self.assertFalse(report["results"][0]["passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()
