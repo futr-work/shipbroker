@@ -30,9 +30,9 @@ class ShipbrokerRegistryTests(unittest.TestCase):
         data = json.loads(reg_path.read_text(encoding="utf-8"))
         ok, errors = verify_registry_index(data, packages_dir=EXAMPLES)
         self.assertTrue(ok, f"Committed registry verification failed: {errors}")
-        self.assertEqual(len(data["entries"]), 17)
+        self.assertEqual(len(data["entries"]), 18)
         self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] == "free"), 12)
-        self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] != "free"), 5)
+        self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] != "free"), 6)
 
         pkg_dirs = sorted(p for p in EXAMPLES.iterdir() if p.is_dir())
         rebuilt = build_registry_index(pkg_dirs, execute_trials=False)

@@ -346,9 +346,9 @@
       <aside class="ledger">
         <div class="ledger-title">Fleet Ledger</div>
         <div class="ledger-row"><span>Open-Source Ships</span><strong>12 Free · 0% Fee</strong></div>
-        <div class="ledger-row"><span>Commercial Ships</span><strong>5 Paid · 10% Platform</strong></div>
+        <div class="ledger-row"><span>Commercial Ships</span><strong>6 Paid · 10% Platform</strong></div>
         <div class="ledger-row"><span>Builder Share</span><strong>&ge;50% Guaranteed</strong></div>
-        <div class="ledger-row"><span>Registry Digest</span><strong>b216c5c6257eb039&hellip;</strong></div>
+        <div class="ledger-row"><span>Registry Digest</span><strong>059707ad930c83ab&hellip;</strong></div>
       </aside>
     </section>
 
@@ -372,9 +372,9 @@
 
     <div class="seg-bar">
       <div class="seg-tabs" role="tablist" aria-label="Pricing tier">
-        <button type="button" class="seg-tab active" data-pricing="">All Ships (17)</button>
+        <button type="button" class="seg-tab active" data-pricing="">All Ships (18)</button>
         <button type="button" class="seg-tab" data-pricing="free">Free Open-Source (12)</button>
-        <button type="button" class="seg-tab" data-pricing="paid">Commercial Paid (5)</button>
+        <button type="button" class="seg-tab" data-pricing="paid">Commercial Paid (6)</button>
       </div>
       <div id="countLabel" style="font-size:13px;color:var(--muted);">Loading fleet...</div>
     </div>
@@ -1886,14 +1886,136 @@
         "platform_fee_bps": 0
       },
       "package_sha256": "3bd63609b932d7ade979acc8a95f711f5c3752c9603fd15619fc09e6fa7c11ce"
+    },
+    {
+      "package_id": "@redcloudventures/sweeps-list-builder",
+      "slug": "sweeps-list-builder",
+      "title": "Sweeps List Builder",
+      "summary": "Builds and maintains a vertical-agnostic, config-driven sweepstakes lead-gen funnel with A/B variants, TCPA consent certificates, buyer API fallback delivery, server-side postbacks, and fail-closed compliance gates.",
+      "publisher": {
+        "name": "Red Cloud Ventures",
+        "handle": "redcloudventures",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@redcloudventures/sweeps-list-builder"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "Charter on request",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "regulated-local-logbook",
+          "cloudflare-workers"
+        ]
+      },
+      "tags": [
+        "factory-ship",
+        "sweepstakes",
+        "lead-gen",
+        "regulated",
+        "tcpa",
+        "commercial"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B - Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "sweeps-list-builder",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "factory-ship",
+        "vessel_family": "engineering",
+        "containment": "regulated",
+        "pipeline_stage": "3-production",
+        "limits": {
+          "max_run_seconds": 300,
+          "max_tokens_per_run": 90000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "intake": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "builder": {
+            "tier": "builder",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "builder"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "CLOUDFLARE_API_TOKEN",
+          "scope": "workers:deploy",
+          "required": true
+        },
+        {
+          "name": "SUPABASE_DATABASE_URL",
+          "scope": "db:read_write",
+          "required": true
+        },
+        {
+          "name": "INNGEST_EVENT_KEY",
+          "scope": "jobs:dispatch",
+          "required": true
+        },
+        {
+          "name": "CONSENT_CERT_API_KEY",
+          "scope": "consent:verify",
+          "required": true
+        },
+        {
+          "name": "BUYER_API_CREDENTIALS",
+          "scope": "leads:deliver",
+          "required": true
+        }
+      ],
+      "commerce": {
+        "derived_from": [],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 1500,
+        "platform_fee_bps": 1000,
+        "monetization_events": [
+          "commission",
+          "charter_renewal",
+          "enterprise_harbor"
+        ]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@redcloudventures/sweeps-list-builder&body=Requesting+commercial+charter+access+and+signed+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": {
+          "mode": "signed_token",
+          "plan_id": "charter-sweeps-list-builder-v1"
+        },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7500
+      },
+      "package_sha256": "735ddfcc54c55cf703f5f91345b964bda966cbd008ae227ebbf497ce3e630738"
     }
   ],
   "attestation": {
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
-    "entry_count": 17,
-    "canonical_sha256": "b216c5c6257eb039bbaed006712147c880bc716cd74638abbc53933a98fad881",
-    "merkle_root": "111dea1a49dd8293ea43516906cc69602de420c4e1f9888f090462aa5a94a92d"
+    "entry_count": 18,
+    "canonical_sha256": "059707ad930c83ab88bb7b4d25f18e44fc168571885464be2c533b85844e1bb8",
+    "merkle_root": "60dbf2f66e9776209b87173cecd6a9537e89b273501014e66775779f7ee225a7"
   }
 }</script>
   <script>
