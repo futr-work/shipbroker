@@ -579,9 +579,10 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     @media (max-width: 520px) {{
       .grid {{ grid-template-columns: 1fr; }}
     }}
+    .hero > *, .grid > *, .how-grid > * {{ min-width: 0; }}
     .card {{
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: 22px;
+      padding: 22px; min-width: 0; overflow-wrap: anywhere;
       border: 1px solid var(--line);
       background: var(--surface-solid);
       transition: border-color 220ms var(--ease), transform 220ms var(--ease);
@@ -990,10 +991,11 @@ def render_maker_html() -> str:
       font-family: "Instrument Serif", Georgia, serif;
       font-weight: 400; font-size: clamp(34px, 4.4vw, 50px); line-height: 1.05;
     }
-    .layout { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
-    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
+    .layout > * { min-width: 0; }
+    @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
     .panel {
-      padding: 24px; border: 1px solid var(--line);
+      padding: 24px; border: 1px solid var(--line); min-width: 0;
       background: var(--surface-solid);
     }
     label {
@@ -1027,7 +1029,9 @@ def render_maker_html() -> str:
     pre {
       margin: 0; padding: 16px; border: 1px solid var(--ink);
       background: var(--code-bg); color: var(--code-ink);
-      font-size: 12px; line-height: 1.55; overflow-x: auto; max-height: 460px;
+      font-size: 12px; line-height: 1.55; max-width: 100%;
+      white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+      overflow-x: hidden; overflow-y: auto; max-height: 480px;
     }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .btn {

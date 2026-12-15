@@ -244,9 +244,10 @@
     @media (max-width: 520px) {
       .grid { grid-template-columns: 1fr; }
     }
+    .hero > *, .grid > *, .how-grid > * { min-width: 0; }
     .card {
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: 22px;
+      padding: 22px; min-width: 0; overflow-wrap: anywhere;
       border: 1px solid var(--line);
       background: var(--surface-solid);
       transition: border-color 220ms var(--ease), transform 220ms var(--ease);
