@@ -115,7 +115,7 @@ Read the full open-core business architecture in **[`docs/BUSINESS-MODEL.md`](do
 
 ---
 
-## 30-Second Quickstart
+## 30-Second Quickstart (Launch Any Free Ship)
 
 Zero external dependencies — just Python 3.10+:
 
@@ -123,18 +123,22 @@ Zero external dependencies — just Python 3.10+:
 git clone https://github.com/futr-work/shipbroker.git
 cd shipbroker
 
-# Run the Classification Society validator + offline Sea Trials on all 3 reference ships
-python3 conformance/classify.py examples/* --run-sea-trials
+# 1. Commission any of the 12 free ships into a local Harbor directory (runs offline Sea Trials)
+./bin/shipbroker commission @futr-work/tugboat-pr-babysitter
 
-# Run the full Classification Society unit test suite
-python3 -m unittest discover -s tests -v
+# 2. Bind YOUR AI models & multi-port Logbook endpoint
+./bin/shipbroker dock .harbor/tugboat-pr-babysitter \
+  --provider openai --model your-builder-model \
+  --auditor-provider gemini --auditor-model your-auditor-model
+
+# 3. Verify pre-flight Sea Trials & launch (delegates to `sy` runtime when installed)
+./bin/shipbroker launch .harbor/tugboat-pr-babysitter --dry-run
 ```
 
-Expected output:
-```text
-[PASS] @futr-work/creative-catamaran-content (creative-catamaran) -> Class B — Human-Gated Write
-[PASS] @futr-work/reefer-lead-router (reefer) -> Class B — Human-Gated Write
-[PASS] @futr-work/tugboat-pr-babysitter (tugboat) -> Class C — Autonomous with Cross-Family Audit
+Run the full Classification Society validator + test suite:
+```bash
+python3 conformance/classify.py examples/* --run-sea-trials
+python3 -m unittest discover -s tests -v
 ```
 
 ---
