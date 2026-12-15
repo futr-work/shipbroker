@@ -423,9 +423,14 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
     }}
     .brand-title {{ font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); }}
-    nav {{ display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; }}
+    nav {{ display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }}
     nav a {{ color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }}
     nav a.active, nav a:hover {{ color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }}
+    nav a.nav-cta {{
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      border-bottom: 1px solid var(--ink);
+    }}
+    nav a.nav-cta:hover {{ background: var(--marine); border-color: var(--marine); color: #ffffff; }}
     .hero {{
       margin: 0 0 16px;
       padding: clamp(28px, 4vw, 48px) clamp(22px, 3vw, 40px);
@@ -656,7 +661,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         <a href="maker.html">Ship Maker</a>
         <a href="partners.html">Partners &amp; Submit</a>
         <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
-        <a href="https://github.com/futr-work/shipbroker" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://futr.work" target="_blank" rel="noopener" class="nav-cta">Open futr.work Harbor &rarr;</a>
       </nav>
     </header>
 
@@ -968,9 +973,14 @@ def render_maker_html() -> str:
       font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
     }
     .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); }
-    nav { display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }
     nav a { color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
     nav a.active, nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
+    nav a.nav-cta {
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      border-bottom: 1px solid var(--ink);
+    }
+    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: #ffffff; }
     .hero-band {
       padding: clamp(24px, 3vw, 36px);
       margin-bottom: 16px;
@@ -1089,7 +1099,7 @@ def render_maker_html() -> str:
         <a href="maker.html" class="active">Ship Maker</a>
         <a href="partners.html">Partners &amp; Submit</a>
         <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
-        <a href="https://github.com/futr-work/shipbroker" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://futr.work" target="_blank" rel="noopener" class="nav-cta">Open futr.work Harbor &rarr;</a>
       </nav>
     </header>
 
@@ -1207,7 +1217,8 @@ def render_maker_html() -> str:
           <button type="button" class="btn btn-primary" id="downloadZipBtn">Download Complete Blueprint (.zip)</button>
           <button type="button" class="btn" id="downloadShipBtn">Download ship.yaml</button>
           <button type="button" class="btn" id="downloadListingBtn">Download listing.yaml</button>
-          <button type="button" class="btn btn-accent" id="requestInstallBtn">Request Done-For-You Harbor Install</button>
+          <button type="button" class="btn btn-accent" id="requestInstallBtn">Request Harbor Install</button>
+          <a href="https://futr.work" target="_blank" rel="noopener" class="btn">Launch in futr.work &rarr;</a>
         </div>
       </section>
     </div>
@@ -1699,9 +1710,14 @@ def render_partners_html() -> str:
       display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600;
     }
     .brand-title { font-weight: 700; font-size: 15px; color: var(--ink); }
-    nav { display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }
     nav a { color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
     nav a.active, nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
+    nav a.nav-cta {
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      border-bottom: 1px solid var(--ink);
+    }
+    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: #ffffff; }
     .hero {
       padding: clamp(26px, 4vw, 44px) clamp(20px, 3vw, 38px);
       margin-bottom: 16px; border: 1px solid var(--line);
@@ -1810,7 +1826,7 @@ def render_partners_html() -> str:
         <a href="maker.html">Ship Maker</a>
         <a href="partners.html" class="active">Partners &amp; Submit</a>
         <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
-        <a href="https://github.com/futr-work/shipbroker" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://futr.work" target="_blank" rel="noopener" class="nav-cta">Open futr.work Harbor &rarr;</a>
       </nav>
     </header>
 
