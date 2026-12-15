@@ -20,7 +20,10 @@
 
 <p align="center">
   <strong>Your Shipyard. Any AI model. Zero lock-in.</strong><br/>
-  Shipbroker is the open, model-agnostic standard for packaging, verifying, and launching AI <strong>Ships</strong> and <strong>Shipyards</strong> that run in <em>your</em> Harbor, on <em>any</em> AI model, with <em>your</em> multi-port memory.
+  Shipbroker is the open, model-agnostic standard for packaging, verifying, and launching AI <strong>Ships</strong> and <strong>Shipyards</strong> that run in <em>your</em> Harbor, on <em>any</em> AI model, with <em>your</em> multi-port memory.<br/><br/>
+  <a href="https://futr-work.github.io/shipbroker/"><strong>Live Ship Directory</strong></a> ·
+  <a href="https://futr-work.github.io/shipbroker/maker.html"><strong>Interactive Ship Maker</strong></a> ·
+  <a href="https://futr-work.github.io/shipbroker/registry.json"><strong>Signed Registry JSON</strong></a>
 </p>
 
 ---
