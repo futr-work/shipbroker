@@ -176,6 +176,22 @@ def build_registry_entry(
     }
 
 
+def _load_commercial_catalog(catalog_path: Path) -> list[dict[str, Any]]:
+    if not catalog_path.is_file():
+        return []
+    raw = json.loads(catalog_path.read_text(encoding="utf-8"))
+    listings = raw.get("listings", [])
+    if not isinstance(listings, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for item in listings:
+        entry = dict(item)
+        entry.pop("package_sha256", None)
+        entry["package_sha256"] = _sha256_bytes(_canonical_json(entry).encode("utf-8"))
+        out.append(entry)
+    return out
+
+
 def build_registry_index(
     package_dirs: list[Path],
     *,
@@ -183,6 +199,7 @@ def build_registry_index(
     key_id: str = "futr-work-registry-v1",
     repo_url: str = DEFAULT_REPO_URL,
     execute_trials: bool = True,
+    commercial_catalog: Path | None = None,
 ) -> dict[str, Any]:
     stages = _load_taxonomy_stages(REPO_ROOT)
     ordered_dirs = sorted((p.resolve() for p in package_dirs), key=lambda p: p.name)
@@ -190,6 +207,10 @@ def build_registry_index(
         build_registry_entry(p, stages=stages, repo_url=repo_url, execute_trials=execute_trials)
         for p in ordered_dirs
     ]
+    if commercial_catalog is None and ordered_dirs and ordered_dirs[0].parent == (REPO_ROOT / "examples").resolve():
+        commercial_catalog = REPO_ROOT / "catalog" / "commercial-listings.json"
+    if commercial_catalog is not None:
+        entries.extend(_load_commercial_catalog(commercial_catalog))
     entries.sort(key=lambda e: e["package_id"])
 
     canonical_sha256 = _sha256_bytes(_canonical_json(entries).encode("utf-8"))
@@ -279,6 +300,18 @@ def verify_registry_index(
         pkg_root_resolved = packages_dir.resolve()
         for entry in entries:
             slug = str(entry.get("slug", ""))
+            if not slug or "/" in slug or "\\" in slug or slug in (".", ".."):
+                errors.append(f"invalid package slug in registry entry: {slug!r}")
+                continue
+            if (entry.get("distribution") or {}).get("kind") == "commercial_catalog":
+                check_copy = dict(entry)
+                recorded_sha = check_copy.pop("package_sha256", None)
+                expected_sha = _sha256_bytes(_canonical_json(check_copy).encode("utf-8"))
+                if recorded_sha != expected_sha:
+                    errors.append(
+                        f"commercial catalog digest mismatch for {entry.get('package_id')}: expected {expected_sha}, got {recorded_sha}"
+                    )
+                continue
             if not slug or "/" in slug or "\\" in slug or slug in (".", ".."):
                 errors.append(f"invalid package slug in registry entry: {slug!r}")
                 continue
@@ -451,6 +484,36 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     .ledger-row:last-child {{ border-bottom: none; padding-bottom: 0; }}
     .ledger-row span:first-child {{ color: var(--muted); }}
     .ledger-row strong {{ font-family: "JetBrains Mono", monospace; font-weight: 600; color: var(--ink); }}
+    .seg-bar {{
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 14px;
+    }}
+    .seg-tabs {{
+      display: inline-flex; border: 1px solid var(--line-strong); background: var(--surface-solid);
+    }}
+    .seg-tab {{
+      border: none; border-right: 1px solid var(--line); background: transparent;
+      color: var(--muted); padding: 9px 16px; font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background 160ms var(--ease), color 160ms var(--ease);
+    }}
+    .seg-tab:last-child {{ border-right: none; }}
+    .seg-tab:hover {{ color: var(--ink); background: var(--bg); }}
+    .seg-tab.active {{ background: var(--ink); color: var(--bg); }}
+    .price-row {{
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 10px 12px; margin-bottom: 12px;
+      border: 1px solid var(--line); background: var(--bg);
+    }}
+    .price-tag {{ font-family: "Instrument Serif", Georgia, serif; font-size: 24px; color: var(--ink); }}
+    .split-note {{ font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); }}
+    .cta-charter {{
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; background: var(--ink); color: var(--bg);
+      font-size: 12.5px; font-weight: 600;
+      transition: background 160ms var(--ease);
+    }}
+    .cta-charter:hover {{ background: var(--marine); color: #ffffff; text-decoration: none; }}
     .controls-frame {{
       border: 1px solid var(--line);
       background: var(--surface);
@@ -567,53 +630,61 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
 
     <section class="hero frame frame-brackets">
       <div>
-        <div class="pill"><span class="dot"></span><span class="mono">CLASSIFICATION SOCIETY VERIFIED · ZERO LOCK-IN</span></div>
+        <div class="pill"><span class="dot"></span><span class="mono">OPEN STANDARD · SHIP.V1</span></div>
         <h1>Build your AI fleet once.<br/><em>Run it on any model.</em></h1>
         <p class="sub">
-          <strong>Your Shipyard. Any AI model. Zero lock-in.</strong>
-          Browse CI-verified, secret-free AI Ships and Domain Shipyards. Commission any free Apache-2.0 Ship in one command or publish commercial Ships with transparent revenue splits (&ge;50% builder share).
+          Pick a free open-source Ship or charter a commercial one. Plug in your own models and secrets vault. Keep your memory in your own Harbor.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="maker.html">Open Ship Maker &rarr;</a>
-          <a class="btn" href="registry.json">Inspect Signed Registry</a>
-          <a class="btn" href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Certified Harbor Partners</a>
+          <a class="btn" href="registry.json">Registry JSON</a>
+          <a class="btn" href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partner Program</a>
         </div>
       </div>
       <aside class="ledger">
-        <div class="ledger-title">Classification Ledger</div>
-        <div class="ledger-row"><span>Standard</span><strong>ship.v1 / listing.v1</strong></div>
-        <div class="ledger-row"><span>Verified Vessels</span><strong>{len(index_data.get("entries", []))} Free · 0% Fee</strong></div>
-        <div class="ledger-row"><span>Commercial Split</span><strong>&ge;50% Builder · 10% Platform</strong></div>
+        <div class="ledger-title">Fleet Ledger</div>
+        <div class="ledger-row"><span>Open-Source Ships</span><strong>{sum(1 for e in index_data.get("entries", []) if e.get("pricing_model") == "free")} Free · 0% Fee</strong></div>
+        <div class="ledger-row"><span>Commercial Ships</span><strong>{sum(1 for e in index_data.get("entries", []) if e.get("pricing_model") != "free")} Paid · 10% Platform</strong></div>
+        <div class="ledger-row"><span>Builder Share</span><strong>&ge;50% Guaranteed</strong></div>
         <div class="ledger-row"><span>Registry Digest</span><strong>{index_data.get("attestation", dict()).get("canonical_sha256", "")[:16]}&hellip;</strong></div>
       </aside>
     </section>
 
+    <div class="seg-bar">
+      <div class="seg-tabs" role="tablist" aria-label="Pricing tier">
+        <button type="button" class="seg-tab active" data-pricing="">All Ships ({len(index_data.get("entries", []))})</button>
+        <button type="button" class="seg-tab" data-pricing="free">Free Open-Source ({sum(1 for e in index_data.get("entries", []) if e.get("pricing_model") == "free")})</button>
+        <button type="button" class="seg-tab" data-pricing="paid">Commercial Paid ({sum(1 for e in index_data.get("entries", []) if e.get("pricing_model") != "free")})</button>
+      </div>
+      <div id="countLabel" style="font-size:13px;color:var(--muted);">Loading fleet...</div>
+    </div>
+
     <section class="controls-frame" aria-label="Filter Ships">
       <div class="controls">
-      <input id="searchInput" type="search" placeholder="Search ships, capabilities, tags, vessel classes..." />
+      <input id="searchInput" type="search" placeholder="Search ships, stages, classes..." />
       <select id="stageFilter">
-        <option value="">All Pipeline Stages</option>
-        <option value="1-intake">Stage 1 · Intake</option>
-        <option value="2-research">Stage 2 · Research</option>
-        <option value="3-production">Stage 3 · Production</option>
-        <option value="4-verification">Stage 4 · Verification</option>
-        <option value="5-delivery">Stage 5 · Delivery</option>
-        <option value="6-hygiene">Stage 6 · Hygiene</option>
+        <option value="">All Stages</option>
+        <option value="1-intake">Stage 1: Intake</option>
+        <option value="2-research">Stage 2: Research</option>
+        <option value="3-production">Stage 3: Production</option>
+        <option value="4-verification">Stage 4: Verification</option>
+        <option value="5-delivery">Stage 5: Delivery</option>
+        <option value="6-hygiene">Stage 6: Hygiene</option>
         <option value="custom">Custom Class</option>
       </select>
       <select id="classFilter">
         <option value="">All Ratings</option>
-        <option value="A">Class A — Airgapped / Read-Only</option>
-        <option value="B">Class B — Human-Gated Write</option>
-        <option value="C">Class C — Autonomous Audited</option>
+        <option value="A">Class A: Airgapped / Read-Only</option>
+        <option value="B">Class B: Human-Gated Write</option>
+        <option value="C">Class C: Autonomous Audited</option>
       </select>
       <select id="pricingFilter">
         <option value="">All Pricing</option>
-        <option value="free">Free (Apache-2.0 / MIT)</option>
-        <option value="paid">Commercial / Paid</option>
+        <option value="free">Free (Apache-2.0)</option>
+        <option value="paid">Commercial Paid</option>
       </select>
       <select id="syncFilter">
-        <option value="">All Sync Topologies</option>
+        <option value="">All Sync Modes</option>
         <option value="local_only">local_only</option>
         <option value="hub_and_spoke">hub_and_spoke</option>
         <option value="multi_port_mesh">multi_port_mesh</option>
@@ -622,7 +693,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     </section>
 
     <div class="stats-bar">
-      <div id="countLabel">Loading fleet registry...</div>
+      <div></div>
       <div id="attestationLabel" class="mono"></div>
     </div>
 
@@ -706,13 +777,13 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
           const actionBlock = isFree
             ? '<div class="cmd-box"><code>' + escapeHtml(cmd) + '</code><button class="copy-btn" data-copy="' + escapeHtml(cmd) + '">Copy</button></div>' +
               '<div class="card-actions">' +
-                '<span class="badge badge-free">FREE · ' + escapeHtml(e.license) + ' · 0% fee</span>' +
-                '<a href="' + escapeHtml(safeUrl(dist.source_url)) + '" target="_blank" rel="noopener">View on GitHub &rarr;</a>' +
+                '<span class="badge badge-free">FREE · 0% fee</span>' +
+                '<a href="' + escapeHtml(safeUrl(dist.source_url)) + '" target="_blank" rel="noopener">GitHub &rarr;</a>' +
               '</div>'
-            : '<div class="cmd-box"><code>entitlement: ' + escapeHtml((dist.entitlement && dist.entitlement.mode) || "signed_token") + ' · builder &ge;' + Math.round((dist.builder_min_share_bps || 5000) / 100) + '%</code></div>' +
+            : '<div class="price-row"><span class="price-tag">' + escapeHtml(e.price_display || e.pricing_model) + '</span><span class="split-note">10% platform · &ge;' + Math.round((dist.builder_min_share_bps || 5000) / 100) + '% builder</span></div>' +
               '<div class="card-actions">' +
-                '<span class="badge badge-paid">' + escapeHtml(e.pricing_model) + '</span>' +
-                '<a href="' + escapeHtml(safeUrl(dist.checkout_url || dist.support_url)) + '" target="_blank" rel="noopener">Checkout / License &rarr;</a>' +
+                '<span class="badge badge-paid">Private Repo · Signed Token</span>' +
+                '<a class="cta-charter" href="' + escapeHtml(safeUrl(dist.checkout_url || dist.support_url)) + '" target="_blank" rel="noopener">Charter Ship &rarr;</a>' +
               '</div>';
 
           return '<article class="card">' +
@@ -725,10 +796,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
               '<p class="summary">' + escapeHtml(e.summary) + '</p>' +
               '<div class="meta-row">' +
                 '<span class="chip">' + escapeHtml(e.hull.pipeline_stage) + '</span>' +
-                '<span class="chip">' + escapeHtml(e.hull.vessel_class) + '</span>' +
                 '<span class="chip">' + escapeHtml(e.hull.containment) + '</span>' +
                 '<span class="chip">' + escapeHtml(e.logbook.sync_topology) + '</span>' +
-                '<span class="chip">' + roles.length + ' roles · ' + slots + ' secrets</span>' +
               '</div>' +
             '</div>' +
             '<div>' + actionBlock + '</div>' +
@@ -749,8 +818,34 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
 
       loadRegistry().then(function (data) {{
         ["searchInput", "stageFilter", "classFilter", "pricingFilter", "syncFilter"].forEach(function (id) {{
-          document.getElementById(id).addEventListener("input", function () {{ render(data); }});
-          document.getElementById(id).addEventListener("change", function () {{ render(data); }});
+          const el = document.getElementById(id);
+          el.addEventListener("input", function () {{
+            if (id === "pricingFilter") {{
+              document.querySelectorAll(".seg-tab").forEach(function (t) {{
+                t.classList.toggle("active", t.getAttribute("data-pricing") === el.value);
+              }});
+            }}
+            render(data);
+          }});
+          el.addEventListener("change", function () {{
+            if (id === "pricingFilter") {{
+              document.querySelectorAll(".seg-tab").forEach(function (t) {{
+                t.classList.toggle("active", t.getAttribute("data-pricing") === el.value);
+              }});
+            }}
+            render(data);
+          }});
+        }});
+        document.querySelectorAll(".seg-tab").forEach(function (tab) {{
+          tab.addEventListener("click", function () {{
+            const val = tab.getAttribute("data-pricing") || "";
+            const pf = document.getElementById("pricingFilter");
+            if (pf) pf.value = val;
+            document.querySelectorAll(".seg-tab").forEach(function (t) {{
+              t.classList.toggle("active", t === tab);
+            }});
+            render(data);
+          }});
         }});
         render(data);
       }});
@@ -912,6 +1007,13 @@ def render_maker_html() -> str:
       font-size: 11px; font-weight: 600;
       border: 1px solid rgba(11, 79, 108, 0.35); background: rgba(11, 79, 108, 0.08); color: var(--marine);
     }
+    details.advanced-box {
+      margin-top: 16px; border: 1px solid var(--line); background: var(--bg); padding: 12px 14px;
+    }
+    details.advanced-box summary {
+      cursor: pointer; font-family: "JetBrains Mono", monospace; font-size: 11.5px;
+      font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em;
+    }
     dialog {
       max-width: 620px; width: 92%; border: 1px solid var(--ink);
       background: var(--surface-solid); color: var(--ink); padding: 26px;
@@ -938,98 +1040,104 @@ def render_maker_html() -> str:
     </header>
 
     <section class="hero-band">
-      <h1>Build your AI fleet once. <em>Run it on any model.</em></h1>
-      <p style="margin:0;color:var(--muted);max-width:720px;font-size:15px;">Describe what you want your Ship to do in plain English. Get a zero-lock-in, <code>classify.py</code>-verified blueprint with deterministic Sea Trials in seconds.</p>
+      <h1>Draft a Ship in plain English.</h1>
+      <p style="margin:0;color:var(--muted);max-width:680px;font-size:15px;">Write what you want automated. Download a valid <code>ship.yaml</code> package with offline tests, or ask us to install it in your Harbor. Runs in your browser with zero API cost.</p>
     </section>
 
     <div class="layout">
       <section class="panel">
-        <label for="descInput">1. Describe Your Ship in Plain English</label>
-        <textarea id="descInput">Qualify inbound mortgage leads from webhook in under 60 seconds with regulated tenant privacy, human approval before SMS outreach, and multi-port logbook sync.</textarea>
+        <label for="descInput">Describe your Ship</label>
+        <textarea id="descInput">Qualify inbound leads from a webhook in under 60 seconds, keep tenant data isolated, and require human sign-off before sending SMS.</textarea>
 
         <div class="presets">
-          <button type="button" class="preset" data-desc="Qualify inbound mortgage leads from webhook in under 60 seconds with regulated tenant privacy, human approval before SMS outreach, and multi-port logbook sync.">Regulated Lead Reefer</button>
-          <button type="button" class="preset" data-desc="Monitor open GitHub pull requests, run deterministic CI lint fixes autonomously with cross-family audit verification.">Autonomous PR Tugboat</button>
-          <button type="button" class="preset" data-desc="Scan repositories read-only for leaked API keys, CVEs, and prompt-injection hazards.">Read-Only Security Minesweeper</button>
-          <button type="button" class="preset" data-desc="Compile verified weekly fleet logbook receipts into a stakeholder digest every Monday with human approval.">Weekly Stakeholder Ferry</button>
+          <button type="button" class="preset" data-desc="Qualify inbound leads from a webhook in under 60 seconds, keep tenant data isolated, and require human sign-off before sending SMS.">Lead Reefer</button>
+          <button type="button" class="preset" data-desc="Watch open GitHub pull requests, fix failing lint checks, and run cross-family audit verification.">PR Tugboat</button>
+          <button type="button" class="preset" data-desc="Scan repositories read-only for leaked API keys, CVEs, and prompt-injection risks.">Security Minesweeper</button>
+          <button type="button" class="preset" data-desc="Compile verified weekly logbook receipts into a stakeholder digest every Monday with human approval.">Weekly Digest Ferry</button>
         </div>
 
         <div class="grid-2">
           <div>
-            <label for="classSelect">Vessel Class</label>
-            <select id="classSelect">
-              <option value="auto">Auto-detect from prompt</option>
-              <option value="pilot-boat">pilot-boat (Intake)</option>
-              <option value="survey-vessel">survey-vessel (Telemetry)</option>
-              <option value="research-ship">research-ship (Research)</option>
-              <option value="weather-ship">weather-ship (Planning)</option>
-              <option value="factory-ship">factory-ship (Builder)</option>
-              <option value="creative-catamaran">creative-catamaran (Creative)</option>
-              <option value="escort-frigate">escort-frigate (Auditor)</option>
-              <option value="minesweeper">minesweeper (Security)</option>
-              <option value="tugboat">tugboat (PR / CI)</option>
-              <option value="reefer">reefer (Lead Router)</option>
-              <option value="dredger">dredger (Hygiene)</option>
-              <option value="ferry">ferry (Digest)</option>
-            </select>
-          </div>
-          <div>
-            <label for="containmentSelect">Containment</label>
-            <select id="containmentSelect">
-              <option value="auto">Auto-detect</option>
-              <option value="standard">standard</option>
-              <option value="regulated">regulated</option>
-              <option value="airgapped">airgapped</option>
-            </select>
-          </div>
-          <div>
-            <label for="triggerSelect">Primary Trigger</label>
-            <select id="triggerSelect">
-              <option value="auto">Auto-detect</option>
-              <option value="webhook">webhook</option>
-              <option value="github">github</option>
-              <option value="cron">cron</option>
-              <option value="chat">chat</option>
-              <option value="on_demand">on_demand</option>
-              <option value="event">event</option>
-            </select>
-          </div>
-          <div>
-            <label for="gateSelect">Approval Gate Mode</label>
-            <select id="gateSelect">
-              <option value="auto">Auto-detect</option>
-              <option value="human_required">human_required</option>
-              <option value="read_only">read_only</option>
-              <option value="auto_after_cross_family_audit">auto_after_cross_family_audit</option>
-            </select>
-          </div>
-          <div>
-            <label for="syncSelect">Logbook Sync Topology</label>
-            <select id="syncSelect">
-              <option value="auto">Auto-detect</option>
-              <option value="local_only">local_only</option>
-              <option value="hub_and_spoke">hub_and_spoke</option>
-              <option value="multi_port_mesh">multi_port_mesh</option>
-            </select>
-          </div>
-          <div>
-            <label for="pricingSelect">Listing Model</label>
+            <label for="pricingSelect">Distribution</label>
             <select id="pricingSelect">
-              <option value="free">free (Apache-2.0 · 0% fee)</option>
-              <option value="one_time">one_time (Commercial)</option>
-              <option value="charter_monthly">charter_monthly (Commercial)</option>
-              <option value="enterprise">enterprise (Commercial)</option>
+              <option value="free">Free Open-Source (0% fee)</option>
+              <option value="one_time">Commercial One-Time (10% fee)</option>
+              <option value="charter_monthly">Commercial Monthly Charter (10% fee)</option>
+              <option value="enterprise">Enterprise License (10% fee)</option>
             </select>
           </div>
           <div>
             <label for="orgInput">Publisher Handle</label>
             <input id="orgInput" type="text" value="your-org" />
           </div>
-          <div>
-            <label for="slugInput">Ship ID (optional override)</label>
-            <input id="slugInput" type="text" placeholder="auto-generated-slug" />
-          </div>
         </div>
+
+        <details class="advanced-box">
+          <summary>Advanced Hull, Trigger &amp; Sync Settings</summary>
+          <div class="grid-2">
+            <div>
+              <label for="classSelect">Vessel Class</label>
+              <select id="classSelect">
+                <option value="auto">Auto-detect from prompt</option>
+                <option value="pilot-boat">pilot-boat (Intake)</option>
+                <option value="survey-vessel">survey-vessel (Telemetry)</option>
+                <option value="research-ship">research-ship (Research)</option>
+                <option value="weather-ship">weather-ship (Planning)</option>
+                <option value="factory-ship">factory-ship (Builder)</option>
+                <option value="creative-catamaran">creative-catamaran (Creative)</option>
+                <option value="escort-frigate">escort-frigate (Auditor)</option>
+                <option value="minesweeper">minesweeper (Security)</option>
+                <option value="tugboat">tugboat (PR / CI)</option>
+                <option value="reefer">reefer (Lead Router)</option>
+                <option value="dredger">dredger (Hygiene)</option>
+                <option value="ferry">ferry (Digest)</option>
+              </select>
+            </div>
+            <div>
+              <label for="containmentSelect">Containment</label>
+              <select id="containmentSelect">
+                <option value="auto">Auto-detect</option>
+                <option value="standard">standard</option>
+                <option value="regulated">regulated</option>
+                <option value="airgapped">airgapped</option>
+              </select>
+            </div>
+            <div>
+              <label for="triggerSelect">Primary Trigger</label>
+              <select id="triggerSelect">
+                <option value="auto">Auto-detect</option>
+                <option value="webhook">webhook</option>
+                <option value="github">github</option>
+                <option value="cron">cron</option>
+                <option value="chat">chat</option>
+                <option value="on_demand">on_demand</option>
+                <option value="event">event</option>
+              </select>
+            </div>
+            <div>
+              <label for="gateSelect">Approval Gate</label>
+              <select id="gateSelect">
+                <option value="auto">Auto-detect</option>
+                <option value="human_required">human_required</option>
+                <option value="read_only">read_only</option>
+                <option value="auto_after_cross_family_audit">auto_after_cross_family_audit</option>
+              </select>
+            </div>
+            <div>
+              <label for="syncSelect">Logbook Sync</label>
+              <select id="syncSelect">
+                <option value="auto">Auto-detect</option>
+                <option value="local_only">local_only</option>
+                <option value="hub_and_spoke">hub_and_spoke</option>
+                <option value="multi_port_mesh">multi_port_mesh</option>
+              </select>
+            </div>
+            <div>
+              <label for="slugInput">Custom Ship ID</label>
+              <input id="slugInput" type="text" placeholder="auto-generated-slug" />
+            </div>
+          </div>
+        </details>
       </section>
 
       <section class="panel">

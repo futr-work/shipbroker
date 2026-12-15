@@ -1,0 +1,240 @@
+{
+  "schema": "https://futr.work/shipbroker/spec/schemas/registry.v1.json",
+  "note": "Public catalog cards for commercial Ships. Private source bundles are delivered only after paid commission or active charter entitlement.",
+  "listings": [
+    {
+      "package_id": "@futr-work/healthcare-lead-reefer",
+      "slug": "healthcare-lead-reefer",
+      "title": "Regulated Healthcare Lead Reefer",
+      "summary": "Qualifies inbound clinic leads in under 60 seconds with strict tenant isolation, CRM draft routing, and human sign-off before patient outreach.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+healthcare-lead-reefer"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "$299/mo",
+      "compatibility": { "shipyard_spec_min": "0.5.0", "harbor_capabilities": ["webhook-ingress", "mcp-logbook"] },
+      "tags": ["reefer", "healthcare", "leads", "regulated", "commercial"],
+      "classification": { "ok": true, "rating": "Class B - Human-Gated Write", "rating_code": "B" },
+      "hull": {
+        "id": "healthcare-lead-reefer",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "reefer",
+        "vessel_family": "cargo",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": { "max_run_seconds": 60, "max_tokens_per_run": 50000, "max_concurrency": 4 }
+      },
+      "engine_room": {
+        "roles": {
+          "enricher": { "tier": "fast", "untrusted_input": true },
+          "qualifier": { "tier": "reasoning", "untrusted_input": false },
+          "auditor": { "tier": "auditor", "different_family_from": "qualifier" }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "multi_port_mesh",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [{ "name": "CRM_API_TOKEN", "scope": "leads:write_draft", "required": true }],
+      "commerce": {
+        "derived_from": ["@futr-work/reefer-lead-router"],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 1500,
+        "platform_fee_bps": 1000,
+        "monetization_events": ["commission", "charter_renewal", "enterprise_harbor"]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@futr-work/healthcare-lead-reefer&body=Requesting+commercial+charter+access+and+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": { "mode": "signed_token", "plan_id": "charter-healthcare-reefer-v1" },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7500
+      }
+    },
+    {
+      "package_id": "@futr-work/programmatic-seo-tanker",
+      "slug": "programmatic-seo-tanker",
+      "title": "Multi-Site Programmatic SEO Tanker",
+      "summary": "Audits search metrics across dozens of domains, drafts structured content briefs, and opens verified pull requests for human publish approval.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+programmatic-seo-tanker"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "$249/mo",
+      "compatibility": { "shipyard_spec_min": "0.5.0", "harbor_capabilities": ["git-worktree", "analytics-readonly"] },
+      "tags": ["bulk-carrier", "seo", "analytics", "commercial"],
+      "classification": { "ok": true, "rating": "Class B - Human-Gated Write", "rating_code": "B" },
+      "hull": {
+        "id": "programmatic-seo-tanker",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "bulk-carrier",
+        "vessel_family": "cargo",
+        "containment": "standard",
+        "pipeline_stage": "3-production",
+        "limits": { "max_run_seconds": 300, "max_tokens_per_run": 120000, "max_concurrency": 3 }
+      },
+      "engine_room": {
+        "roles": {
+          "collector": { "tier": "fast", "untrusted_input": true },
+          "builder": { "tier": "builder", "untrusted_input": false },
+          "auditor": { "tier": "auditor", "different_family_from": "builder" }
+        }
+      },
+      "logbook": {
+        "profile": "full",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        { "name": "SEARCH_CONSOLE_TOKEN", "scope": "metrics:read", "required": true },
+        { "name": "GITHUB_TOKEN", "scope": "pull_requests:write", "required": true }
+      ],
+      "commerce": {
+        "derived_from": ["@futr-work/survey-vessel-telemetry", "@futr-work/factory-ship-builder"],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 1500,
+        "platform_fee_bps": 1000,
+        "monetization_events": ["commission", "charter_renewal"]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@futr-work/programmatic-seo-tanker&body=Requesting+commercial+charter+access+and+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": { "mode": "signed_token", "plan_id": "charter-seo-tanker-v1" },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7500
+      }
+    },
+    {
+      "package_id": "@futr-work/compliance-patrol-suite",
+      "slug": "compliance-patrol-suite",
+      "title": "Enterprise Compliance Patrol",
+      "summary": "Runs continuous read-only secret sweeps, cross-family pull request audits, and policy checks across multi-repo fleets with signed audit trails.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+compliance-patrol-suite"
+      },
+      "license": "commercial",
+      "pricing_model": "enterprise",
+      "price_display": "$499/mo",
+      "compatibility": { "shipyard_spec_min": "0.5.0", "harbor_capabilities": ["git-readonly", "mcp-logbook"] },
+      "tags": ["patrol-cutter", "security", "compliance", "enterprise", "commercial"],
+      "classification": { "ok": true, "rating": "Class A - Airgapped / Read-Only", "rating_code": "A" },
+      "hull": {
+        "id": "compliance-patrol-suite",
+        "version": "1.0.0",
+        "node_kind": "domain_shipyard",
+        "vessel_class": "patrol-cutter",
+        "vessel_family": "defense",
+        "containment": "airgapped",
+        "pipeline_stage": "4-verification",
+        "limits": { "max_run_seconds": 180, "max_tokens_per_run": 100000, "max_concurrency": 4 }
+      },
+      "engine_room": {
+        "roles": {
+          "scanner": { "tier": "fast", "untrusted_input": true },
+          "auditor": { "tier": "auditor", "different_family_from": "scanner" }
+        }
+      },
+      "logbook": {
+        "profile": "full",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "multi_port_mesh",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [{ "name": "ORG_AUDIT_READ_TOKEN", "scope": "repos:read", "required": true }],
+      "commerce": {
+        "derived_from": ["@futr-work/minesweeper-security", "@futr-work/escort-frigate-auditor"],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 2000,
+        "platform_fee_bps": 1000,
+        "monetization_events": ["commission", "charter_renewal", "enterprise_harbor"]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Enterprise+Request:+@futr-work/compliance-patrol-suite&body=Requesting+enterprise+charter+and+multi-port+Harbor+setup.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": { "mode": "signed_token", "plan_id": "enterprise-compliance-patrol-v1" },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7000
+      }
+    },
+    {
+      "package_id": "@futr-work/agency-brand-catamaran",
+      "slug": "agency-brand-catamaran",
+      "title": "Agency Multi-Client Creative Catamaran",
+      "summary": "Turns client briefs into ad copy, landing page drafts, and social calendars with isolated per-client brand kits and approval queues.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+agency-brand-catamaran"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "$349/mo",
+      "compatibility": { "shipyard_spec_min": "0.5.0", "harbor_capabilities": ["mcp-logbook", "cms-drafts"] },
+      "tags": ["creative-catamaran", "agency", "marketing", "commercial"],
+      "classification": { "ok": true, "rating": "Class B - Human-Gated Write", "rating_code": "B" },
+      "hull": {
+        "id": "agency-brand-catamaran",
+        "version": "1.0.0",
+        "node_kind": "domain_shipyard",
+        "vessel_class": "creative-catamaran",
+        "vessel_family": "custom",
+        "containment": "standard",
+        "pipeline_stage": "3-production",
+        "limits": { "max_run_seconds": 180, "max_tokens_per_run": 100000, "max_concurrency": 4 }
+      },
+      "engine_room": {
+        "roles": {
+          "researcher": { "tier": "fast", "untrusted_input": true },
+          "copywriter": { "tier": "creative", "untrusted_input": false },
+          "brand_auditor": { "tier": "auditor", "different_family_from": "copywriter" }
+        }
+      },
+      "logbook": {
+        "profile": "full",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [{ "name": "CMS_DRAFT_TOKEN", "scope": "drafts:write", "required": true }],
+      "commerce": {
+        "derived_from": ["@futr-work/creative-catamaran-content"],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 2000,
+        "platform_fee_bps": 1000,
+        "monetization_events": ["commission", "charter_renewal", "refit_royalty"]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@futr-work/agency-brand-catamaran&body=Requesting+commercial+charter+access+and+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": { "mode": "signed_token", "plan_id": "charter-agency-catamaran-v1" },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7000
+      }
+    }
+  ]
+}

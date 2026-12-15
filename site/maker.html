@@ -148,6 +148,13 @@
       font-size: 11px; font-weight: 600;
       border: 1px solid rgba(11, 79, 108, 0.35); background: rgba(11, 79, 108, 0.08); color: var(--marine);
     }
+    details.advanced-box {
+      margin-top: 16px; border: 1px solid var(--line); background: var(--bg); padding: 12px 14px;
+    }
+    details.advanced-box summary {
+      cursor: pointer; font-family: "JetBrains Mono", monospace; font-size: 11.5px;
+      font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em;
+    }
     dialog {
       max-width: 620px; width: 92%; border: 1px solid var(--ink);
       background: var(--surface-solid); color: var(--ink); padding: 26px;
@@ -174,98 +181,104 @@
     </header>
 
     <section class="hero-band">
-      <h1>Build your AI fleet once. <em>Run it on any model.</em></h1>
-      <p style="margin:0;color:var(--muted);max-width:720px;font-size:15px;">Describe what you want your Ship to do in plain English. Get a zero-lock-in, <code>classify.py</code>-verified blueprint with deterministic Sea Trials in seconds.</p>
+      <h1>Draft a Ship in plain English.</h1>
+      <p style="margin:0;color:var(--muted);max-width:680px;font-size:15px;">Write what you want automated. Download a valid <code>ship.yaml</code> package with offline tests, or ask us to install it in your Harbor. Runs in your browser with zero API cost.</p>
     </section>
 
     <div class="layout">
       <section class="panel">
-        <label for="descInput">1. Describe Your Ship in Plain English</label>
-        <textarea id="descInput">Qualify inbound mortgage leads from webhook in under 60 seconds with regulated tenant privacy, human approval before SMS outreach, and multi-port logbook sync.</textarea>
+        <label for="descInput">Describe your Ship</label>
+        <textarea id="descInput">Qualify inbound leads from a webhook in under 60 seconds, keep tenant data isolated, and require human sign-off before sending SMS.</textarea>
 
         <div class="presets">
-          <button type="button" class="preset" data-desc="Qualify inbound mortgage leads from webhook in under 60 seconds with regulated tenant privacy, human approval before SMS outreach, and multi-port logbook sync.">Regulated Lead Reefer</button>
-          <button type="button" class="preset" data-desc="Monitor open GitHub pull requests, run deterministic CI lint fixes autonomously with cross-family audit verification.">Autonomous PR Tugboat</button>
-          <button type="button" class="preset" data-desc="Scan repositories read-only for leaked API keys, CVEs, and prompt-injection hazards.">Read-Only Security Minesweeper</button>
-          <button type="button" class="preset" data-desc="Compile verified weekly fleet logbook receipts into a stakeholder digest every Monday with human approval.">Weekly Stakeholder Ferry</button>
+          <button type="button" class="preset" data-desc="Qualify inbound leads from a webhook in under 60 seconds, keep tenant data isolated, and require human sign-off before sending SMS.">Lead Reefer</button>
+          <button type="button" class="preset" data-desc="Watch open GitHub pull requests, fix failing lint checks, and run cross-family audit verification.">PR Tugboat</button>
+          <button type="button" class="preset" data-desc="Scan repositories read-only for leaked API keys, CVEs, and prompt-injection risks.">Security Minesweeper</button>
+          <button type="button" class="preset" data-desc="Compile verified weekly logbook receipts into a stakeholder digest every Monday with human approval.">Weekly Digest Ferry</button>
         </div>
 
         <div class="grid-2">
           <div>
-            <label for="classSelect">Vessel Class</label>
-            <select id="classSelect">
-              <option value="auto">Auto-detect from prompt</option>
-              <option value="pilot-boat">pilot-boat (Intake)</option>
-              <option value="survey-vessel">survey-vessel (Telemetry)</option>
-              <option value="research-ship">research-ship (Research)</option>
-              <option value="weather-ship">weather-ship (Planning)</option>
-              <option value="factory-ship">factory-ship (Builder)</option>
-              <option value="creative-catamaran">creative-catamaran (Creative)</option>
-              <option value="escort-frigate">escort-frigate (Auditor)</option>
-              <option value="minesweeper">minesweeper (Security)</option>
-              <option value="tugboat">tugboat (PR / CI)</option>
-              <option value="reefer">reefer (Lead Router)</option>
-              <option value="dredger">dredger (Hygiene)</option>
-              <option value="ferry">ferry (Digest)</option>
-            </select>
-          </div>
-          <div>
-            <label for="containmentSelect">Containment</label>
-            <select id="containmentSelect">
-              <option value="auto">Auto-detect</option>
-              <option value="standard">standard</option>
-              <option value="regulated">regulated</option>
-              <option value="airgapped">airgapped</option>
-            </select>
-          </div>
-          <div>
-            <label for="triggerSelect">Primary Trigger</label>
-            <select id="triggerSelect">
-              <option value="auto">Auto-detect</option>
-              <option value="webhook">webhook</option>
-              <option value="github">github</option>
-              <option value="cron">cron</option>
-              <option value="chat">chat</option>
-              <option value="on_demand">on_demand</option>
-              <option value="event">event</option>
-            </select>
-          </div>
-          <div>
-            <label for="gateSelect">Approval Gate Mode</label>
-            <select id="gateSelect">
-              <option value="auto">Auto-detect</option>
-              <option value="human_required">human_required</option>
-              <option value="read_only">read_only</option>
-              <option value="auto_after_cross_family_audit">auto_after_cross_family_audit</option>
-            </select>
-          </div>
-          <div>
-            <label for="syncSelect">Logbook Sync Topology</label>
-            <select id="syncSelect">
-              <option value="auto">Auto-detect</option>
-              <option value="local_only">local_only</option>
-              <option value="hub_and_spoke">hub_and_spoke</option>
-              <option value="multi_port_mesh">multi_port_mesh</option>
-            </select>
-          </div>
-          <div>
-            <label for="pricingSelect">Listing Model</label>
+            <label for="pricingSelect">Distribution</label>
             <select id="pricingSelect">
-              <option value="free">free (Apache-2.0 · 0% fee)</option>
-              <option value="one_time">one_time (Commercial)</option>
-              <option value="charter_monthly">charter_monthly (Commercial)</option>
-              <option value="enterprise">enterprise (Commercial)</option>
+              <option value="free">Free Open-Source (0% fee)</option>
+              <option value="one_time">Commercial One-Time (10% fee)</option>
+              <option value="charter_monthly">Commercial Monthly Charter (10% fee)</option>
+              <option value="enterprise">Enterprise License (10% fee)</option>
             </select>
           </div>
           <div>
             <label for="orgInput">Publisher Handle</label>
             <input id="orgInput" type="text" value="your-org" />
           </div>
-          <div>
-            <label for="slugInput">Ship ID (optional override)</label>
-            <input id="slugInput" type="text" placeholder="auto-generated-slug" />
-          </div>
         </div>
+
+        <details class="advanced-box">
+          <summary>Advanced Hull, Trigger &amp; Sync Settings</summary>
+          <div class="grid-2">
+            <div>
+              <label for="classSelect">Vessel Class</label>
+              <select id="classSelect">
+                <option value="auto">Auto-detect from prompt</option>
+                <option value="pilot-boat">pilot-boat (Intake)</option>
+                <option value="survey-vessel">survey-vessel (Telemetry)</option>
+                <option value="research-ship">research-ship (Research)</option>
+                <option value="weather-ship">weather-ship (Planning)</option>
+                <option value="factory-ship">factory-ship (Builder)</option>
+                <option value="creative-catamaran">creative-catamaran (Creative)</option>
+                <option value="escort-frigate">escort-frigate (Auditor)</option>
+                <option value="minesweeper">minesweeper (Security)</option>
+                <option value="tugboat">tugboat (PR / CI)</option>
+                <option value="reefer">reefer (Lead Router)</option>
+                <option value="dredger">dredger (Hygiene)</option>
+                <option value="ferry">ferry (Digest)</option>
+              </select>
+            </div>
+            <div>
+              <label for="containmentSelect">Containment</label>
+              <select id="containmentSelect">
+                <option value="auto">Auto-detect</option>
+                <option value="standard">standard</option>
+                <option value="regulated">regulated</option>
+                <option value="airgapped">airgapped</option>
+              </select>
+            </div>
+            <div>
+              <label for="triggerSelect">Primary Trigger</label>
+              <select id="triggerSelect">
+                <option value="auto">Auto-detect</option>
+                <option value="webhook">webhook</option>
+                <option value="github">github</option>
+                <option value="cron">cron</option>
+                <option value="chat">chat</option>
+                <option value="on_demand">on_demand</option>
+                <option value="event">event</option>
+              </select>
+            </div>
+            <div>
+              <label for="gateSelect">Approval Gate</label>
+              <select id="gateSelect">
+                <option value="auto">Auto-detect</option>
+                <option value="human_required">human_required</option>
+                <option value="read_only">read_only</option>
+                <option value="auto_after_cross_family_audit">auto_after_cross_family_audit</option>
+              </select>
+            </div>
+            <div>
+              <label for="syncSelect">Logbook Sync</label>
+              <select id="syncSelect">
+                <option value="auto">Auto-detect</option>
+                <option value="local_only">local_only</option>
+                <option value="hub_and_spoke">hub_and_spoke</option>
+                <option value="multi_port_mesh">multi_port_mesh</option>
+              </select>
+            </div>
+            <div>
+              <label for="slugInput">Custom Ship ID</label>
+              <input id="slugInput" type="text" placeholder="auto-generated-slug" />
+            </div>
+          </div>
+        </details>
       </section>
 
       <section class="panel">

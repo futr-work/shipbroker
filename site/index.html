@@ -149,6 +149,36 @@
     .ledger-row:last-child { border-bottom: none; padding-bottom: 0; }
     .ledger-row span:first-child { color: var(--muted); }
     .ledger-row strong { font-family: "JetBrains Mono", monospace; font-weight: 600; color: var(--ink); }
+    .seg-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .seg-tabs {
+      display: inline-flex; border: 1px solid var(--line-strong); background: var(--surface-solid);
+    }
+    .seg-tab {
+      border: none; border-right: 1px solid var(--line); background: transparent;
+      color: var(--muted); padding: 9px 16px; font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background 160ms var(--ease), color 160ms var(--ease);
+    }
+    .seg-tab:last-child { border-right: none; }
+    .seg-tab:hover { color: var(--ink); background: var(--bg); }
+    .seg-tab.active { background: var(--ink); color: var(--bg); }
+    .price-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 10px 12px; margin-bottom: 12px;
+      border: 1px solid var(--line); background: var(--bg);
+    }
+    .price-tag { font-family: "Instrument Serif", Georgia, serif; font-size: 24px; color: var(--ink); }
+    .split-note { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); }
+    .cta-charter {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; background: var(--ink); color: var(--bg);
+      font-size: 12.5px; font-weight: 600;
+      transition: background 160ms var(--ease);
+    }
+    .cta-charter:hover { background: var(--marine); color: #ffffff; text-decoration: none; }
     .controls-frame {
       border: 1px solid var(--line);
       background: var(--surface);
@@ -265,53 +295,61 @@
 
     <section class="hero frame frame-brackets">
       <div>
-        <div class="pill"><span class="dot"></span><span class="mono">CLASSIFICATION SOCIETY VERIFIED · ZERO LOCK-IN</span></div>
+        <div class="pill"><span class="dot"></span><span class="mono">OPEN STANDARD · SHIP.V1</span></div>
         <h1>Build your AI fleet once.<br/><em>Run it on any model.</em></h1>
         <p class="sub">
-          <strong>Your Shipyard. Any AI model. Zero lock-in.</strong>
-          Browse CI-verified, secret-free AI Ships and Domain Shipyards. Commission any free Apache-2.0 Ship in one command or publish commercial Ships with transparent revenue splits (&ge;50% builder share).
+          Pick a free open-source Ship or charter a commercial one. Plug in your own models and secrets vault. Keep your memory in your own Harbor.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="maker.html">Open Ship Maker &rarr;</a>
-          <a class="btn" href="registry.json">Inspect Signed Registry</a>
-          <a class="btn" href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Certified Harbor Partners</a>
+          <a class="btn" href="registry.json">Registry JSON</a>
+          <a class="btn" href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partner Program</a>
         </div>
       </div>
       <aside class="ledger">
-        <div class="ledger-title">Classification Ledger</div>
-        <div class="ledger-row"><span>Standard</span><strong>ship.v1 / listing.v1</strong></div>
-        <div class="ledger-row"><span>Verified Vessels</span><strong>12 Free · 0% Fee</strong></div>
-        <div class="ledger-row"><span>Commercial Split</span><strong>&ge;50% Builder · 10% Platform</strong></div>
-        <div class="ledger-row"><span>Registry Digest</span><strong>82a300bee7c61c56&hellip;</strong></div>
+        <div class="ledger-title">Fleet Ledger</div>
+        <div class="ledger-row"><span>Open-Source Ships</span><strong>12 Free · 0% Fee</strong></div>
+        <div class="ledger-row"><span>Commercial Ships</span><strong>4 Paid · 10% Platform</strong></div>
+        <div class="ledger-row"><span>Builder Share</span><strong>&ge;50% Guaranteed</strong></div>
+        <div class="ledger-row"><span>Registry Digest</span><strong>0747d3ca30db312f&hellip;</strong></div>
       </aside>
     </section>
 
+    <div class="seg-bar">
+      <div class="seg-tabs" role="tablist" aria-label="Pricing tier">
+        <button type="button" class="seg-tab active" data-pricing="">All Ships (16)</button>
+        <button type="button" class="seg-tab" data-pricing="free">Free Open-Source (12)</button>
+        <button type="button" class="seg-tab" data-pricing="paid">Commercial Paid (4)</button>
+      </div>
+      <div id="countLabel" style="font-size:13px;color:var(--muted);">Loading fleet...</div>
+    </div>
+
     <section class="controls-frame" aria-label="Filter Ships">
       <div class="controls">
-      <input id="searchInput" type="search" placeholder="Search ships, capabilities, tags, vessel classes..." />
+      <input id="searchInput" type="search" placeholder="Search ships, stages, classes..." />
       <select id="stageFilter">
-        <option value="">All Pipeline Stages</option>
-        <option value="1-intake">Stage 1 · Intake</option>
-        <option value="2-research">Stage 2 · Research</option>
-        <option value="3-production">Stage 3 · Production</option>
-        <option value="4-verification">Stage 4 · Verification</option>
-        <option value="5-delivery">Stage 5 · Delivery</option>
-        <option value="6-hygiene">Stage 6 · Hygiene</option>
+        <option value="">All Stages</option>
+        <option value="1-intake">Stage 1: Intake</option>
+        <option value="2-research">Stage 2: Research</option>
+        <option value="3-production">Stage 3: Production</option>
+        <option value="4-verification">Stage 4: Verification</option>
+        <option value="5-delivery">Stage 5: Delivery</option>
+        <option value="6-hygiene">Stage 6: Hygiene</option>
         <option value="custom">Custom Class</option>
       </select>
       <select id="classFilter">
         <option value="">All Ratings</option>
-        <option value="A">Class A — Airgapped / Read-Only</option>
-        <option value="B">Class B — Human-Gated Write</option>
-        <option value="C">Class C — Autonomous Audited</option>
+        <option value="A">Class A: Airgapped / Read-Only</option>
+        <option value="B">Class B: Human-Gated Write</option>
+        <option value="C">Class C: Autonomous Audited</option>
       </select>
       <select id="pricingFilter">
         <option value="">All Pricing</option>
-        <option value="free">Free (Apache-2.0 / MIT)</option>
-        <option value="paid">Commercial / Paid</option>
+        <option value="free">Free (Apache-2.0)</option>
+        <option value="paid">Commercial Paid</option>
       </select>
       <select id="syncFilter">
-        <option value="">All Sync Topologies</option>
+        <option value="">All Sync Modes</option>
         <option value="local_only">local_only</option>
         <option value="hub_and_spoke">hub_and_spoke</option>
         <option value="multi_port_mesh">multi_port_mesh</option>
@@ -320,7 +358,7 @@
     </section>
 
     <div class="stats-bar">
-      <div id="countLabel">Loading fleet registry...</div>
+      <div></div>
       <div id="attestationLabel" class="mono"></div>
     </div>
 
@@ -341,6 +379,208 @@
     "source_repo": "https://github.com/futr-work/shipbroker"
   },
   "entries": [
+    {
+      "package_id": "@futr-work/agency-brand-catamaran",
+      "slug": "agency-brand-catamaran",
+      "title": "Agency Multi-Client Creative Catamaran",
+      "summary": "Turns client briefs into ad copy, landing page drafts, and social calendars with isolated per-client brand kits and approval queues.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+agency-brand-catamaran"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "$349/mo",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "mcp-logbook",
+          "cms-drafts"
+        ]
+      },
+      "tags": [
+        "creative-catamaran",
+        "agency",
+        "marketing",
+        "commercial"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B - Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "agency-brand-catamaran",
+        "version": "1.0.0",
+        "node_kind": "domain_shipyard",
+        "vessel_class": "creative-catamaran",
+        "vessel_family": "custom",
+        "containment": "standard",
+        "pipeline_stage": "3-production",
+        "limits": {
+          "max_run_seconds": 180,
+          "max_tokens_per_run": 100000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "researcher": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "copywriter": {
+            "tier": "creative",
+            "untrusted_input": false
+          },
+          "brand_auditor": {
+            "tier": "auditor",
+            "different_family_from": "copywriter"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "full",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "CMS_DRAFT_TOKEN",
+          "scope": "drafts:write",
+          "required": true
+        }
+      ],
+      "commerce": {
+        "derived_from": [
+          "@futr-work/creative-catamaran-content"
+        ],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 2000,
+        "platform_fee_bps": 1000,
+        "monetization_events": [
+          "commission",
+          "charter_renewal",
+          "refit_royalty"
+        ]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@futr-work/agency-brand-catamaran&body=Requesting+commercial+charter+access+and+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": {
+          "mode": "signed_token",
+          "plan_id": "charter-agency-catamaran-v1"
+        },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7000
+      },
+      "package_sha256": "cab3b16622fca9777c0f51ca1390861b8f41d22c77c950984eb3403523c335ef"
+    },
+    {
+      "package_id": "@futr-work/compliance-patrol-suite",
+      "slug": "compliance-patrol-suite",
+      "title": "Enterprise Compliance Patrol",
+      "summary": "Runs continuous read-only secret sweeps, cross-family pull request audits, and policy checks across multi-repo fleets with signed audit trails.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+compliance-patrol-suite"
+      },
+      "license": "commercial",
+      "pricing_model": "enterprise",
+      "price_display": "$499/mo",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "git-readonly",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "patrol-cutter",
+        "security",
+        "compliance",
+        "enterprise",
+        "commercial"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class A - Airgapped / Read-Only",
+        "rating_code": "A"
+      },
+      "hull": {
+        "id": "compliance-patrol-suite",
+        "version": "1.0.0",
+        "node_kind": "domain_shipyard",
+        "vessel_class": "patrol-cutter",
+        "vessel_family": "defense",
+        "containment": "airgapped",
+        "pipeline_stage": "4-verification",
+        "limits": {
+          "max_run_seconds": 180,
+          "max_tokens_per_run": 100000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "scanner": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "scanner"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "full",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "multi_port_mesh",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "ORG_AUDIT_READ_TOKEN",
+          "scope": "repos:read",
+          "required": true
+        }
+      ],
+      "commerce": {
+        "derived_from": [
+          "@futr-work/minesweeper-security",
+          "@futr-work/escort-frigate-auditor"
+        ],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 2000,
+        "platform_fee_bps": 1000,
+        "monetization_events": [
+          "commission",
+          "charter_renewal",
+          "enterprise_harbor"
+        ]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Enterprise+Request:+@futr-work/compliance-patrol-suite&body=Requesting+enterprise+charter+and+multi-port+Harbor+setup.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": {
+          "mode": "signed_token",
+          "plan_id": "enterprise-compliance-patrol-v1"
+        },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7000
+      },
+      "package_sha256": "6d7774ca6718735e59b782f3a629249f7b9a8018e880b838033735910a8622c8"
+    },
     {
       "package_id": "@futr-work/creative-catamaran-content",
       "slug": "creative-catamaran-content",
@@ -728,6 +968,109 @@
       "package_sha256": "8330674b1b38c47b48d347f64ac919608d5c6000a1dd43303af140c1f8024321"
     },
     {
+      "package_id": "@futr-work/healthcare-lead-reefer",
+      "slug": "healthcare-lead-reefer",
+      "title": "Regulated Healthcare Lead Reefer",
+      "summary": "Qualifies inbound clinic leads in under 60 seconds with strict tenant isolation, CRM draft routing, and human sign-off before patient outreach.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+healthcare-lead-reefer"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "$299/mo",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "webhook-ingress",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "reefer",
+        "healthcare",
+        "leads",
+        "regulated",
+        "commercial"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B - Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "healthcare-lead-reefer",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "reefer",
+        "vessel_family": "cargo",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "enricher": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "qualifier": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "qualifier"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "multi_port_mesh",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "CRM_API_TOKEN",
+          "scope": "leads:write_draft",
+          "required": true
+        }
+      ],
+      "commerce": {
+        "derived_from": [
+          "@futr-work/reefer-lead-router"
+        ],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 1500,
+        "platform_fee_bps": 1000,
+        "monetization_events": [
+          "commission",
+          "charter_renewal",
+          "enterprise_harbor"
+        ]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@futr-work/healthcare-lead-reefer&body=Requesting+commercial+charter+access+and+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": {
+          "mode": "signed_token",
+          "plan_id": "charter-healthcare-reefer-v1"
+        },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7500
+      },
+      "package_sha256": "2f5084ecf89917db761107bde4e086cb6d7d421ca0770ce651ccc9939cf56635"
+    },
+    {
       "package_id": "@futr-work/minesweeper-security",
       "slug": "minesweeper-security",
       "title": "Secret & Dependency Minesweeper",
@@ -876,6 +1219,113 @@
         "platform_fee_bps": 0
       },
       "package_sha256": "44cb21c39d618052172cbeff13cd9fb5782050f38733a0738fa35333f2d0433f"
+    },
+    {
+      "package_id": "@futr-work/programmatic-seo-tanker",
+      "slug": "programmatic-seo-tanker",
+      "title": "Multi-Site Programmatic SEO Tanker",
+      "summary": "Audits search metrics across dozens of domains, drafts structured content briefs, and opens verified pull requests for human publish approval.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+programmatic-seo-tanker"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "$249/mo",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "git-worktree",
+          "analytics-readonly"
+        ]
+      },
+      "tags": [
+        "bulk-carrier",
+        "seo",
+        "analytics",
+        "commercial"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B - Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "programmatic-seo-tanker",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "bulk-carrier",
+        "vessel_family": "cargo",
+        "containment": "standard",
+        "pipeline_stage": "3-production",
+        "limits": {
+          "max_run_seconds": 300,
+          "max_tokens_per_run": 120000,
+          "max_concurrency": 3
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "collector": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "builder": {
+            "tier": "builder",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "builder"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "full",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "SEARCH_CONSOLE_TOKEN",
+          "scope": "metrics:read",
+          "required": true
+        },
+        {
+          "name": "GITHUB_TOKEN",
+          "scope": "pull_requests:write",
+          "required": true
+        }
+      ],
+      "commerce": {
+        "derived_from": [
+          "@futr-work/survey-vessel-telemetry",
+          "@futr-work/factory-ship-builder"
+        ],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 1500,
+        "platform_fee_bps": 1000,
+        "monetization_events": [
+          "commission",
+          "charter_renewal"
+        ]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@futr-work/programmatic-seo-tanker&body=Requesting+commercial+charter+access+and+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": {
+          "mode": "signed_token",
+          "plan_id": "charter-seo-tanker-v1"
+        },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7500
+      },
+      "package_sha256": "b42220fb8eb9e91c83b739a2a5429947aab437b81713802697864b8b765bd42f"
     },
     {
       "package_id": "@futr-work/reefer-lead-router",
@@ -1276,9 +1726,9 @@
   "attestation": {
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
-    "entry_count": 12,
-    "canonical_sha256": "82a300bee7c61c568194441900a6d72d8e04bef0a61b437bb73ba3363f5ee2b9",
-    "merkle_root": "a1ec0a78d6affdbfccba15518c8c442f785c4c7d379625ac1654ff35645d0d03"
+    "entry_count": 16,
+    "canonical_sha256": "0747d3ca30db312f70302f9607ec21817ae0733662fa518090c6e1e3ab8b1399",
+    "merkle_root": "49f8688ce54fc17ab6878c44eca3e75e14cb19f25a9d654e4eab37f2c70cfb13"
   }
 }</script>
   <script>
@@ -1352,13 +1802,13 @@
           const actionBlock = isFree
             ? '<div class="cmd-box"><code>' + escapeHtml(cmd) + '</code><button class="copy-btn" data-copy="' + escapeHtml(cmd) + '">Copy</button></div>' +
               '<div class="card-actions">' +
-                '<span class="badge badge-free">FREE · ' + escapeHtml(e.license) + ' · 0% fee</span>' +
-                '<a href="' + escapeHtml(safeUrl(dist.source_url)) + '" target="_blank" rel="noopener">View on GitHub &rarr;</a>' +
+                '<span class="badge badge-free">FREE · 0% fee</span>' +
+                '<a href="' + escapeHtml(safeUrl(dist.source_url)) + '" target="_blank" rel="noopener">GitHub &rarr;</a>' +
               '</div>'
-            : '<div class="cmd-box"><code>entitlement: ' + escapeHtml((dist.entitlement && dist.entitlement.mode) || "signed_token") + ' · builder &ge;' + Math.round((dist.builder_min_share_bps || 5000) / 100) + '%</code></div>' +
+            : '<div class="price-row"><span class="price-tag">' + escapeHtml(e.price_display || e.pricing_model) + '</span><span class="split-note">10% platform · &ge;' + Math.round((dist.builder_min_share_bps || 5000) / 100) + '% builder</span></div>' +
               '<div class="card-actions">' +
-                '<span class="badge badge-paid">' + escapeHtml(e.pricing_model) + '</span>' +
-                '<a href="' + escapeHtml(safeUrl(dist.checkout_url || dist.support_url)) + '" target="_blank" rel="noopener">Checkout / License &rarr;</a>' +
+                '<span class="badge badge-paid">Private Repo · Signed Token</span>' +
+                '<a class="cta-charter" href="' + escapeHtml(safeUrl(dist.checkout_url || dist.support_url)) + '" target="_blank" rel="noopener">Charter Ship &rarr;</a>' +
               '</div>';
 
           return '<article class="card">' +
@@ -1371,10 +1821,8 @@
               '<p class="summary">' + escapeHtml(e.summary) + '</p>' +
               '<div class="meta-row">' +
                 '<span class="chip">' + escapeHtml(e.hull.pipeline_stage) + '</span>' +
-                '<span class="chip">' + escapeHtml(e.hull.vessel_class) + '</span>' +
                 '<span class="chip">' + escapeHtml(e.hull.containment) + '</span>' +
                 '<span class="chip">' + escapeHtml(e.logbook.sync_topology) + '</span>' +
-                '<span class="chip">' + roles.length + ' roles · ' + slots + ' secrets</span>' +
               '</div>' +
             '</div>' +
             '<div>' + actionBlock + '</div>' +
@@ -1395,8 +1843,34 @@
 
       loadRegistry().then(function (data) {
         ["searchInput", "stageFilter", "classFilter", "pricingFilter", "syncFilter"].forEach(function (id) {
-          document.getElementById(id).addEventListener("input", function () { render(data); });
-          document.getElementById(id).addEventListener("change", function () { render(data); });
+          const el = document.getElementById(id);
+          el.addEventListener("input", function () {
+            if (id === "pricingFilter") {
+              document.querySelectorAll(".seg-tab").forEach(function (t) {
+                t.classList.toggle("active", t.getAttribute("data-pricing") === el.value);
+              });
+            }
+            render(data);
+          });
+          el.addEventListener("change", function () {
+            if (id === "pricingFilter") {
+              document.querySelectorAll(".seg-tab").forEach(function (t) {
+                t.classList.toggle("active", t.getAttribute("data-pricing") === el.value);
+              });
+            }
+            render(data);
+          });
+        });
+        document.querySelectorAll(".seg-tab").forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            const val = tab.getAttribute("data-pricing") || "";
+            const pf = document.getElementById("pricingFilter");
+            if (pf) pf.value = val;
+            document.querySelectorAll(".seg-tab").forEach(function (t) {
+              t.classList.toggle("active", t === tab);
+            });
+            render(data);
+          });
         });
         render(data);
       });
