@@ -339,10 +339,10 @@
       </div>
       <aside class="ledger">
         <div class="ledger-title">Fleet Ledger</div>
-        <div class="ledger-row"><span>Open-Source Ships</span><strong>12 Free · 0% Fee</strong></div>
+        <div class="ledger-row"><span>Open-Source Ships</span><strong>13 Free · 0% Fee</strong></div>
         <div class="ledger-row"><span>Commercial Ships</span><strong>4 Paid · 10% Platform</strong></div>
         <div class="ledger-row"><span>Builder Share</span><strong>&ge;50% Guaranteed</strong></div>
-        <div class="ledger-row"><span>Registry Digest</span><strong>0747d3ca30db312f&hellip;</strong></div>
+        <div class="ledger-row"><span>Registry Digest</span><strong>f9a08e7dc9f7e53d&hellip;</strong></div>
       </aside>
     </section>
 
@@ -366,8 +366,8 @@
 
     <div class="seg-bar">
       <div class="seg-tabs" role="tablist" aria-label="Pricing tier">
-        <button type="button" class="seg-tab active" data-pricing="">All Ships (16)</button>
-        <button type="button" class="seg-tab" data-pricing="free">Free Open-Source (12)</button>
+        <button type="button" class="seg-tab active" data-pricing="">All Ships (17)</button>
+        <button type="button" class="seg-tab" data-pricing="free">Free Open-Source (13)</button>
         <button type="button" class="seg-tab" data-pricing="paid">Commercial Paid (4)</button>
       </div>
       <div id="countLabel" style="font-size:13px;color:var(--muted);">Loading fleet...</div>
@@ -1015,6 +1015,85 @@
         "platform_fee_bps": 0
       },
       "package_sha256": "8330674b1b38c47b48d347f64ac919608d5c6000a1dd43303af140c1f8024321"
+    },
+    {
+      "package_id": "@futr-work/harbormaster-credentials",
+      "slug": "harbormaster-credentials",
+      "title": "Harbormaster Credential Provisioner",
+      "summary": "Issues one least-privilege vault identity per fleet host, sets up restricted transport, and proves access with a readback before reporting success.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "harbormaster",
+        "secrets",
+        "least-privilege",
+        "commissioning"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "harbormaster-credentials",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "harbormaster",
+        "vessel_family": "defense",
+        "containment": "regulated",
+        "pipeline_stage": "0-commissioning",
+        "limits": {
+          "max_run_seconds": 300,
+          "max_tokens_per_run": 20000,
+          "max_concurrency": 1
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "provisioner": {
+            "tier": "fast",
+            "untrusted_input": false
+          }
+        }
+      },
+      "logbook": {
+        "profile": "lite",
+        "scope": "shipyard",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "VAULT_PROVISIONER_CREDENTIAL",
+          "scope": "org:identities:write",
+          "required": true
+        },
+        {
+          "name": "VAULT_SOURCE_READER_CREDENTIAL",
+          "scope": "project:secrets:read",
+          "required": true
+        }
+      ],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/harbormaster-credentials",
+        "commission_command": "./bin/shipbroker commission @futr-work/harbormaster-credentials",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "c943c204561e8f70fa00c0f5ce3d22cc60043492ffea7e738b7b3ff9bc921112"
     },
     {
       "package_id": "@futr-work/healthcare-lead-reefer",
@@ -1775,9 +1854,9 @@
   "attestation": {
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
-    "entry_count": 16,
-    "canonical_sha256": "0747d3ca30db312f70302f9607ec21817ae0733662fa518090c6e1e3ab8b1399",
-    "merkle_root": "49f8688ce54fc17ab6878c44eca3e75e14cb19f25a9d654e4eab37f2c70cfb13"
+    "entry_count": 17,
+    "canonical_sha256": "f9a08e7dc9f7e53df2b840873c09a4f043ea7c1483a951c5d420bb435c1376f1",
+    "merkle_root": "29b644e0268a481decf6321fd3a884ce49393ba40bb8f1ccb161e819d5e33b90"
   }
 }</script>
   <script>

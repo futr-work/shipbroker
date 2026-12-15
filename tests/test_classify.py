@@ -25,6 +25,8 @@ class ShipbrokerClassificationTests(unittest.TestCase):
             "reefer-lead-router": "Class B — Human-Gated Write",
             "dredger-harbor-hygiene": "Class B — Human-Gated Write",
             "ferry-fleet-digest": "Class B — Human-Gated Write",
+            # Infrastructure class (stage 0), outside the 12 pipeline Ships.
+            "harbormaster-credentials": "Class B — Human-Gated Write",
         }
         discovered = sorted(p.name for p in EXAMPLES.iterdir() if p.is_dir())
         self.assertEqual(discovered, sorted(expected.keys()))

@@ -1,0 +1,85 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "harbormaster-credentials"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "harbormaster"
+  vessel_family: "defense"
+  containment: "regulated"
+  description: "Least-privilege credential provisioner: issues one vault identity per fleet host, scopes it to the secrets that host needs, sets up restricted transport, and proves access with a readback before reporting success."
+  limits:
+    max_run_seconds: 300
+    max_tokens_per_run: 20000
+    max_concurrency: 1
+
+bridge:
+  captain_role: "platform-security"
+  kill_switch: true
+  triggers:
+    - type: "on_demand"
+  approval_gates:
+    - action: "identity.create"
+      mode: "human_required"
+    - action: "access.grant"
+      mode: "human_required"
+    - action: "credential.rotate"
+      mode: "auto_after_sea_trial"
+
+engine_room:
+  roles:
+    provisioner: { tier: "fast", untrusted_input: false }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 60000
+  idle_handoff_minutes: 15
+  require_cross_family_audit: false
+  deny_paths: [".env", "secrets/", "*_key*", "*.pem", "*.p12"]
+
+rigging:
+  skills: ["secrets-provisioning"]
+  mcp_servers: []
+  secret_slots:
+    - name: "VAULT_PROVISIONER_CREDENTIAL"
+      scope: "org:identities:write"
+      required: true
+    - name: "VAULT_SOURCE_READER_CREDENTIAL"
+      scope: "project:secrets:read"
+      required: true
+
+cargo:
+  inputs:
+    - name: "host_identity_declaration"
+      format: "json"
+  outputs:
+    - name: "provisioning_receipt"
+      format: "json"
+
+logbook:
+  profile: "lite"
+  scope: "shipyard"
+  kinds: ["receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 7776000
+  surface:
+    protocol: "cli"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.8
+  sync:
+    topology: "local_only"
+    mode: "append_only_log"
+    transport: "none"
+    replicate_kinds: ["receipt"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/provisioning-gates.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trial verifies the harbormaster provisioning gates chart: plan-first, one identity per host, least privilege, restricted transport, stdin-only secrets, readback before success."

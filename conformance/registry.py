@@ -66,7 +66,8 @@ def _load_taxonomy_stages(repo_root: Path) -> dict[str, str]:
     data = json.loads(tax_path.read_text(encoding="utf-8"))
     return {
         item["slug"]: item["stage"]
-        for item in data.get("standard_pipeline_classes", [])
+        for key in ("standard_pipeline_classes", "standard_infrastructure_classes")
+        for item in data.get(key, [])
         if isinstance(item, dict) and "slug" in item and "stage" in item
     }
 
