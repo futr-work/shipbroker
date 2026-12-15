@@ -484,6 +484,37 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     .ledger-row:last-child {{ border-bottom: none; padding-bottom: 0; }}
     .ledger-row span:first-child {{ color: var(--muted); }}
     .ledger-row strong {{ font-family: "JetBrains Mono", monospace; font-weight: 600; color: var(--ink); }}
+    .how-grid {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      margin-bottom: 18px;
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+    }}
+    @media (max-width: 820px) {{
+      .how-grid {{ grid-template-columns: 1fr; }}
+    }}
+    .how-step {{
+      padding: 18px 20px;
+      border-right: 1px solid var(--line);
+    }}
+    .how-step:last-child {{ border-right: none; }}
+    @media (max-width: 820px) {{
+      .how-step {{ border-right: none; border-bottom: 1px solid var(--line); }}
+      .how-step:last-child {{ border-bottom: none; }}
+    }}
+    .how-num {{
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--marine); margin-bottom: 6px;
+    }}
+    .how-step h3 {{
+      margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink);
+    }}
+    .how-step p {{
+      margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5;
+    }}
     .seg-bar {{
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 12px; margin-bottom: 14px;
@@ -622,9 +653,9 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       <nav>
         <a href="index.html" class="active">Directory</a>
         <a href="maker.html">Ship Maker</a>
-        <a href="registry.json">Registry JSON</a>
-        <a href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partner Program</a>
-        <a href="https://github.com/futr-work/shipbroker">GitHub</a>
+        <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
+        <a href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partners</a>
+        <a href="https://github.com/futr-work/shipbroker" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
@@ -648,6 +679,24 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         <div class="ledger-row"><span>Builder Share</span><strong>&ge;50% Guaranteed</strong></div>
         <div class="ledger-row"><span>Registry Digest</span><strong>{index_data.get("attestation", dict()).get("canonical_sha256", "")[:16]}&hellip;</strong></div>
       </aside>
+    </section>
+
+    <section class="how-grid" aria-label="How Shipbroker works with Shipyard">
+      <div class="how-step">
+        <div class="how-num">01 · Shipbroker (Packaging &amp; Catalog)</div>
+        <h3>Pick or draft a Ship</h3>
+        <p>Start with one of 12 free open-source Ships, charter a commercial one, or draft a custom <code>ship.yaml</code> in the <a href="maker.html">Ship Maker</a>.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">02 · <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard</a> (Runtime Engine)</div>
+        <h3>Commission into your Harbor</h3>
+        <p>Run <code>sy commission</code> in <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard</a>. It checks offline Sea Trials, compiles <code>pack.v1.json</code>, and binds your AI models and secrets vault.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">03 · Your Ports (Execution &amp; Logbook)</div>
+        <h3>Run anywhere, swap models</h3>
+        <p>Launch in local worktrees, containers, or cloud servers. Your memory stays in your own Logbook and syncs across ports with zero vendor lock-in.</p>
+      </div>
     </section>
 
     <div class="seg-bar">
@@ -1034,14 +1083,15 @@ def render_maker_html() -> str:
       <nav>
         <a href="index.html">Directory</a>
         <a href="maker.html" class="active">Ship Maker</a>
-        <a href="registry.json">Registry JSON</a>
-        <a href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partner Program</a>
+        <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
+        <a href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partners</a>
+        <a href="https://github.com/futr-work/shipbroker" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <section class="hero-band">
       <h1>Draft a Ship in plain English.</h1>
-      <p style="margin:0;color:var(--muted);max-width:680px;font-size:15px;">Write what you want automated. Download a valid <code>ship.yaml</code> package with offline tests, or ask us to install it in your Harbor. Runs in your browser with zero API cost.</p>
+      <p style="margin:0;color:var(--muted);max-width:720px;font-size:15px;">Write what you want automated. Download a valid <code>ship.yaml</code> package, then run <code>sy commission</code> inside <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard</a> to bind your AI models and launch in your Harbor. Runs in your browser at zero API cost.</p>
     </section>
 
     <div class="layout">
