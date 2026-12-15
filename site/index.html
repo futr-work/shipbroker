@@ -340,9 +340,9 @@
       <aside class="ledger">
         <div class="ledger-title">Fleet Ledger</div>
         <div class="ledger-row"><span>Open-Source Ships</span><strong>12 Free · 0% Fee</strong></div>
-        <div class="ledger-row"><span>Commercial Ships</span><strong>4 Paid · 10% Platform</strong></div>
+        <div class="ledger-row"><span>Commercial Ships</span><strong>5 Paid · 10% Platform</strong></div>
         <div class="ledger-row"><span>Builder Share</span><strong>&ge;50% Guaranteed</strong></div>
-        <div class="ledger-row"><span>Registry Digest</span><strong>0747d3ca30db312f&hellip;</strong></div>
+        <div class="ledger-row"><span>Registry Digest</span><strong>b216c5c6257eb039&hellip;</strong></div>
       </aside>
     </section>
 
@@ -366,9 +366,9 @@
 
     <div class="seg-bar">
       <div class="seg-tabs" role="tablist" aria-label="Pricing tier">
-        <button type="button" class="seg-tab active" data-pricing="">All Ships (16)</button>
+        <button type="button" class="seg-tab active" data-pricing="">All Ships (17)</button>
         <button type="button" class="seg-tab" data-pricing="free">Free Open-Source (12)</button>
-        <button type="button" class="seg-tab" data-pricing="paid">Commercial Paid (4)</button>
+        <button type="button" class="seg-tab" data-pricing="paid">Commercial Paid (5)</button>
       </div>
       <div id="countLabel" style="font-size:13px;color:var(--muted);">Loading fleet...</div>
     </div>
@@ -1533,6 +1533,116 @@
       "package_sha256": "fe5141c57f42fbe174e2923016c0db9719b57998ec3eb425274b67a07ff0dab3"
     },
     {
+      "package_id": "@futr-work/skunkworks-revenue-scout",
+      "slug": "skunkworks-revenue-scout",
+      "title": "Skunkworks Revenue Scout",
+      "summary": "Scores inbound pipeline leads and funnel drop-offs in under 60 seconds, drafts CRM actions, and requires human sign-off before outbound outreach.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+skunkworks-revenue-scout"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "$199/mo",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "webhook-ingress",
+          "mcp-logbook",
+          "crm-draft-only"
+        ]
+      },
+      "tags": [
+        "reefer",
+        "revenue",
+        "revops",
+        "regulated",
+        "commercial",
+        "skunkworks"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B - Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "skunkworks-revenue-scout",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "reefer",
+        "vessel_family": "cargo",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 60000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "ingest": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "analyst": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "analyst"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "multi_port_mesh",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "CRM_DRAFT_TOKEN",
+          "scope": "deals:write_draft",
+          "required": true
+        },
+        {
+          "name": "ANALYTICS_READ_TOKEN",
+          "scope": "funnel:read",
+          "required": false
+        }
+      ],
+      "commerce": {
+        "derived_from": [
+          "@futr-work/reefer-lead-router"
+        ],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 1500,
+        "platform_fee_bps": 1000,
+        "monetization_events": [
+          "commission",
+          "charter_renewal",
+          "enterprise_harbor"
+        ]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@futr-work/skunkworks-revenue-scout&body=Requesting+commercial+charter+access+and+signed+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": {
+          "mode": "signed_token",
+          "plan_id": "charter-revenue-scout-v1"
+        },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7500
+      },
+      "package_sha256": "a06df20f819f222f93758663da4161bfd58556deaacd3dc72bd059de532e0019"
+    },
+    {
       "package_id": "@futr-work/survey-vessel-telemetry",
       "slug": "survey-vessel-telemetry",
       "title": "Telemetry & Analytics Survey Vessel",
@@ -1775,9 +1885,9 @@
   "attestation": {
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
-    "entry_count": 16,
-    "canonical_sha256": "0747d3ca30db312f70302f9607ec21817ae0733662fa518090c6e1e3ab8b1399",
-    "merkle_root": "49f8688ce54fc17ab6878c44eca3e75e14cb19f25a9d654e4eab37f2c70cfb13"
+    "entry_count": 17,
+    "canonical_sha256": "b216c5c6257eb039bbaed006712147c880bc716cd74638abbc53933a98fad881",
+    "merkle_root": "111dea1a49dd8293ea43516906cc69602de420c4e1f9888f090462aa5a94a92d"
   }
 }</script>
   <script>

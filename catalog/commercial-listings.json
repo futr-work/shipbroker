@@ -235,6 +235,67 @@
         "platform_fee_bps": 1000,
         "builder_min_share_bps": 7000
       }
+    },
+    {
+      "package_id": "@futr-work/skunkworks-revenue-scout",
+      "slug": "skunkworks-revenue-scout",
+      "title": "Skunkworks Revenue Scout",
+      "summary": "Scores inbound pipeline leads and funnel drop-offs in under 60 seconds, drafts CRM actions, and requires human sign-off before outbound outreach.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+skunkworks-revenue-scout"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "$199/mo",
+      "compatibility": { "shipyard_spec_min": "0.5.0", "harbor_capabilities": ["webhook-ingress", "mcp-logbook", "crm-draft-only"] },
+      "tags": ["reefer", "revenue", "revops", "regulated", "commercial", "skunkworks"],
+      "classification": { "ok": true, "rating": "Class B - Human-Gated Write", "rating_code": "B" },
+      "hull": {
+        "id": "skunkworks-revenue-scout",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "reefer",
+        "vessel_family": "cargo",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": { "max_run_seconds": 60, "max_tokens_per_run": 60000, "max_concurrency": 4 }
+      },
+      "engine_room": {
+        "roles": {
+          "ingest": { "tier": "fast", "untrusted_input": true },
+          "analyst": { "tier": "reasoning", "untrusted_input": false },
+          "auditor": { "tier": "auditor", "different_family_from": "analyst" }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "multi_port_mesh",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        { "name": "CRM_DRAFT_TOKEN", "scope": "deals:write_draft", "required": true },
+        { "name": "ANALYTICS_READ_TOKEN", "scope": "funnel:read", "required": false }
+      ],
+      "commerce": {
+        "derived_from": ["@futr-work/reefer-lead-router"],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 1500,
+        "platform_fee_bps": 1000,
+        "monetization_events": ["commission", "charter_renewal", "enterprise_harbor"]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@futr-work/skunkworks-revenue-scout&body=Requesting+commercial+charter+access+and+signed+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": { "mode": "signed_token", "plan_id": "charter-revenue-scout-v1" },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7500
+      }
     }
   ]
 }
