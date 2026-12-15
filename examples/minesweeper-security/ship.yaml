@@ -1,0 +1,79 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "minesweeper-security"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "minesweeper"
+  vessel_family: "defense"
+  containment: "airgapped"
+  description: "Scans repositories, manifests, and packages for leaked credentials, vulnerable dependencies, and prompt-injection hazards."
+  limits:
+    max_run_seconds: 120
+    max_tokens_per_run: 50000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "security-lead"
+  kill_switch: true
+  triggers:
+    - type: "cron"
+      schedule: "0 3 * * *"
+    - type: "github"
+      event: "push"
+  approval_gates:
+    - action: "security.report"
+      mode: "read_only"
+
+engine_room:
+  roles:
+    scanner: { tier: "fast", untrusted_input: true }
+    triage: { tier: "auditor", different_family_from: "scanner" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 150000
+  idle_handoff_minutes: 30
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["audit"]
+  mcp_servers: ["git-readonly"]
+  secret_slots: []
+
+cargo:
+  inputs:
+    - name: "repository_tree"
+      format: "json"
+  outputs:
+    - name: "security_findings"
+      format: "json"
+
+logbook:
+  profile: "lite"
+  scope: "fleet"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "cli"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["receipt", "fact"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/minesweeper-rules.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trial verifies minesweeper-security seed chart and safety posture."

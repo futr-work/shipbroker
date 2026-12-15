@@ -1,0 +1,84 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "ferry-fleet-digest"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "ferry"
+  vessel_family: "client"
+  containment: "standard"
+  description: "Compiles verified fleet receipts, shipped PRs, and key lessons from the multi-port Logbook into crisp weekly digests."
+  limits:
+    max_run_seconds: 120
+    max_tokens_per_run: 60000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "operations-lead"
+  kill_switch: true
+  triggers:
+    - type: "cron"
+      schedule: "0 16 * * 5"
+    - type: "on_demand"
+  approval_gates:
+    - action: "digest.draft"
+      mode: "auto_after_sea_trial"
+    - action: "digest.send_external"
+      mode: "human_required"
+
+engine_room:
+  roles:
+    compiler: { tier: "fast", untrusted_input: false }
+    editor: { tier: "creative", untrusted_input: false }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 150000
+  idle_handoff_minutes: 30
+  require_cross_family_audit: false
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["stop-slop"]
+  mcp_servers: ["logbook-readonly"]
+  secret_slots:
+    - name: "DIGEST_WEBHOOK_URL"
+      scope: "messages:draft"
+      required: false
+      description: "Optional webhook for posting internal digest drafts."
+
+cargo:
+  inputs:
+    - name: "logbook_receipts"
+      format: "json"
+  outputs:
+    - name: "weekly_digest"
+      format: "markdown"
+
+logbook:
+  profile: "full"
+  scope: "fleet"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "multi_port_mesh"
+    mode: "append_only_log"
+    transport: "mcp"
+    replicate_kinds: ["fact", "receipt", "lesson"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/digest-format.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trial verifies ferry-fleet-digest seed chart and safety posture."

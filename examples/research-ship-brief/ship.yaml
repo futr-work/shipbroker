@@ -1,0 +1,77 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "research-ship-brief"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "research-ship"
+  vessel_family: "intelligence"
+  containment: "airgapped"
+  description: "Investigates technical specs, competitors, and codebases from primary sources and produces cited decision briefs."
+  limits:
+    max_run_seconds: 240
+    max_tokens_per_run: 120000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "product-lead"
+  kill_switch: true
+  triggers:
+    - type: "on_demand"
+    - type: "chat"
+  approval_gates:
+    - action: "brief.publish"
+      mode: "read_only"
+
+engine_room:
+  roles:
+    scout: { tier: "fast", untrusted_input: true }
+    synthesizer: { tier: "reasoning", untrusted_input: false }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 150000
+  idle_handoff_minutes: 30
+  require_cross_family_audit: false
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["primary-source-research"]
+  mcp_servers: ["docs-search"]
+  secret_slots: []
+
+cargo:
+  inputs:
+    - name: "research_question"
+      format: "markdown"
+  outputs:
+    - name: "cited_brief"
+      format: "markdown"
+
+logbook:
+  profile: "hybrid"
+  scope: "fleet"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "mcp"
+    replicate_kinds: ["fact", "lesson"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/citation-standards.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trial verifies research-ship-brief seed chart and safety posture."

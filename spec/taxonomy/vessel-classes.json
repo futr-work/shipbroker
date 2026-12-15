@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "extensible": true,
+  "note": "The 12 standard open-source pipeline vessel classes. Sellers and Ship Makers may also define any custom lowercase vessel_class slug.",
+  "standard_pipeline_classes": [
+    { "stage": "1-intake", "slug": "pilot-boat", "family": "support", "role": "Inbound request classification and routing with capture receipts" },
+    { "stage": "1-intake", "slug": "survey-vessel", "family": "intelligence", "role": "Scheduled read-only analytics, search, and health telemetry" },
+    { "stage": "2-research", "slug": "research-ship", "family": "intelligence", "role": "Primary-source technical, codebase, and market research briefs" },
+    { "stage": "2-research", "slug": "weather-ship", "family": "intelligence", "role": "Risk-tiered planning, forecasting, and bounded work packets" },
+    { "stage": "3-production", "slug": "factory-ship", "family": "engineering", "role": "Autonomous worktree builder turning packets into verified draft PRs" },
+    { "stage": "3-production", "slug": "creative-catamaran", "family": "custom", "role": "Multi-channel copy, ads, and content drafts with human publish gates" },
+    { "stage": "4-verification", "slug": "escort-frigate", "family": "defense", "role": "Static-first, cross-family adversarial PR and artifact auditor" },
+    { "stage": "4-verification", "slug": "minesweeper", "family": "defense", "role": "Secret scanning, CVE hunting, and prompt-injection defense" },
+    { "stage": "5-delivery", "slug": "tugboat", "family": "support", "role": "PR CI monitoring, deterministic fixes, and review readiness" },
+    { "stage": "5-delivery", "slug": "reefer", "family": "cargo", "role": "Time-sensitive regulated inbound lead enrichment and draft routing" },
+    { "stage": "6-hygiene", "slug": "dredger", "family": "engineering", "role": "Safety-gated pruning of merged worktrees, stale branches, and caches" },
+    { "stage": "6-hygiene", "slug": "ferry", "family": "client", "role": "Weekly stakeholder and fleet digest publishing from verified logbook receipts" }
+  ]
+}

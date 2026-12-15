@@ -1,0 +1,15 @@
+schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
+package_id: "@futr-work/tugboat-pr-babysitter"
+title: "PR Babysitter Tugboat"
+summary: "Model-agnostic PR babysitter that monitors CI checks, fixes deterministic failures, and requires cross-family verification."
+publisher:
+  name: "futr.work"
+  handle: "futr-work"
+  domain: "futr.work"
+  support_url: "https://github.com/futr-work/shipbroker/issues"
+license: "Apache-2.0"
+pricing_model: "free"
+compatibility:
+  shipyard_spec_min: "0.5.0"
+  harbor_capabilities: ["git-worktree", "github-cli"]
+tags: ["tugboat", "ci", "pull-requests", "devops"]

@@ -1,0 +1,27 @@
+name: Shipbroker Classification Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Classification Society unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Classify all example ships and run offline Sea Trials
+        run: python3 conformance/classify.py examples/* --run-sea-trials
+      - name: Validate JSON schemas and taxonomy are valid JSON
+        run: |
+          python3 -c "
+          import json, pathlib
+          for p in list(pathlib.Path('spec').rglob('*.json')):
+              json.loads(p.read_text(encoding='utf-8'))
+              print('OK:', p)
+          "

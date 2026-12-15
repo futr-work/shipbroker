@@ -1,0 +1,15 @@
+schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
+package_id: "@futr-work/escort-frigate-auditor"
+title: "Cross-Family PR Auditor Escort Frigate"
+summary: "Runs static-first diff packaging and cross-family adversarial review to issue ACCEPT or REVISE verdicts on exact commits."
+publisher:
+  name: "futr.work"
+  handle: "futr-work"
+  domain: "futr.work"
+  support_url: "https://github.com/futr-work/shipbroker/issues"
+license: "Apache-2.0"
+pricing_model: "free"
+compatibility:
+  shipyard_spec_min: "0.5.0"
+  harbor_capabilities: ["shipyard-v0.5"]
+tags: ["escort-frigate", "auditor", "code-review", "pipeline-stage-4"]

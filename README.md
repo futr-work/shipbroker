@@ -1,0 +1,152 @@
+<p align="center">
+  <img src="docs/assets/shipbroker-hero.svg" alt="Shipbroker Open Standard" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/futr-work/shipbroker/actions/workflows/classify.yml">
+    <img src="https://github.com/futr-work/shipbroker/actions/workflows/classify.yml/badge.svg" alt="Shipbroker Classification Gate" />
+  </a>
+  <img src="https://img.shields.io/badge/standard-ship.v1-38BDF8?style=flat" alt="ship.v1" />
+  <img src="https://img.shields.io/badge/dependencies-zero-34D399?style=flat" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/free%20starter%20fleet-12%20pipeline%20ships-60A5FA?style=flat" alt="12 Free Pipeline Ships" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-Apache--2.0-94A3B8?style=flat" alt="Apache-2.0" />
+  </a>
+</p>
+
+<h3 align="center">
+  Build your AI fleet once. Run it on any model.
+</h3>
+
+<p align="center">
+  <strong>Your Shipyard. Any AI model. Zero lock-in.</strong><br/>
+  Shipbroker is the open, model-agnostic standard for packaging, verifying, and launching AI <strong>Ships</strong> and <strong>Shipyards</strong> that run in <em>your</em> Harbor, on <em>any</em> AI model, with <em>your</em> multi-port memory.
+</p>
+
+---
+
+## Why Shipbroker Exists
+
+Every company needs dozens of specialized AI vessels — a **Tugboat** babysitting PRs, a **Reefer** qualifying inbound leads in under 60 seconds, a **Minesweeper** hunting leaked secrets, a **Creative Catamaran** drafting multi-channel campaigns.
+
+Today, if you build those inside any single AI vendor's app or hosted SaaS builder, two things happen:
+1. **Model lock-in:** Next month's frontier model beats your current one, and you can't switch without rebuilding your entire fleet.
+2. **Trapped memory:** Your business lessons, receipts, and playbooks stay stuck inside someone else's walled garden.
+
+**Shipbroker fixes both.** A Ship is a clean, declarative Git package (`ship.yaml` + `listing.yaml` + `sea_trials`) that passes an automated **Classification Society** gate and launches into **any Harbor** — local workstations, cloud servers, edge runtimes, or enterprise clusters.
+
+<p align="center">
+  <img src="docs/assets/shipbroker-architecture.svg" alt="Shipbroker Architecture" width="100%" />
+</p>
+
+---
+
+## Every Vessel Shares the Same 8-Part `ship.yaml`
+
+Just like every real ship needs a hull, a bridge, an engine room, a rudder, and a logbook, every Shipbroker vessel implements [`spec/schemas/ship.v1.schema.json`](spec/schemas/ship.v1.schema.json):
+
+| # | Section | Maritime Role | What It Guarantees |
+|---|---|---|---|
+| 1 | **`hull`** | Structure & containment | Identity, `node_kind` (`ship` \| `domain_shipyard` \| `meta_shipyard`), open `vessel_class`, `containment` (`standard` \| `regulated` \| `airgapped`), and hard runtime/token caps. |
+| 2 | **`bridge`** | Command & control | Triggers (`cron`, `webhook`, `github`, `chat`, `on_demand`, `event`), captain role, human-approval gates, and kill switch. |
+| 3 | **`engine_room`** | Swappable propulsion | Abstract capability tiers (`fast`, `builder`, `auditor`, `creative`, `reasoning`). **Vendor lock-in is rejected by CI** — the buyer's Harbor plugs in whichever models win today. |
+| 4 | **`rudder`** | Steering & guardrails | `money_airgap` for untrusted-input roles, context/idle-handoff caps, path denylists, and cross-family verification policy. |
+| 5 | **`rigging`** | Tools, skills & secret slots | Required skills, MCP servers, and typed `secret_slots` (names + least-privilege scopes — **never** embedded credentials). |
+| 6 | **`cargo`** | Typed I/O contracts | Declared inputs and outputs (PRs, drafts, webhooks, JSON feeds, artifacts). |
+| 7 | **`logbook`** | Memory & **multi-port sync** | Aligned 1-to-1 with [`futr-work/shipyard`](https://github.com/futr-work/shipyard) `memory.v1`: `profile`, `scope`, `privacy_fence`, `admission_control` (untrusted inputs quarantined), public `seed_charts`, and **`sync`** (`local_only` \| `hub_and_spoke` \| `multi_port_mesh`) with offline queueing across ports, shipyards, and berths. |
+| 8 | **`sea_trials`** | Deterministic proof | Offline executable checks that **must exit 0 with zero leaked secrets** both at Shipbroker listing time and when a buyer commissions the ship. |
+
+---
+
+## The 12 Free Standard Open-Source Ships (Full Shipyard Pipeline)
+
+Shipbroker includes **12 free, Apache-2.0 Standard Ships** that cover the **entire end-to-end pipeline** of running a modern company or Shipyard — generic enough to run out of the box, and cleanly structured so you can fork and customize any vessel in full:
+
+| Stage | # | Standard Free Ship | Class Rating | Pipeline Role |
+|---|---|---|---|---|
+| **1 · Intake & Discovery** | 1 | [`pilot-boat-intake`](examples/pilot-boat-intake) | `Class B` | Classifies & routes any inbound request (webhook, chat, email, issue) with capture receipts |
+| | 2 | [`survey-vessel-telemetry`](examples/survey-vessel-telemetry) | `Class A` | Pulls scheduled analytics, search, and health telemetry (strictly read-only) |
+| **2 · Research & Planning** | 3 | [`research-ship-brief`](examples/research-ship-brief) | `Class A` | Primary-source technical, codebase & market research dossiers |
+| | 4 | [`weather-ship-planner`](examples/weather-ship-planner) | `Class B` | Turns briefs & telemetry into risk-tiered implementation plans and work packets |
+| **3 · Production & Execution** | 5 | [`factory-ship-builder`](examples/factory-ship-builder) | `Class B` | Autonomous worktree builder: issue/packet → verified Draft PR |
+| | 6 | [`creative-catamaran-content`](examples/creative-catamaran-content) | `Class B` | Multi-channel copy, ads, and social drafts with mandatory human publish gates |
+| **4 · Verification & Security** | 7 | [`escort-frigate-auditor`](examples/escort-frigate-auditor) | `Class A` | Static-first, cross-family adversarial PR reviewer (`ACCEPT` / `REVISE` on exact SHA) |
+| | 8 | [`minesweeper-security`](examples/minesweeper-security) | `Class A` | Secret scanning, CVE hunting & prompt-injection defense |
+| **5 · Delivery & Operations** | 9 | [`tugboat-pr-babysitter`](examples/tugboat-pr-babysitter) | `Class C` | Shepherds open PRs through CI checks, deterministic fixes & review readiness |
+| | 10 | [`reefer-lead-router`](examples/reefer-lead-router) | `Class B` | Sub-60s regulated inbound lead enrichment & CRM draft routing (`multi_port_mesh` sync) |
+| **6 · Maintenance & Memory** | 11 | [`dredger-harbor-hygiene`](examples/dredger-harbor-hygiene) | `Class B` | Safety-gated pruning of merged worktrees, stale branches & build caches |
+| | 12 | [`ferry-fleet-digest`](examples/ferry-fleet-digest) | `Class B` | Compiles verified fleet Logbook receipts & lessons into weekly stakeholder digests |
+
+### Customize Any Ship in 3 Intuitive Steps
+1. **Copy any free hull:** `cp -r examples/reefer-lead-router my-custom-reefer`
+2. **Make it yours:** Edit `charts/` (your brand voice, SOPs, rubrics), `rigging` (your MCP tools & secret slots), and `bridge` (your triggers & approval gates) — or prompt your Ship Maker to refit it for you.
+3. **Verify & launch (or sell):** Run `python3 conformance/classify.py my-custom-reefer --run-sea-trials`. Keep it private, share it free (`0%` fee), or list it commercially on Shipbroker (`10%` platform fee kicks in only on paid sales).
+
+> **Extensible by design:** `hull.vessel_class` is never a closed enum — start from the 12 Standard Ships in [`spec/taxonomy/vessel-classes.json`](spec/taxonomy/vessel-classes.json) or mint any custom vessel class slug for your domain.
+
+---
+
+## Multi-Port Logbook Sync (Your Memory, Every Port)
+
+A modern fleet spans laptops, cloud servers, edge workers, and client-isolated Harbors. Every Ship declares its **`logbook.sync`** contract:
+- **Topologies:** `local_only`, `hub_and_spoke`, or `multi_port_mesh`.
+- **Content-addressed & idempotent:** Uses Shipyard's `memory.v1` (`record_id`, `idempotency_key`, `provenance_sha256`) so disconnected Berths buffer locally (`offline_queue: true`) and replay cleanly on reconnect.
+- **Fail-closed fencing:** `quarantine` records **never** auto-replicate, and `regulated`/`airgapped` hulls enforce `privacy_fence: tenant_only` + `cross_tenant_allowed: false`.
+
+---
+
+## Open-Source Core & The Shipbroker Economy
+
+Builders can publish ships **100% free (Apache-2.0 / MIT)** or **monetize commercial ships & shipyards** on the Shipbroker platform.
+
+Every paid listing declares its transparent economic lineage in [`listing.v1.schema.json`](spec/schemas/listing.v1.schema.json) (`commerce.derived_from`, `upstream_royalty_bps`, `broker_commission_bps`, `platform_fee_bps`, and `monetization_events`):
+
+| Monetization Event | When It Fires | Who Gets Paid |
+|---|---|---|
+| `commission` | Buyer installs a one-time paid Ship or Shipyard | Builder + Upstream Hull Royalty + Introducing Broker + `futr.work` |
+| `charter_renewal` | Monthly/annual subscription renewal for a commercial Ship | Builder + Upstream Hull Royalty + Introducing Broker + `futr.work` |
+| `refit_royalty` | A commercial ship forked via `derived_from` makes a sale | Original upstream Hull/Shipyard architect (capped at 2 ancestors) |
+| `voyage_run` | Metered high-volume execution on a managed Harbor berth | Harbor operator + Ship builder |
+| `enterprise_harbor` | White-label Domain Shipyard / multi-port sync for an org or agency | `futr.work` + Implementing Partner/Broker |
+
+> **Hard Classification Rule:** Combined platform + broker + upstream splits are capped at **50% (`5000 bps`)** — the ship builder always keeps at least half. Free open-source ships pay **0% forever**.
+
+Read the full open-core business architecture in **[`docs/BUSINESS-MODEL.md`](docs/BUSINESS-MODEL.md)**.
+
+---
+
+## 30-Second Quickstart
+
+Zero external dependencies — just Python 3.10+:
+
+```bash
+git clone https://github.com/futr-work/shipbroker.git
+cd shipbroker
+
+# Run the Classification Society validator + offline Sea Trials on all 3 reference ships
+python3 conformance/classify.py examples/* --run-sea-trials
+
+# Run the full Classification Society unit test suite
+python3 -m unittest discover -s tests -v
+```
+
+Expected output:
+```text
+[PASS] @futr-work/creative-catamaran-content (creative-catamaran) -> Class B — Human-Gated Write
+[PASS] @futr-work/reefer-lead-router (reefer) -> Class B — Human-Gated Write
+[PASS] @futr-work/tugboat-pr-babysitter (tugboat) -> Class C — Autonomous with Cross-Family Audit
+```
+
+---
+
+## Reference Fleet & Further Reading
+
+- **[`examples/`](examples/)** — All **12 free, CI-verified Standard Open-Source Ships** covering Stages 1–6 of the Shipyard pipeline
+- **[`rfcs/0001-shipbroker-standard.md`](rfcs/0001-shipbroker-standard.md)** — Full RFC-0001 specification
+- **[`docs/BUSINESS-MODEL.md`](docs/BUSINESS-MODEL.md)** — Open-source core vs. commercial Shipbroker & Harbor business model
+
+---
+
+<p align="center">
+  Apache-2.0 License · Built by <a href="https://github.com/futr-work">futr.work</a>
+</p>

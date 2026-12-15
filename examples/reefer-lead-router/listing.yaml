@@ -1,0 +1,15 @@
+schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
+package_id: "@futr-work/reefer-lead-router"
+title: "Regulated Lead Router Reefer"
+summary: "Time-sensitive inbound lead enrichment and routing ship with tenant-only multi-port logbook sync and human-gated outreach."
+publisher:
+  name: "futr.work"
+  handle: "futr-work"
+  domain: "futr.work"
+  support_url: "https://github.com/futr-work/shipbroker/issues"
+license: "Apache-2.0"
+pricing_model: "free"
+compatibility:
+  shipyard_spec_min: "0.5.0"
+  harbor_capabilities: ["webhook-ingress", "mcp-logbook"]
+tags: ["reefer", "leads", "revops", "regulated", "multi-port-sync"]

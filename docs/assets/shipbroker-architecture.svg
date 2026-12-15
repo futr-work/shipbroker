@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 390" width="1100" height="390" role="img" aria-label="Shipbroker Architecture">
+  <defs>
+    <linearGradient id="card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#0B1220"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="390" rx="14" fill="#070B14"/>
+
+  <!-- Column 1: 8-Part Ship Blueprint -->
+  <rect x="28" y="28" width="300" height="334" rx="10" fill="url(#card)" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="48" y="58" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#38BDF8">1. CORE ship.yaml (8 PARTS)</text>
+  <line x1="48" y1="70" x2="308" y2="70" stroke="#1E293B" stroke-width="1"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+    <text x="48" y="98" fill="#F8FAFC" font-weight="700">hull</text><text x="148" y="98" fill="#94A3B8">Class, containment, limits</text>
+    <text x="48" y="130" fill="#F8FAFC" font-weight="700">bridge</text><text x="148" y="130" fill="#94A3B8">Triggers &amp; human gates</text>
+    <text x="48" y="162" fill="#F8FAFC" font-weight="700">engine_room</text><text x="148" y="162" fill="#94A3B8">Swappable model tiers</text>
+    <text x="48" y="194" fill="#F8FAFC" font-weight="700">rudder</text><text x="148" y="194" fill="#94A3B8">Airgap, caps, denylists</text>
+    <text x="48" y="226" fill="#F8FAFC" font-weight="700">rigging</text><text x="148" y="226" fill="#94A3B8">Skills, MCPs, secret slots</text>
+    <text x="48" y="258" fill="#F8FAFC" font-weight="700">cargo</text><text x="148" y="258" fill="#94A3B8">Typed I/O contracts</text>
+    <text x="48" y="290" fill="#34D399" font-weight="700">logbook</text><text x="148" y="290" fill="#A7F3D0">Memory + multi-port sync</text>
+    <text x="48" y="322" fill="#F8FAFC" font-weight="700">sea_trials</text><text x="148" y="322" fill="#94A3B8">Offline proof commands</text>
+  </g>
+  <text x="48" y="348" font-family="ui-monospace, monospace" font-size="11" fill="#64748B">+ listing.yaml (commerce &amp; royalties)</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="328" y1="195" x2="386" y2="195" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Column 2: Classification Society -->
+  <rect x="392" y="28" width="290" height="334" rx="10" fill="url(#card)" stroke="#60A5FA" stroke-width="1.5"/>
+  <text x="412" y="58" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#60A5FA">2. CLASSIFICATION GATE</text>
+  <line x1="412" y1="70" x2="662" y2="70" stroke="#1E293B" stroke-width="1"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#CBD5E1">
+    <text x="412" y="102">✓ Zero embedded secrets / DBs</text>
+    <text x="412" y="132">✓ Zero vendor model lock-in</text>
+    <text x="412" y="162">✓ Money-airgap on untrusted</text>
+    <text x="412" y="192">✓ Quarantine never replicates</text>
+    <text x="412" y="222">✓ Offline sea trials exit 0</text>
+    <text x="412" y="252">✓ Valid royalty / split caps</text>
+  </g>
+
+  <rect x="412" y="276" width="250" height="68" rx="8" fill="#0B2239" stroke="#34D399" stroke-width="1"/>
+  <text x="426" y="298" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#34D399">CLASS RATING STAMPED</text>
+  <text x="426" y="317" font-family="-apple-system, sans-serif" font-size="12" fill="#E2E8F0">Class A · Airgapped / Read-Only</text>
+  <text x="426" y="334" font-family="-apple-system, sans-serif" font-size="12" fill="#E2E8F0">Class B · Human-Gated  |  C · Audited</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="682" y1="125" x2="740" y2="125" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="682" y1="275" x2="740" y2="275" stroke="#34D399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <!-- Column 3 Top: Buyer's Multi-Port Harbor -->
+  <rect x="746" y="28" width="326" height="175" rx="10" fill="url(#card)" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="766" y="56" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#38BDF8">3. BUYER HARBOR (ANY PORT)</text>
+  <line x1="766" y1="68" x2="1052" y2="68" stroke="#1E293B" stroke-width="1"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#CBD5E1">
+    <text x="766" y="96">• Binds buyer's own LLM engines</text>
+    <text x="766" y="122">• Injects buyer's own vault secrets</text>
+    <text x="766" y="148">• Syncs logbook across ports/berths</text>
+    <text x="766" y="174">• Runs on Mac, Cloud, or VPS Berth</text>
+  </g>
+
+  <!-- Column 3 Bottom: Commerce & Royalties -->
+  <rect x="746" y="220" width="326" height="142" rx="10" fill="url(#card)" stroke="#34D399" stroke-width="1.5"/>
+  <text x="766" y="248" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#34D399">4. SHIPBROKER ECONOMY</text>
+  <line x1="766" y1="260" x2="1052" y2="260" stroke="#1E293B" stroke-width="1"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#CBD5E1">
+    <text x="766" y="286">• Free OSS ships: 0% fee forever</text>
+    <text x="766" y="310">• Paid charters: automatic splits</text>
+    <text x="766" y="334">  Builder + Hull Royalty + Broker + Harbor</text>
+  </g>
+</svg>

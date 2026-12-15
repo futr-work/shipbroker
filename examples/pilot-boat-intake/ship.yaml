@@ -1,0 +1,84 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "pilot-boat-intake"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "pilot-boat"
+  vessel_family: "support"
+  containment: "standard"
+  description: "Classifies and routes any inbound request (email, chat, webhook, issue) into structured work packets with capture receipts."
+  limits:
+    max_run_seconds: 60
+    max_tokens_per_run: 40000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "operations-lead"
+  kill_switch: true
+  triggers:
+    - type: "webhook"
+      event: "intake.received"
+    - type: "on_demand"
+  approval_gates:
+    - action: "packet.create"
+      mode: "auto_after_sea_trial"
+    - action: "external.reply"
+      mode: "human_required"
+
+engine_room:
+  roles:
+    classifier: { tier: "fast", untrusted_input: true }
+    router: { tier: "reasoning", untrusted_input: false }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 150000
+  idle_handoff_minutes: 30
+  require_cross_family_audit: false
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["intake-classify"]
+  mcp_servers: ["inbox-readonly"]
+  secret_slots:
+    - name: "INBOX_WEBHOOK_SECRET"
+      scope: "intake:verify"
+      required: true
+      description: "Verifies inbound webhook signatures."
+
+cargo:
+  inputs:
+    - name: "raw_capture"
+      format: "json"
+  outputs:
+    - name: "classification_receipt"
+      format: "json"
+
+logbook:
+  profile: "lite"
+  scope: "fleet"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "http"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["receipt", "lesson"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/intake-routing-rules.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trial verifies pilot-boat-intake seed chart and safety posture."

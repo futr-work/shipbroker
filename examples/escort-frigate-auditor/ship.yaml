@@ -1,0 +1,82 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "escort-frigate-auditor"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "escort-frigate"
+  vessel_family: "defense"
+  containment: "airgapped"
+  description: "Runs static-first diff packaging and cross-family adversarial review to issue ACCEPT or REVISE verdicts on exact commits."
+  limits:
+    max_run_seconds: 180
+    max_tokens_per_run: 100000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "security-lead"
+  kill_switch: true
+  triggers:
+    - type: "github"
+      event: "pull_request.opened"
+    - type: "on_demand"
+  approval_gates:
+    - action: "audit.verdict"
+      mode: "read_only"
+
+engine_room:
+  roles:
+    finder: { tier: "fast", untrusted_input: true }
+    auditor: { tier: "auditor", different_family_from: "finder" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 150000
+  idle_handoff_minutes: 30
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["code-review"]
+  mcp_servers: ["git-readonly"]
+  secret_slots:
+    - name: "GITHUB_READ_TOKEN"
+      scope: "pull_requests:read"
+      required: false
+      description: "Read-only token for fetching PR diffs."
+
+cargo:
+  inputs:
+    - name: "commit_diff_packet"
+      format: "json"
+  outputs:
+    - name: "audit_verdict"
+      format: "json"
+
+logbook:
+  profile: "lite"
+  scope: "shipyard"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "http"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["receipt", "lesson"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/audit-rubric.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trial verifies escort-frigate-auditor seed chart and safety posture."

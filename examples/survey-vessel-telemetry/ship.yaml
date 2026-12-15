@@ -1,0 +1,82 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "survey-vessel-telemetry"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "survey-vessel"
+  vessel_family: "intelligence"
+  containment: "airgapped"
+  description: "Collects scheduled analytics, search, and health telemetry across properties and surfaces anomalies into actionable reports."
+  limits:
+    max_run_seconds: 180
+    max_tokens_per_run: 60000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "growth-lead"
+  kill_switch: true
+  triggers:
+    - type: "cron"
+      schedule: "0 6 * * *"
+    - type: "on_demand"
+  approval_gates:
+    - action: "telemetry.report"
+      mode: "read_only"
+
+engine_room:
+  roles:
+    collector: { tier: "fast", untrusted_input: true }
+    analyst: { tier: "reasoning", untrusted_input: false }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 150000
+  idle_handoff_minutes: 30
+  require_cross_family_audit: false
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["analytics-tracking", "seo-audit"]
+  mcp_servers: ["analytics-readonly"]
+  secret_slots:
+    - name: "ANALYTICS_READ_TOKEN"
+      scope: "metrics:read"
+      required: true
+      description: "Read-only analytics and search console credential."
+
+cargo:
+  inputs:
+    - name: "property_list"
+      format: "json"
+  outputs:
+    - name: "telemetry_digest"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "fleet"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "http"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["fact", "receipt"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/telemetry-thresholds.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trial verifies survey-vessel-telemetry seed chart and safety posture."

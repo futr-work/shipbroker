@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json",
+  "title": "Shipbroker Marketplace Listing v1",
+  "description": "Seller/licensor metadata for publishing a Ship or Shipyard package on the Shipbroker marketplace.",
+  "type": "object",
+  "required": ["schema", "package_id", "title", "summary", "publisher", "license", "pricing_model", "compatibility", "tags"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
+    },
+    "package_id": { "type": "string", "pattern": "^@[a-z0-9-]+/[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
+    "title": { "type": "string", "minLength": 3, "maxLength": 100 },
+    "summary": { "type": "string", "minLength": 10, "maxLength": 280 },
+    "publisher": {
+      "type": "object",
+      "required": ["name", "handle", "support_url"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "handle": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "domain": { "type": "string" },
+        "support_url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "license": { "enum": ["Apache-2.0", "MIT", "BSL-1.1", "commercial"] },
+    "pricing_model": { "enum": ["free", "one_time", "charter_monthly", "enterprise"] },
+    "compatibility": {
+      "type": "object",
+      "required": ["shipyard_spec_min"],
+      "additionalProperties": false,
+      "properties": {
+        "shipyard_spec_min": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "harbor_capabilities": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+    },
+    "commerce": {
+      "type": "object",
+      "description": "Optional commercial split and monetization-event metadata for paid Ships and Shipyards.",
+      "additionalProperties": false,
+      "properties": {
+        "derived_from": {
+          "type": "array",
+          "maxItems": 2,
+          "items": { "type": "string", "pattern": "^@[a-z0-9-]+/[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" }
+        },
+        "upstream_royalty_bps": { "type": "integer", "minimum": 0, "maximum": 2500 },
+        "broker_commission_bps": { "type": "integer", "minimum": 0, "maximum": 2500 },
+        "platform_fee_bps": { "type": "integer", "minimum": 0, "maximum": 1500 },
+        "monetization_events": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "commission",
+              "charter_renewal",
+              "voyage_run",
+              "refit_royalty",
+              "enterprise_harbor"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

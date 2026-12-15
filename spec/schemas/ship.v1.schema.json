@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json",
+  "title": "Shipbroker Ship Manifest v1",
+  "description": "Model-agnostic, secret-free declarative blueprint for a Ship, Domain Shipyard, or Meta-Shipyard compatible with futr-work/shipyard.",
+  "type": "object",
+  "required": [
+    "schema",
+    "hull",
+    "bridge",
+    "engine_room",
+    "rudder",
+    "rigging",
+    "cargo",
+    "logbook",
+    "sea_trials"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+    },
+    "hull": {
+      "type": "object",
+      "required": ["id", "version", "node_kind", "vessel_class", "containment", "limits"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?$" },
+        "node_kind": { "enum": ["meta_shipyard", "domain_shipyard", "ship"] },
+        "vessel_class": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$" },
+        "vessel_family": {
+          "enum": ["cargo", "engineering", "support", "intelligence", "defense", "client", "custom"]
+        },
+        "containment": { "enum": ["standard", "regulated", "airgapped"] },
+        "description": { "type": "string", "minLength": 1 },
+        "limits": {
+          "type": "object",
+          "required": ["max_run_seconds", "max_tokens_per_run"],
+          "additionalProperties": false,
+          "properties": {
+            "max_run_seconds": { "type": "integer", "minimum": 1 },
+            "max_tokens_per_run": { "type": "integer", "minimum": 1000 },
+            "max_concurrency": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "bridge": {
+      "type": "object",
+      "required": ["triggers", "approval_gates"],
+      "additionalProperties": false,
+      "properties": {
+        "captain_role": { "type": "string", "minLength": 1 },
+        "kill_switch": { "type": "boolean" },
+        "triggers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "enum": ["cron", "webhook", "github", "chat", "on_demand", "event"] },
+              "event": { "type": "string", "minLength": 1 },
+              "schedule": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "approval_gates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["action", "mode"],
+            "additionalProperties": false,
+            "properties": {
+              "action": { "type": "string", "minLength": 1 },
+              "mode": { "enum": ["human_required", "auto_after_sea_trial", "auto_after_cross_family_audit", "read_only"] }
+            }
+          }
+        }
+      }
+    },
+    "engine_room": {
+      "type": "object",
+      "required": ["roles"],
+      "additionalProperties": false,
+      "properties": {
+        "roles": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["tier"],
+            "additionalProperties": false,
+            "properties": {
+              "tier": { "enum": ["fast", "builder", "auditor", "creative", "reasoning"] },
+              "untrusted_input": { "type": "boolean" },
+              "different_family_from": { "type": "string", "minLength": 1 },
+              "recommended_families": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rudder": {
+      "type": "object",
+      "required": ["money_airgap", "max_context_tokens", "idle_handoff_minutes", "deny_paths"],
+      "additionalProperties": false,
+      "properties": {
+        "money_airgap": { "type": "boolean" },
+        "max_context_tokens": { "type": "integer", "minimum": 4000 },
+        "idle_handoff_minutes": { "type": "integer", "minimum": 1 },
+        "require_cross_family_audit": { "type": "boolean" },
+        "deny_paths": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "rigging": {
+      "type": "object",
+      "required": ["skills", "mcp_servers", "secret_slots"],
+      "additionalProperties": false,
+      "properties": {
+        "skills": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "mcp_servers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "secret_slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "scope", "required"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$" },
+              "scope": { "type": "string", "minLength": 1 },
+              "required": { "type": "boolean" },
+              "description": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "cargo": {
+      "type": "object",
+      "required": ["inputs", "outputs"],
+      "additionalProperties": false,
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "format"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "format": { "type": "string", "minLength": 1 },
+              "schema_ref": { "type": "string" }
+            }
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "format"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "format": { "type": "string", "minLength": 1 },
+              "schema_ref": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "logbook": {
+      "type": "object",
+      "required": ["profile", "scope", "kinds", "privacy_fence", "ttl_seconds", "surface", "admission_control", "sync"],
+      "additionalProperties": false,
+      "properties": {
+        "profile": { "enum": ["lite", "hybrid", "full"] },
+        "scope": { "enum": ["ship", "shipyard", "fleet"] },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["fact", "receipt", "lesson", "quarantine"] }
+        },
+        "privacy_fence": { "enum": ["tenant_only", "shared_anonymized"] },
+        "ttl_seconds": { "type": "integer", "minimum": 0 },
+        "surface": {
+          "type": "object",
+          "required": ["protocol", "operations"],
+          "additionalProperties": false,
+          "properties": {
+            "protocol": { "enum": ["mcp", "http", "cli", "embedded"] },
+            "operations": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "enum": ["commit", "search", "proactive", "stats"] }
+            }
+          }
+        },
+        "admission_control": {
+          "type": "object",
+          "required": ["quarantine_untrusted"],
+          "additionalProperties": false,
+          "properties": {
+            "quarantine_untrusted": { "type": "boolean" },
+            "min_score": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "sync": {
+          "type": "object",
+          "required": ["topology", "mode", "transport", "replicate_kinds", "conflict_resolution", "offline_queue", "cross_tenant_allowed"],
+          "additionalProperties": false,
+          "properties": {
+            "topology": { "enum": ["local_only", "hub_and_spoke", "multi_port_mesh"] },
+            "mode": { "enum": ["append_only_log", "snapshot_delta"] },
+            "transport": { "enum": ["http", "mcp", "git", "dolt", "nats", "none"] },
+            "replicate_kinds": {
+              "type": "array",
+              "items": { "enum": ["fact", "receipt", "lesson", "quarantine"] }
+            },
+            "conflict_resolution": { "enum": ["append_only", "idempotent_lww", "human_review"] },
+            "offline_queue": { "type": "boolean" },
+            "cross_tenant_allowed": { "type": "boolean" }
+          }
+        },
+        "seed_charts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "sea_trials": {
+      "type": "object",
+      "required": ["commands", "require_zero_secrets_in_output"],
+      "additionalProperties": false,
+      "properties": {
+        "commands": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "require_zero_secrets_in_output": { "type": "boolean" },
+        "rubric": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "reefer-lead-router"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "reefer"
+  vessel_family: "cargo"
+  containment: "regulated"
+  description: "Sub-60s regulated lead qualification and routing vessel with strict tenant memory fencing and human-gated outbound messaging."
+  limits:
+    max_run_seconds: 60
+    max_tokens_per_run: 50000
+    max_concurrency: 4
+
+bridge:
+  captain_role: "revops-lead"
+  kill_switch: true
+  triggers:
+    - type: "webhook"
+      event: "lead.created"
+  approval_gates:
+    - action: "outbound.sms"
+      mode: "human_required"
+    - action: "crm.create_draft"
+      mode: "auto_after_sea_trial"
+
+engine_room:
+  roles:
+    enricher: { tier: "fast", untrusted_input: true }
+    qualifier: { tier: "reasoning", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "qualifier" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 15
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["lead-routing-optimizer"]
+  mcp_servers: ["crm-draft-only"]
+  secret_slots:
+    - name: "CRM_API_TOKEN"
+      scope: "leads:write_draft"
+      required: true
+      description: "Scoped CRM token limited to creating draft lead assignments."
+
+cargo:
+  inputs:
+    - name: "inbound_lead"
+      format: "json"
+  outputs:
+    - name: "qualified_lead_draft"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "ship"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "multi_port_mesh"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["receipt", "lesson", "fact"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/qualification-rubric.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Lead qualification stays within regulated containment and never auto-sends outbound messages."

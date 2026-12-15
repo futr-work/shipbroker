@@ -1,0 +1,84 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "factory-ship-builder"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "factory-ship"
+  vessel_family: "engineering"
+  containment: "standard"
+  description: "Executes bounded work packets in isolated worktrees, runs deterministic verification, and opens draft PRs for review."
+  limits:
+    max_run_seconds: 600
+    max_tokens_per_run: 150000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "repo-maintainer"
+  kill_switch: true
+  triggers:
+    - type: "github"
+      event: "issues.labeled"
+    - type: "on_demand"
+  approval_gates:
+    - action: "pr.open_draft"
+      mode: "auto_after_sea_trial"
+    - action: "pr.merge"
+      mode: "human_required"
+
+engine_room:
+  roles:
+    builder: { tier: "builder", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "builder" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 150000
+  idle_handoff_minutes: 30
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["tdd", "execute"]
+  mcp_servers: ["git-worktree"]
+  secret_slots:
+    - name: "GITHUB_TOKEN"
+      scope: "contents:write,pull_requests:write"
+      required: true
+      description: "Scoped token for pushing feature branches and opening draft PRs."
+
+cargo:
+  inputs:
+    - name: "work_packet"
+      format: "json"
+  outputs:
+    - name: "draft_pull_request"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "shipyard"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "http"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["receipt", "lesson"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/builder-contract.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trial verifies factory-ship-builder seed chart and safety posture."

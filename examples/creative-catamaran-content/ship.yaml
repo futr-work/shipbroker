@@ -1,0 +1,87 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "creative-catamaran-content"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "creative-catamaran"
+  vessel_family: "custom"
+  containment: "standard"
+  description: "Multi-channel creative ship that turns source articles into brand-aligned social, ad, and newsletter drafts for human approval."
+  limits:
+    max_run_seconds: 180
+    max_tokens_per_run: 100000
+    max_concurrency: 3
+
+bridge:
+  captain_role: "brand-director"
+  kill_switch: true
+  triggers:
+    - type: "cron"
+      schedule: "0 14 * * 1-5"
+    - type: "on_demand"
+  approval_gates:
+    - action: "social.publish"
+      mode: "human_required"
+    - action: "ads.launch"
+      mode: "human_required"
+    - action: "drafts.save"
+      mode: "auto_after_sea_trial"
+
+engine_room:
+  roles:
+    researcher: { tier: "fast", untrusted_input: true }
+    copywriter: { tier: "creative", untrusted_input: false }
+    brand_auditor: { tier: "auditor", different_family_from: "copywriter" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 150000
+  idle_handoff_minutes: 30
+  require_cross_family_audit: false
+  deny_paths: [".env", "secrets/", "billing/", "*_key*"]
+
+rigging:
+  skills: ["copywriting", "social-content", "stop-slop"]
+  mcp_servers: ["cms-drafts"]
+  secret_slots:
+    - name: "CMS_DRAFT_TOKEN"
+      scope: "drafts:write"
+      required: true
+      description: "Scoped CMS token limited to creating unpublished drafts."
+
+cargo:
+  inputs:
+    - name: "source_brief"
+      format: "markdown"
+  outputs:
+    - name: "campaign_draft_bundle"
+      format: "json"
+
+logbook:
+  profile: "full"
+  scope: "fleet"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 0
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "proactive", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.8
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "mcp"
+    replicate_kinds: ["fact", "receipt", "lesson"]
+    conflict_resolution: "idempotent_lww"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/brand-voice-guardrails.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Every generated campaign bundle lands as an unpublished draft and passes brand-voice checks."

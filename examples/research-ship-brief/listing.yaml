@@ -1,0 +1,15 @@
+schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
+package_id: "@futr-work/research-ship-brief"
+title: "Primary-Source Research Ship"
+summary: "Investigates technical specs, competitors, and codebases from primary sources and produces cited decision briefs."
+publisher:
+  name: "futr.work"
+  handle: "futr-work"
+  domain: "futr.work"
+  support_url: "https://github.com/futr-work/shipbroker/issues"
+license: "Apache-2.0"
+pricing_model: "free"
+compatibility:
+  shipyard_spec_min: "0.5.0"
+  harbor_capabilities: ["shipyard-v0.5"]
+tags: ["research-ship", "research", "briefs", "pipeline-stage-2"]

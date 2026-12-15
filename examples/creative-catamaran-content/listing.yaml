@@ -1,0 +1,15 @@
+schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
+package_id: "@futr-work/creative-catamaran-content"
+title: "Creative Catamaran Content Ship"
+summary: "Custom hybrid creative vessel that generates multi-channel brand drafts with cross-port brand memory and mandatory human publish gates."
+publisher:
+  name: "futr.work"
+  handle: "futr-work"
+  domain: "futr.work"
+  support_url: "https://github.com/futr-work/shipbroker/issues"
+license: "Apache-2.0"
+pricing_model: "free"
+compatibility:
+  shipyard_spec_min: "0.5.0"
+  harbor_capabilities: ["mcp-logbook", "cms-drafts"]
+tags: ["creative", "catamaran", "marketing", "content", "human-gated"]

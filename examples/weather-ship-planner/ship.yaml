@@ -1,0 +1,82 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "weather-ship-planner"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "weather-ship"
+  vessel_family: "intelligence"
+  containment: "standard"
+  description: "Converts research briefs and telemetry into prioritized, risk-tiered implementation plans and bounded work packets."
+  limits:
+    max_run_seconds: 180
+    max_tokens_per_run: 90000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "engineering-lead"
+  kill_switch: true
+  triggers:
+    - type: "on_demand"
+    - type: "event"
+      event: "brief.approved"
+  approval_gates:
+    - action: "plan.approve"
+      mode: "human_required"
+
+engine_room:
+  roles:
+    planner: { tier: "reasoning", untrusted_input: false }
+    reviewer: { tier: "auditor", different_family_from: "planner" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 150000
+  idle_handoff_minutes: 30
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["plan", "codebase-design"]
+  mcp_servers: ["issue-tracker"]
+  secret_slots:
+    - name: "TRACKER_TOKEN"
+      scope: "issues:write_draft"
+      required: false
+      description: "Optional issue tracker token for drafting work packets."
+
+cargo:
+  inputs:
+    - name: "cited_brief"
+      format: "markdown"
+  outputs:
+    - name: "work_packet"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "shipyard"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["receipt", "lesson"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/risk-tiering-chart.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trial verifies weather-ship-planner seed chart and safety posture."

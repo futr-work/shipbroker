@@ -1,0 +1,85 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "tugboat-pr-babysitter"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "tugboat"
+  vessel_family: "support"
+  containment: "standard"
+  description: "Watches open pull requests, fixes deterministic lint/CI failures, and hands off clean diffs for review."
+  limits:
+    max_run_seconds: 300
+    max_tokens_per_run: 80000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "repo-maintainer"
+  kill_switch: true
+  triggers:
+    - type: "github"
+      event: "pull_request.synchronize"
+    - type: "on_demand"
+  approval_gates:
+    - action: "git.push_fix"
+      mode: "auto_after_cross_family_audit"
+    - action: "github.merge_pr"
+      mode: "auto_after_cross_family_audit"
+
+engine_room:
+  roles:
+    triage: { tier: "fast", untrusted_input: true }
+    fixer: { tier: "builder", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "fixer" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 150000
+  idle_handoff_minutes: 30
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "auth/", "payments/", "*_key*"]
+
+rigging:
+  skills: ["shepherd", "resolving-merge-conflicts"]
+  mcp_servers: ["github-cli"]
+  secret_slots:
+    - name: "GITHUB_TOKEN"
+      scope: "contents:write,pull_requests:write"
+      required: true
+      description: "Scoped repository token for pushing CI fixes and posting status comments."
+
+cargo:
+  inputs:
+    - name: "pull_request"
+      format: "json"
+  outputs:
+    - name: "verification_receipt"
+      format: "json"
+
+logbook:
+  profile: "lite"
+  scope: "shipyard"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "cli"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.7
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["receipt", "lesson"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/ci-triage-checklist.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Deterministic CI triage rules validate cleanly offline with zero leaked credentials."
