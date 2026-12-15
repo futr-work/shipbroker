@@ -42,6 +42,17 @@ Today, if you build those inside any single AI vendor's app or hosted SaaS build
   <img src="docs/assets/shipbroker-architecture.svg" alt="Shipbroker Architecture" width="100%" />
 </p>
 
+## How Shipbroker Layers on Shipyard
+
+Shipbroker and [`futr-work/shipyard`](https://github.com/futr-work/shipyard) form a clean two-layer stack:
+
+| Layer | Repository | What It Owns |
+|---|---|---|
+| **Layer 2: Packaging, Classification & Marketplace** | [`futr-work/shipbroker`](https://github.com/futr-work/shipbroker) *(this repo)* | The `ship.yaml` and `listing.yaml` open standard, `conformance/classify.py`, the 12 Free Pipeline Ships, the [Live Directory](https://futr-work.github.io/shipbroker/), and the [Ship Maker](https://futr-work.github.io/shipbroker/maker.html). |
+| **Layer 1: Runtime Engine & Harbor** | [`futr-work/shipyard`](https://github.com/futr-work/shipyard) | The runnable `sy` CLI, isolated Berths (worktree and container), Formula DAG execution, fail-closed Gates, and SQLite Logbook memory. |
+
+When you run `sy commission <shipbroker-package>`, Shipyard compiles `ship.yaml` into its native `pack.v1.json` contract, records a commissioning receipt in `.shipyard/logbook.db`, and runs the ship's offline Sea Trials before `sy launch`.
+
 ---
 
 ## Every Vessel Shares the Same 8-Part `ship.yaml`
