@@ -68,6 +68,28 @@
               "enterprise_harbor"
             ]
           }
+        },
+        "checkout_url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "entitlement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": {
+            "mode": {
+              "enum": ["signed_token", "stripe_license", "github_sponsor", "enterprise_seat", "webhook"]
+            },
+            "verification_url": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "plan_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         }
       }
     }

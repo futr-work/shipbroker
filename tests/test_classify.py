@@ -124,6 +124,45 @@ class ShipbrokerClassificationTests(unittest.TestCase):
             self.assertFalse(bad_res["ok"])
             self.assertTrue(any("5000 bps" in e for e in bad_res["errors"]))
 
+    def test_validates_commerce_checkout_and_entitlement_hooks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            pkg = Path(tmp) / "paid-hook-ship"
+            shutil.copytree(EXAMPLES / "reefer-lead-router", pkg)
+            listing = load_manifest(pkg / "listing.yaml")
+            listing["license"] = "commercial"
+            listing["pricing_model"] = "one_time"
+            listing["commerce"] = {
+                "platform_fee_bps": 1000,
+                "monetization_events": ["commission"],
+                "checkout_url": "https://futr.work/checkout/example/paid-hook-ship",
+                "entitlement": {
+                    "mode": "signed_token",
+                    "verification_url": "https://futr.work/api/entitlements/example/paid-hook-ship",
+                    "plan_id": "one_time",
+                },
+            }
+            (pkg / "listing.yaml").unlink()
+            (pkg / "listing.json").write_text(json.dumps(listing), encoding="utf-8")
+            ok_res = classify_package(pkg)
+            self.assertTrue(ok_res["ok"], ok_res["errors"])
+
+            # Non-HTTPS checkout_url must be rejected
+            listing["commerce"]["checkout_url"] = "http://insecure.example/pay"
+            (pkg / "listing.json").write_text(json.dumps(listing), encoding="utf-8")
+            bad_res = classify_package(pkg)
+            self.assertFalse(bad_res["ok"])
+            self.assertTrue(any("https://" in e for e in bad_res["errors"]))
+
+            # Checkout/entitlement hooks are disallowed on free listings
+            listing["pricing_model"] = "free"
+            listing["license"] = "Apache-2.0"
+            listing["commerce"]["monetization_events"] = []
+            listing["commerce"]["checkout_url"] = "https://futr.work/checkout/free"
+            (pkg / "listing.json").write_text(json.dumps(listing), encoding="utf-8")
+            free_bad = classify_package(pkg)
+            self.assertFalse(free_bad["ok"])
+            self.assertTrue(any("checkout_url is not allowed" in e for e in free_bad["errors"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -43,6 +43,7 @@ SYNC_CONFLICTS = {"append_only", "idempotent_lww", "human_review"}
 LICENSES = {"Apache-2.0", "MIT", "BSL-1.1", "commercial"}
 PRICING_MODELS = {"free", "one_time", "charter_monthly", "enterprise"}
 MONETIZATION_EVENTS = {"commission", "charter_renewal", "voyage_run", "refit_royalty", "enterprise_harbor"}
+ENTITLEMENT_MODES = {"signed_token", "stripe_license", "github_sponsor", "enterprise_seat", "webhook"}
 
 SECRET_PATTERNS = [
     (re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"), "OpenAI/Anthropic-style API key"),
@@ -512,6 +513,22 @@ def validate_listing(listing: dict[str, Any]) -> list[str]:
                 errors.append(f"listing.commerce.monetization_events must be a subset of {sorted(MONETIZATION_EVENTS)}")
             elif listing.get("pricing_model") == "free" and events:
                 errors.append("listing.commerce.monetization_events must be empty when pricing_model is 'free'")
+            checkout_url = commerce.get("checkout_url")
+            if checkout_url is not None:
+                if not isinstance(checkout_url, str) or not checkout_url.startswith("https://"):
+                    errors.append("listing.commerce.checkout_url must be an https:// URL")
+                elif listing.get("pricing_model") == "free":
+                    errors.append("listing.commerce.checkout_url is not allowed when pricing_model is 'free'")
+            entitlement = commerce.get("entitlement")
+            if entitlement is not None:
+                if not isinstance(entitlement, dict) or entitlement.get("mode") not in ENTITLEMENT_MODES:
+                    errors.append(f"listing.commerce.entitlement.mode must be one of {sorted(ENTITLEMENT_MODES)}")
+                else:
+                    if listing.get("pricing_model") == "free":
+                        errors.append("listing.commerce.entitlement is not allowed when pricing_model is 'free'")
+                    v_url = entitlement.get("verification_url")
+                    if v_url is not None and (not isinstance(v_url, str) or not v_url.startswith("https://")):
+                        errors.append("listing.commerce.entitlement.verification_url must be an https:// URL")
     return errors
 
 
