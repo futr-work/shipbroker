@@ -1,0 +1,949 @@
+{
+  "schema": "https://futr.work/shipbroker/spec/schemas/registry.v1.json",
+  "registry": {
+    "name": "Shipbroker Open Fleet Registry",
+    "tagline": "Build your AI fleet once. Run it on any model.",
+    "subtitle": "Your Shipyard. Any AI model. Zero lock-in.",
+    "source_repo": "https://github.com/futr-work/shipbroker"
+  },
+  "entries": [
+    {
+      "package_id": "@futr-work/creative-catamaran-content",
+      "slug": "creative-catamaran-content",
+      "title": "Creative Catamaran Content Ship",
+      "summary": "Custom hybrid creative vessel that generates multi-channel brand drafts with cross-port brand memory and mandatory human publish gates.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "mcp-logbook",
+          "cms-drafts"
+        ]
+      },
+      "tags": [
+        "creative",
+        "catamaran",
+        "marketing",
+        "content",
+        "human-gated"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "creative-catamaran-content",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "creative-catamaran",
+        "vessel_family": "custom",
+        "containment": "standard",
+        "pipeline_stage": "3-production",
+        "limits": {
+          "max_run_seconds": 180,
+          "max_tokens_per_run": 100000,
+          "max_concurrency": 3
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "researcher": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "copywriter": {
+            "tier": "creative",
+            "untrusted_input": false
+          },
+          "brand_auditor": {
+            "tier": "auditor",
+            "different_family_from": "copywriter"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "full",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "CMS_DRAFT_TOKEN",
+          "scope": "drafts:write",
+          "required": true
+        }
+      ],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/creative-catamaran-content",
+        "commission_command": "./bin/shipbroker commission @futr-work/creative-catamaran-content",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "474ec4c19f085614ac5e66c73dc973228cab8807d93ad183c70738ba99acb761"
+    },
+    {
+      "package_id": "@futr-work/dredger-harbor-hygiene",
+      "slug": "dredger-harbor-hygiene",
+      "title": "Harbor & Worktree Dredger",
+      "summary": "Safety-gated cleanup vessel that prunes merged worktrees, stale branches, and build caches to keep Harbors fast and lean.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "dredger",
+        "hygiene",
+        "worktrees",
+        "pipeline-stage-6"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "dredger-harbor-hygiene",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "dredger",
+        "vessel_family": "engineering",
+        "containment": "standard",
+        "pipeline_stage": "6-hygiene",
+        "limits": {
+          "max_run_seconds": 180,
+          "max_tokens_per_run": 40000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "inspector": {
+            "tier": "fast",
+            "untrusted_input": false
+          }
+        }
+      },
+      "logbook": {
+        "profile": "lite",
+        "scope": "shipyard",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/dredger-harbor-hygiene",
+        "commission_command": "./bin/shipbroker commission @futr-work/dredger-harbor-hygiene",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "35343df26422a31c2a00f5b32a28b488f4b713bcaa55c65647c06af409859132"
+    },
+    {
+      "package_id": "@futr-work/escort-frigate-auditor",
+      "slug": "escort-frigate-auditor",
+      "title": "Cross-Family PR Auditor Escort Frigate",
+      "summary": "Runs static-first diff packaging and cross-family adversarial review to issue ACCEPT or REVISE verdicts on exact commits.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "escort-frigate",
+        "auditor",
+        "code-review",
+        "pipeline-stage-4"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class A — Airgapped / Read-Only",
+        "rating_code": "A"
+      },
+      "hull": {
+        "id": "escort-frigate-auditor",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "escort-frigate",
+        "vessel_family": "defense",
+        "containment": "airgapped",
+        "pipeline_stage": "4-verification",
+        "limits": {
+          "max_run_seconds": 180,
+          "max_tokens_per_run": 100000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "finder": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "finder"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "lite",
+        "scope": "shipyard",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "GITHUB_READ_TOKEN",
+          "scope": "pull_requests:read",
+          "required": false
+        }
+      ],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/escort-frigate-auditor",
+        "commission_command": "./bin/shipbroker commission @futr-work/escort-frigate-auditor",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "cfe9600e22a5ce9b29e9d2d8051763cb26115aedea9f9eb1a1e1fd6ca4682e87"
+    },
+    {
+      "package_id": "@futr-work/factory-ship-builder",
+      "slug": "factory-ship-builder",
+      "title": "Autonomous Issue-to-PR Factory Ship",
+      "summary": "Executes bounded work packets in isolated worktrees, runs deterministic verification, and opens draft PRs for review.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "factory-ship",
+        "builder",
+        "engineering",
+        "pipeline-stage-3"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "factory-ship-builder",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "factory-ship",
+        "vessel_family": "engineering",
+        "containment": "standard",
+        "pipeline_stage": "3-production",
+        "limits": {
+          "max_run_seconds": 600,
+          "max_tokens_per_run": 150000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "builder": {
+            "tier": "builder",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "builder"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "shipyard",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "GITHUB_TOKEN",
+          "scope": "contents:write,pull_requests:write",
+          "required": true
+        }
+      ],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/factory-ship-builder",
+        "commission_command": "./bin/shipbroker commission @futr-work/factory-ship-builder",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "e5bc73a30847dd2fe0a7832b9ccd10f85f0b769374837989109a1e295fa8d337"
+    },
+    {
+      "package_id": "@futr-work/ferry-fleet-digest",
+      "slug": "ferry-fleet-digest",
+      "title": "Stakeholder & Fleet Digest Ferry",
+      "summary": "Compiles verified fleet receipts, shipped PRs, and key lessons from the multi-port Logbook into crisp weekly digests.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "ferry",
+        "digest",
+        "reporting",
+        "pipeline-stage-6"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "ferry-fleet-digest",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "ferry",
+        "vessel_family": "client",
+        "containment": "standard",
+        "pipeline_stage": "6-hygiene",
+        "limits": {
+          "max_run_seconds": 120,
+          "max_tokens_per_run": 60000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "compiler": {
+            "tier": "fast",
+            "untrusted_input": false
+          },
+          "editor": {
+            "tier": "creative",
+            "untrusted_input": false
+          }
+        }
+      },
+      "logbook": {
+        "profile": "full",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "multi_port_mesh",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "DIGEST_WEBHOOK_URL",
+          "scope": "messages:draft",
+          "required": false
+        }
+      ],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/ferry-fleet-digest",
+        "commission_command": "./bin/shipbroker commission @futr-work/ferry-fleet-digest",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "8330674b1b38c47b48d347f64ac919608d5c6000a1dd43303af140c1f8024321"
+    },
+    {
+      "package_id": "@futr-work/minesweeper-security",
+      "slug": "minesweeper-security",
+      "title": "Secret & Dependency Minesweeper",
+      "summary": "Scans repositories, manifests, and packages for leaked credentials, vulnerable dependencies, and prompt-injection hazards.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "minesweeper",
+        "security",
+        "secrets",
+        "pipeline-stage-4"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class A — Airgapped / Read-Only",
+        "rating_code": "A"
+      },
+      "hull": {
+        "id": "minesweeper-security",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "minesweeper",
+        "vessel_family": "defense",
+        "containment": "airgapped",
+        "pipeline_stage": "4-verification",
+        "limits": {
+          "max_run_seconds": 120,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "scanner": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "triage": {
+            "tier": "auditor",
+            "different_family_from": "scanner"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "lite",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/minesweeper-security",
+        "commission_command": "./bin/shipbroker commission @futr-work/minesweeper-security",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "0c70b6951045609b79484fd289095af6fa3a5325402536365d95c697edc87c4b"
+    },
+    {
+      "package_id": "@futr-work/pilot-boat-intake",
+      "slug": "pilot-boat-intake",
+      "title": "Harbor Intake Pilot Boat",
+      "summary": "Classifies and routes any inbound request (email, chat, webhook, issue) into structured work packets with capture receipts.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "pilot-boat",
+        "intake",
+        "routing",
+        "pipeline-stage-1"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "pilot-boat-intake",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "pilot-boat",
+        "vessel_family": "support",
+        "containment": "standard",
+        "pipeline_stage": "1-intake",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 40000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "classifier": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "router": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          }
+        }
+      },
+      "logbook": {
+        "profile": "lite",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "INBOX_WEBHOOK_SECRET",
+          "scope": "intake:verify",
+          "required": true
+        }
+      ],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/pilot-boat-intake",
+        "commission_command": "./bin/shipbroker commission @futr-work/pilot-boat-intake",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "44cb21c39d618052172cbeff13cd9fb5782050f38733a0738fa35333f2d0433f"
+    },
+    {
+      "package_id": "@futr-work/reefer-lead-router",
+      "slug": "reefer-lead-router",
+      "title": "Regulated Lead Router Reefer",
+      "summary": "Time-sensitive inbound lead enrichment and routing ship with tenant-only multi-port logbook sync and human-gated outreach.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "webhook-ingress",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "reefer",
+        "leads",
+        "revops",
+        "regulated",
+        "multi-port-sync"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "reefer-lead-router",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "reefer",
+        "vessel_family": "cargo",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "enricher": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "qualifier": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "qualifier"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "multi_port_mesh",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "CRM_API_TOKEN",
+          "scope": "leads:write_draft",
+          "required": true
+        }
+      ],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/reefer-lead-router",
+        "commission_command": "./bin/shipbroker commission @futr-work/reefer-lead-router",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "ee294c2022d2ede1dc736eccd273ea8ee5ca80c18e4fc72b9933ad9112c38430"
+    },
+    {
+      "package_id": "@futr-work/research-ship-brief",
+      "slug": "research-ship-brief",
+      "title": "Primary-Source Research Ship",
+      "summary": "Investigates technical specs, competitors, and codebases from primary sources and produces cited decision briefs.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "research-ship",
+        "research",
+        "briefs",
+        "pipeline-stage-2"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class A — Airgapped / Read-Only",
+        "rating_code": "A"
+      },
+      "hull": {
+        "id": "research-ship-brief",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "research-ship",
+        "vessel_family": "intelligence",
+        "containment": "airgapped",
+        "pipeline_stage": "2-research",
+        "limits": {
+          "max_run_seconds": 240,
+          "max_tokens_per_run": 120000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "scout": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "synthesizer": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/research-ship-brief",
+        "commission_command": "./bin/shipbroker commission @futr-work/research-ship-brief",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "fe5141c57f42fbe174e2923016c0db9719b57998ec3eb425274b67a07ff0dab3"
+    },
+    {
+      "package_id": "@futr-work/survey-vessel-telemetry",
+      "slug": "survey-vessel-telemetry",
+      "title": "Telemetry & Analytics Survey Vessel",
+      "summary": "Collects scheduled analytics, search, and health telemetry across properties and surfaces anomalies into actionable reports.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "survey-vessel",
+        "analytics",
+        "telemetry",
+        "pipeline-stage-1"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class A — Airgapped / Read-Only",
+        "rating_code": "A"
+      },
+      "hull": {
+        "id": "survey-vessel-telemetry",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "survey-vessel",
+        "vessel_family": "intelligence",
+        "containment": "airgapped",
+        "pipeline_stage": "1-intake",
+        "limits": {
+          "max_run_seconds": 180,
+          "max_tokens_per_run": 60000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "collector": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "analyst": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "ANALYTICS_READ_TOKEN",
+          "scope": "metrics:read",
+          "required": true
+        }
+      ],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/survey-vessel-telemetry",
+        "commission_command": "./bin/shipbroker commission @futr-work/survey-vessel-telemetry",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "da1a4ff21dba4ada2338802f03ee00079b14e8949a1edd60bb0ee1b7fb47b449"
+    },
+    {
+      "package_id": "@futr-work/tugboat-pr-babysitter",
+      "slug": "tugboat-pr-babysitter",
+      "title": "PR Babysitter Tugboat",
+      "summary": "Model-agnostic PR babysitter that monitors CI checks, fixes deterministic failures, and requires cross-family verification.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "git-worktree",
+          "github-cli"
+        ]
+      },
+      "tags": [
+        "tugboat",
+        "ci",
+        "pull-requests",
+        "devops"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class C — Autonomous with Cross-Family Audit",
+        "rating_code": "C"
+      },
+      "hull": {
+        "id": "tugboat-pr-babysitter",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "tugboat",
+        "vessel_family": "support",
+        "containment": "standard",
+        "pipeline_stage": "5-delivery",
+        "limits": {
+          "max_run_seconds": 300,
+          "max_tokens_per_run": 80000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "triage": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "fixer": {
+            "tier": "builder",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "fixer"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "lite",
+        "scope": "shipyard",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "GITHUB_TOKEN",
+          "scope": "contents:write,pull_requests:write",
+          "required": true
+        }
+      ],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/tugboat-pr-babysitter",
+        "commission_command": "./bin/shipbroker commission @futr-work/tugboat-pr-babysitter",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "546cc6a063b1db0e0c8401f06e114375ed016c43f3b2f7c34485921144883f1e"
+    },
+    {
+      "package_id": "@futr-work/weather-ship-planner",
+      "slug": "weather-ship-planner",
+      "title": "Risk & Roadmap Weather Ship",
+      "summary": "Converts research briefs and telemetry into prioritized, risk-tiered implementation plans and bounded work packets.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "weather-ship",
+        "planning",
+        "roadmap",
+        "pipeline-stage-2"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "weather-ship-planner",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "weather-ship",
+        "vessel_family": "intelligence",
+        "containment": "standard",
+        "pipeline_stage": "2-research",
+        "limits": {
+          "max_run_seconds": 180,
+          "max_tokens_per_run": 90000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "planner": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "reviewer": {
+            "tier": "auditor",
+            "different_family_from": "planner"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "shipyard",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "TRACKER_TOKEN",
+          "scope": "issues:write_draft",
+          "required": false
+        }
+      ],
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/weather-ship-planner",
+        "commission_command": "./bin/shipbroker commission @futr-work/weather-ship-planner",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "3bd63609b932d7ade979acc8a95f711f5c3752c9603fd15619fc09e6fa7c11ce"
+    }
+  ],
+  "attestation": {
+    "algorithm": "sha256-canonical",
+    "key_id": "deterministic-tree",
+    "entry_count": 12,
+    "canonical_sha256": "82a300bee7c61c568194441900a6d72d8e04bef0a61b437bb73ba3363f5ee2b9",
+    "merkle_root": "a1ec0a78d6affdbfccba15518c8c442f785c4c7d379625ac1654ff35645d0d03"
+  }
+}
