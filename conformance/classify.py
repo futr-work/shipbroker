@@ -529,6 +529,12 @@ def validate_listing(listing: dict[str, Any]) -> list[str]:
                     v_url = entitlement.get("verification_url")
                     if v_url is not None and (not isinstance(v_url, str) or not v_url.startswith("https://")):
                         errors.append("listing.commerce.entitlement.verification_url must be an https:// URL")
+                    plan_id = entitlement.get("plan_id")
+                    if plan_id is not None and (not isinstance(plan_id, str) or not plan_id.strip()):
+                        errors.append("listing.commerce.entitlement.plan_id must be a non-empty string")
+                    extra_ent = set(entitlement.keys()) - {"mode", "verification_url", "plan_id"}
+                    if extra_ent:
+                        errors.append(f"listing.commerce.entitlement contains unsupported keys: {sorted(extra_ent)}")
     return errors
 
 

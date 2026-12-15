@@ -243,13 +243,17 @@ def cmd_benchmark(args: argparse.Namespace, repo_root: Path) -> int:
         return 1
 
     bindings_file = Path(args.bindings_file).resolve() if args.bindings_file else None
-    report = run_benchmark(
-        pkg_dir,
-        bindings=args.binding,
-        bindings_file=bindings_file,
-        runs=args.runs,
-        runner_cmd=args.runner_cmd,
-    )
+    try:
+        report = run_benchmark(
+            pkg_dir,
+            bindings=args.binding,
+            bindings_file=bindings_file,
+            runs=args.runs,
+            runner_cmd=args.runner_cmd,
+        )
+    except (ValueError, json.JSONDecodeError, OSError) as exc:
+        print(f"[ERROR] {exc}")
+        return 1
     md = render_markdown_report(report)
     if args.out:
         out_path = Path(args.out).resolve()

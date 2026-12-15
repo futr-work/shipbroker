@@ -56,6 +56,13 @@ class ShipbrokerRegistryTests(unittest.TestCase):
         self.assertFalse(ok_tampered)
         self.assertTrue(any("canonical_sha256 mismatch" in e for e in errs_tampered))
 
+        # Path traversal slug fails verification
+        traversal = json.loads(json.dumps(signed))
+        traversal["entries"][0]["slug"] = "../../etc"
+        ok_trav, errs_trav = verify_registry_index(traversal, packages_dir=EXAMPLES, signing_key="demo-signing-secret")
+        self.assertFalse(ok_trav)
+        self.assertTrue(any("invalid package slug" in e for e in errs_trav))
+
     def test_paid_ship_entry_and_static_html_rendering(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -123,6 +130,18 @@ class ShipbrokerMakerTests(unittest.TestCase):
             generate_ship_blueprint("too short")
         with self.assertRaises(ValueError):
             generate_ship_blueprint("Use token ghp_1234567890abcdefghij1234567890 to monitor PRs")
+
+    def test_maker_keyword_boundaries_avoid_false_positives(self) -> None:
+        privacy_ship = generate_ship_blueprint("Read-only privacy policy audit and compliance check")
+        self.assertEqual(privacy_ship["ship"]["hull"]["vessel_class"], "escort-frigate")
+        self.assertEqual(privacy_ship["ship"]["rigging"]["secret_slots"], [])
+
+        invoice_ship = generate_ship_blueprint("Process daily customer invoices and receipts")
+        self.assertNotEqual(invoice_ship["ship"]["hull"]["vessel_class"], "tugboat")
+        self.assertEqual(invoice_ship["ship"]["rigging"]["secret_slots"], [])
+
+        pr_ship = generate_ship_blueprint("Build a feature branch and open a draft PR")
+        self.assertEqual(pr_ship["ship"]["bridge"]["triggers"][0]["type"], "github")
 
     def test_maker_cli_json_and_interactive(self) -> None:
         buf = io.StringIO()
@@ -218,6 +237,34 @@ class ShipbrokerBenchmarkTests(unittest.TestCase):
             report = run_benchmark(EXAMPLES / "tugboat-pr-babysitter", bindings_file=bindings_path)
             self.assertFalse(report["ok"])
             self.assertFalse(report["results"][0]["passed"])
+
+    def test_benchmark_averages_measured_metrics_and_cli_handles_bad_args(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bindings_path = Path(tmp) / "multi_run.json"
+            counter_file = Path(tmp) / "count.txt"
+            probe = Path(tmp) / "probe.py"
+            probe.write_text(
+                "import json, pathlib\n"
+                f"cf = pathlib.Path({str(counter_file)!r})\n"
+                "n = int(cf.read_text()) + 1 if cf.exists() else 1\n"
+                "cf.write_text(str(n))\n"
+                "print(json.dumps({'input_tokens': 1000 * n, 'output_tokens': 200 * n, 'cost_usd': 0.01 * n}))\n",
+                encoding="utf-8",
+            )
+            bindings_path.write_text(
+                json.dumps([{"name": "avg-probe", "provider": "p", "model": "m", "command": [sys.executable, str(probe)]}]),
+                encoding="utf-8",
+            )
+            report = run_benchmark(EXAMPLES / "minesweeper-security", bindings_file=bindings_path, runs=2)
+            self.assertTrue(report["ok"], report)
+            res = report["results"][0]
+            self.assertEqual(res["estimated_input_tokens"], 1500)
+            self.assertEqual(res["estimated_output_tokens"], 300)
+            self.assertEqual(res["estimated_cost_usd"], 0.015)
+
+        with redirect_stdout(io.StringIO()):
+            rc = cli_main(["benchmark", "@futr-work/tugboat-pr-babysitter", "--binding", "bad-spec"])
+        self.assertEqual(rc, 1)
 
 
 if __name__ == "__main__":

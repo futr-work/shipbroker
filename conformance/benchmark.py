@@ -100,17 +100,19 @@ def parse_binding_spec(raw: str) -> dict[str, Any]:
 
 
 def _estimate_rates(profile: dict[str, Any], primary_tier: str) -> tuple[float, float]:
-    if "cost_per_1k_input_usd" in profile and "cost_per_1k_output_usd" in profile:
-        return float(profile["cost_per_1k_input_usd"]), float(profile["cost_per_1k_output_usd"])
     prov = str(profile.get("provider", "")).lower()
     model = str(profile.get("model", "")).lower()
     if any(k in prov or k in model for k in ("local", "ollama", "vllm", "mlx", "llama.cpp")):
-        return 0.0, 0.0
-    if any(k in model for k in ("mini", "flash", "haiku", "nano", "fast")):
-        return TIER_DEFAULT_RATES["fast"]
-    if any(k in model for k in ("reason", "o1", "o3", "r1", "thinking")):
-        return TIER_DEFAULT_RATES["reasoning"]
-    return TIER_DEFAULT_RATES.get(primary_tier, TIER_DEFAULT_RATES["builder"])
+        default_in, default_out = 0.0, 0.0
+    elif any(k in model for k in ("mini", "flash", "haiku", "nano", "fast")):
+        default_in, default_out = TIER_DEFAULT_RATES["fast"]
+    elif any(k in model for k in ("reason", "o1", "o3", "r1", "thinking")):
+        default_in, default_out = TIER_DEFAULT_RATES["reasoning"]
+    else:
+        default_in, default_out = TIER_DEFAULT_RATES.get(primary_tier, TIER_DEFAULT_RATES["builder"])
+    in_rate = float(profile["cost_per_1k_input_usd"]) if "cost_per_1k_input_usd" in profile else default_in
+    out_rate = float(profile["cost_per_1k_output_usd"]) if "cost_per_1k_output_usd" in profile else default_out
+    return in_rate, out_rate
 
 
 def _resolve_bindings(
@@ -226,9 +228,10 @@ def run_benchmark(
         errors: list[str] = []
         trials_passed = 0
         trials_total = len(commands) * runs
-        measured_in_tokens: int | None = None
-        measured_out_tokens: int | None = None
-        measured_cost_usd: float | None = None
+        measured_in_samples: list[int] = []
+        measured_out_samples: list[int] = []
+        measured_cost_samples: list[float] = []
+        timeout_s = max(max_run_seconds, 30)
 
         for _ in range(runs):
             t0 = time.perf_counter()
@@ -240,10 +243,10 @@ def run_benchmark(
                         env=env,
                         capture_output=True,
                         text=True,
-                        timeout=max(max_run_seconds, 30),
+                        timeout=timeout_s,
                     )
                 except subprocess.TimeoutExpired:
-                    errors.append(f"timeout after {max_run_seconds}s: {' '.join(argv)}")
+                    errors.append(f"timeout after {timeout_s}s: {' '.join(argv)}")
                     continue
                 except OSError as exc:
                     errors.append(f"command error ({' '.join(argv)}): {exc}")
@@ -263,11 +266,11 @@ def run_benchmark(
                 metrics = _extract_measured_metrics(proc.stdout)
                 if metrics:
                     if "input_tokens" in metrics:
-                        measured_in_tokens = int(metrics["input_tokens"])
+                        measured_in_samples.append(int(metrics["input_tokens"]))
                     if "output_tokens" in metrics:
-                        measured_out_tokens = int(metrics["output_tokens"])
+                        measured_out_samples.append(int(metrics["output_tokens"]))
                     if "cost_usd" in metrics:
-                        measured_cost_usd = float(metrics["cost_usd"])
+                        measured_cost_samples.append(float(metrics["cost_usd"]))
             elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             run_latencies_ms.append(elapsed_ms)
 
@@ -275,10 +278,18 @@ def run_benchmark(
         min_ms = round(min(run_latencies_ms), 2)
         max_ms = round(max(run_latencies_ms), 2)
 
-        est_in_tokens = measured_in_tokens if measured_in_tokens is not None else int(max_tokens_per_run * 0.70)
-        est_out_tokens = measured_out_tokens if measured_out_tokens is not None else int(max_tokens_per_run * 0.30)
-        if measured_cost_usd is not None:
-            est_cost = round(measured_cost_usd, 6)
+        est_in_tokens = (
+            round(sum(measured_in_samples) / len(measured_in_samples))
+            if measured_in_samples
+            else int(max_tokens_per_run * 0.70)
+        )
+        est_out_tokens = (
+            round(sum(measured_out_samples) / len(measured_out_samples))
+            if measured_out_samples
+            else int(max_tokens_per_run * 0.30)
+        )
+        if measured_cost_samples:
+            est_cost = round(sum(measured_cost_samples) / len(measured_cost_samples), 6)
             cost_basis = "measured"
         else:
             est_cost = round((est_in_tokens / 1000.0) * in_rate + (est_out_tokens / 1000.0) * out_rate, 6)

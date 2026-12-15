@@ -156,7 +156,7 @@
         <a href="index.html" class="active">Web Directory</a>
         <a href="maker.html">Ship Maker</a>
         <a href="registry.json">Signed Registry JSON</a>
-        <a href="../docs/PARTNER-PROGRAM.md">Partner Program</a>
+        <a href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partner Program</a>
         <a href="https://github.com/futr-work/shipbroker">GitHub</a>
       </nav>
     </header>
@@ -171,7 +171,7 @@
       <div class="cta-row">
         <a class="btn btn-primary" href="maker.html">Open Interactive Ship Maker</a>
         <a class="btn" href="registry.json">Inspect Signed Registry Index</a>
-        <a class="btn" href="../docs/PARTNER-PROGRAM.md">Certified Harbor Partners</a>
+        <a class="btn" href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Certified Harbor Partners</a>
       </div>
     </section>
 
@@ -1176,6 +1176,11 @@
         });
       }
 
+      function safeUrl(url) {
+        const s = String(url || "").trim();
+        return /^https?:\/\//i.test(s) ? s : "#";
+      }
+
       function loadRegistry() {
         const fallback = JSON.parse(document.getElementById("shipbroker-registry-data").textContent);
         if (window.location.protocol === "http:" || window.location.protocol === "https:") {
@@ -1235,12 +1240,12 @@
             ? '<div class="cmd-box"><code>' + escapeHtml(cmd) + '</code><button class="copy-btn" data-copy="' + escapeHtml(cmd) + '">Copy</button></div>' +
               '<div class="card-actions">' +
                 '<span class="badge badge-free">FREE · ' + escapeHtml(e.license) + ' · 0% fee</span>' +
-                '<a href="' + escapeHtml(dist.source_url || "#") + '" target="_blank" rel="noopener">View on GitHub &rarr;</a>' +
+                '<a href="' + escapeHtml(safeUrl(dist.source_url)) + '" target="_blank" rel="noopener">View on GitHub &rarr;</a>' +
               '</div>'
             : '<div class="cmd-box"><code>entitlement: ' + escapeHtml((dist.entitlement && dist.entitlement.mode) || "signed_token") + ' · builder &ge;' + Math.round((dist.builder_min_share_bps || 5000) / 100) + '%</code></div>' +
               '<div class="card-actions">' +
                 '<span class="badge badge-paid">' + escapeHtml(e.pricing_model) + '</span>' +
-                '<a href="' + escapeHtml(dist.checkout_url || dist.support_url || "#") + '" target="_blank" rel="noopener">Checkout / License &rarr;</a>' +
+                '<a href="' + escapeHtml(safeUrl(dist.checkout_url || dist.support_url)) + '" target="_blank" rel="noopener">Checkout / License &rarr;</a>' +
               '</div>';
 
           return '<article class="card">' +

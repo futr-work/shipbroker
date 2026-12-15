@@ -121,6 +121,10 @@ STOP_WORDS = {
 }
 
 
+def _has_kw(lower: str, kw: str) -> bool:
+    return re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", lower) is not None
+
+
 def _slugify(text: str, max_len: int = 48) -> str:
     words = re.findall(r"[a-z0-9]+", text.lower())
     filtered = [w for w in words if w not in STOP_WORDS] or words
@@ -175,7 +179,7 @@ def infer_spec_from_description(
         best_score = 0
         chosen_class = "pilot-boat"
         for cls_slug, cfg in CLASS_PROFILES.items():
-            score = sum(1 for kw in cfg["keywords"] if kw in lower)
+            score = sum(1 for kw in cfg["keywords"] if _has_kw(lower, kw))
             if score > best_score:
                 best_score = score
                 chosen_class = cls_slug
@@ -204,15 +208,15 @@ def infer_spec_from_description(
     # 3. Trigger inference
     chosen_trigger = trigger or ""
     if not chosen_trigger:
-        if any(k in lower for k in ("pull request", "pr ", "github", "commit", "ci ")):
+        if any(_has_kw(lower, k) for k in ("pull request", "pr", "github", "commit", "ci")):
             chosen_trigger = "github"
-        elif any(k in lower for k in ("webhook", "inbound", "form", "api", "lead")):
+        elif any(_has_kw(lower, k) for k in ("webhook", "inbound", "form", "api", "lead")):
             chosen_trigger = "webhook"
-        elif any(k in lower for k in ("daily", "weekly", "hourly", "cron", "schedule", "every ")):
+        elif any(_has_kw(lower, k) for k in ("daily", "weekly", "hourly", "cron", "schedule", "every")):
             chosen_trigger = "cron"
-        elif any(k in lower for k in ("chat", "slack", "telegram", "discord", "message", "support")):
+        elif any(_has_kw(lower, k) for k in ("chat", "slack", "telegram", "discord", "message", "support")):
             chosen_trigger = "chat"
-        elif "event" in lower:
+        elif _has_kw(lower, "event"):
             chosen_trigger = "event"
         else:
             chosen_trigger = "on_demand"
@@ -271,7 +275,7 @@ def infer_spec_from_description(
     # 7. Secret slots
     secret_slots: list[dict[str, Any]] = []
     mcp_servers: list[str] = []
-    if chosen_trigger == "github" or "github" in lower or "pr" in lower:
+    if chosen_trigger == "github" or _has_kw(lower, "github") or _has_kw(lower, "pr"):
         mcp_servers.append("github-cli")
         secret_slots.append({
             "name": "GITHUB_TOKEN",
@@ -279,7 +283,7 @@ def infer_spec_from_description(
             "required": True,
             "description": "Scoped GitHub repository token injected by the Harbor vault.",
         })
-    if any(k in lower for k in ("crm", "lead", "hubspot", "salesforce")):
+    if any(_has_kw(lower, k) for k in ("crm", "lead", "leads", "hubspot", "salesforce")):
         mcp_servers.append("crm-draft-only")
         secret_slots.append({
             "name": "CRM_API_TOKEN",
@@ -287,7 +291,7 @@ def infer_spec_from_description(
             "required": True,
             "description": "Scoped CRM API token restricted to draft record updates.",
         })
-    if any(k in lower for k in ("slack", "telegram", "email", "support", "ticket")):
+    if any(_has_kw(lower, k) for k in ("slack", "telegram", "email", "support", "ticket", "tickets")):
         mcp_servers.append("messaging-gateway")
         secret_slots.append({
             "name": "CHANNEL_WEBHOOK_SECRET",

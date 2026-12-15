@@ -252,6 +252,13 @@ def verify_registry_index(
     if attestation.get("entry_count") != len(entries):
         errors.append(f"entry_count mismatch: expected {len(entries)}, got {attestation.get('entry_count')}")
 
+    seen_ids: set[str] = set()
+    for entry in entries:
+        pid = str(entry.get("package_id", ""))
+        if pid in seen_ids:
+            errors.append(f"duplicate package_id in registry entries: {pid}")
+        seen_ids.add(pid)
+
     algo = attestation.get("algorithm")
     if algo == "hmac-sha256":
         if not signing_key:
@@ -269,9 +276,18 @@ def verify_registry_index(
         errors.append(f"unsupported attestation algorithm: {algo}")
 
     if packages_dir is not None:
+        pkg_root_resolved = packages_dir.resolve()
         for entry in entries:
-            slug = entry.get("slug")
-            pkg_dir = packages_dir / str(slug)
+            slug = str(entry.get("slug", ""))
+            if not slug or "/" in slug or "\\" in slug or slug in (".", ".."):
+                errors.append(f"invalid package slug in registry entry: {slug!r}")
+                continue
+            pkg_dir = (pkg_root_resolved / slug).resolve()
+            try:
+                pkg_dir.relative_to(pkg_root_resolved)
+            except ValueError:
+                errors.append(f"package slug escapes packages_dir: {slug!r}")
+                continue
             if not pkg_dir.is_dir():
                 errors.append(f"missing package directory for {entry.get('package_id')}: {pkg_dir}")
                 continue
@@ -442,7 +458,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         <a href="index.html" class="active">Web Directory</a>
         <a href="maker.html">Ship Maker</a>
         <a href="registry.json">Signed Registry JSON</a>
-        <a href="../docs/PARTNER-PROGRAM.md">Partner Program</a>
+        <a href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partner Program</a>
         <a href="https://github.com/futr-work/shipbroker">GitHub</a>
       </nav>
     </header>
@@ -457,7 +473,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       <div class="cta-row">
         <a class="btn btn-primary" href="maker.html">Open Interactive Ship Maker</a>
         <a class="btn" href="registry.json">Inspect Signed Registry Index</a>
-        <a class="btn" href="../docs/PARTNER-PROGRAM.md">Certified Harbor Partners</a>
+        <a class="btn" href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Certified Harbor Partners</a>
       </div>
     </section>
 
@@ -512,6 +528,11 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         return String(str).replace(/[&<>"']/g, function (c) {{
           return ({{ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }})[c];
         }});
+      }}
+
+      function safeUrl(url) {{
+        const s = String(url || "").trim();
+        return /^https?:\\/\\//i.test(s) ? s : "#";
       }}
 
       function loadRegistry() {{
@@ -573,12 +594,12 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
             ? '<div class="cmd-box"><code>' + escapeHtml(cmd) + '</code><button class="copy-btn" data-copy="' + escapeHtml(cmd) + '">Copy</button></div>' +
               '<div class="card-actions">' +
                 '<span class="badge badge-free">FREE · ' + escapeHtml(e.license) + ' · 0% fee</span>' +
-                '<a href="' + escapeHtml(dist.source_url || "#") + '" target="_blank" rel="noopener">View on GitHub &rarr;</a>' +
+                '<a href="' + escapeHtml(safeUrl(dist.source_url)) + '" target="_blank" rel="noopener">View on GitHub &rarr;</a>' +
               '</div>'
             : '<div class="cmd-box"><code>entitlement: ' + escapeHtml((dist.entitlement && dist.entitlement.mode) || "signed_token") + ' · builder &ge;' + Math.round((dist.builder_min_share_bps || 5000) / 100) + '%</code></div>' +
               '<div class="card-actions">' +
                 '<span class="badge badge-paid">' + escapeHtml(e.pricing_model) + '</span>' +
-                '<a href="' + escapeHtml(dist.checkout_url || dist.support_url || "#") + '" target="_blank" rel="noopener">Checkout / License &rarr;</a>' +
+                '<a href="' + escapeHtml(safeUrl(dist.checkout_url || dist.support_url)) + '" target="_blank" rel="noopener">Checkout / License &rarr;</a>' +
               '</div>';
 
           return '<article class="card">' +
@@ -717,6 +738,11 @@ def render_maker_html() -> str:
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
       border: 1px solid rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.08); color: var(--emerald);
     }
+    .check-pill-err {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid rgba(248, 113, 113, 0.55); background: rgba(248, 113, 113, 0.12); color: #FCA5A5;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .rating-pill {
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
       border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.1); color: var(--sky);
@@ -742,7 +768,7 @@ def render_maker_html() -> str:
         <a href="index.html">Web Directory</a>
         <a href="maker.html" class="active">Ship Maker</a>
         <a href="registry.json">Signed Registry JSON</a>
-        <a href="../docs/PARTNER-PROGRAM.md">Partner Program</a>
+        <a href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partner Program</a>
       </nav>
     </header>
 
@@ -890,26 +916,60 @@ def render_maker_html() -> str:
         "ferry": { family: "client", kw: ["digest", "summary", "stakeholder", "weekly", "report", "recap"], input: ["logbook_receipts", "json"], output: ["stakeholder_digest", "markdown"], action: "digest.send_stakeholder_update" }
       };
       const STOP = new Set(["a","an","and","the","for","to","of","in","on","with","that","this","build","make","create","ship","agent","ai","want","my","our","your","from","into","using","via","under","across","all"]);
+      const SECRET_PATTERNS = [
+        [/\bsk-[A-Za-z0-9_-]{20,}\b/, "OpenAI/Anthropic-style API key"],
+        [/\bsk_(?:live|test)_[A-Za-z0-9]{16,}\b/, "Stripe-style secret key"],
+        [/\bgh[pousr]_[A-Za-z0-9]{20,}\b/, "GitHub token"],
+        [/\bAIza[0-9A-Za-z_-]{30,}\b/, "Google API key"],
+        [/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/, "Private key material"],
+        [/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/, "JWT token"]
+      ];
       let activeTab = "ship";
       let latestBundle = null;
+
+      function hasKw(lower, kw) {
+        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp("(?:^|[^a-z0-9])" + escaped + "(?=$|[^a-z0-9])").test(lower);
+      }
+
+      function detectSecret(text) {
+        for (const [re, label] of SECRET_PATTERNS) {
+          if (re.test(text)) return label;
+        }
+        return null;
+      }
 
       function slugify(text) {
         const words = (text.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w));
         let slug = (words.length ? words : ["custom", "ship"]).slice(0, 5).join("-").slice(0, 48).replace(/^-+|-+$/g, "");
-        if (slug.length < 3) slug = "custom-ship-01";
+        if (slug.length < 3) slug = (slug + "-ship").replace(/^-+|-+$/g, "");
+        if (!/^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(slug)) slug = "custom-ship-01";
         return slug;
       }
 
       function buildBlueprint() {
         const rawDesc = document.getElementById("descInput").value.trim() || "Process inbound requests safely with zero model lock-in.";
         const desc = rawDesc.replace(/\s+/g, " ");
+        const secretHit = detectSecret(desc);
+        const actionBtns = ["downloadZipBtn", "downloadShipBtn", "downloadListingBtn", "requestInstallBtn"];
+        if (secretHit) {
+          latestBundle = null;
+          document.getElementById("checksBar").innerHTML =
+            `<span class="check-pill-err">BLOCKED: Detected ${secretHit}. Remove credentials before generating a Ship.</span>`;
+          document.getElementById("previewCode").textContent =
+            `# Blocked by Shipbroker Secret Hygiene Gate\n# Detected: ${secretHit}\n# Never embed credentials in Ship manifests or prompts — use rigging.secret_slots instead.`;
+          actionBtns.forEach(id => { document.getElementById(id).disabled = true; });
+          return;
+        }
+        actionBtns.forEach(id => { document.getElementById(id).disabled = false; });
+
         const lower = desc.toLowerCase();
 
         let vClass = document.getElementById("classSelect").value;
         if (vClass === "auto") {
           let best = 0; vClass = "pilot-boat";
           for (const [k, cfg] of Object.entries(CLASS_PROFILES)) {
-            const score = cfg.kw.reduce((acc, kw) => acc + (lower.includes(kw) ? 1 : 0), 0);
+            const score = cfg.kw.reduce((acc, kw) => acc + (hasKw(lower, kw) ? 1 : 0), 0);
             if (score > best) { best = score; vClass = k; }
           }
         }
@@ -924,10 +984,11 @@ def render_maker_html() -> str:
 
         let trigger = document.getElementById("triggerSelect").value;
         if (trigger === "auto") {
-          if (/pull request|github|commit|\bci\b/.test(lower)) trigger = "github";
-          else if (/webhook|inbound|form|lead/.test(lower)) trigger = "webhook";
-          else if (/daily|weekly|hourly|cron|schedule|monday/.test(lower)) trigger = "cron";
-          else if (/chat|slack|telegram|discord|support/.test(lower)) trigger = "chat";
+          if (["pull request", "pr", "github", "commit", "ci"].some(k => hasKw(lower, k))) trigger = "github";
+          else if (["webhook", "inbound", "form", "api", "lead"].some(k => hasKw(lower, k))) trigger = "webhook";
+          else if (["daily", "weekly", "hourly", "cron", "schedule", "every", "monday"].some(k => hasKw(lower, k))) trigger = "cron";
+          else if (["chat", "slack", "telegram", "discord", "message", "support"].some(k => hasKw(lower, k))) trigger = "chat";
+          else if (hasKw(lower, "event")) trigger = "event";
           else trigger = "on_demand";
         }
 
@@ -951,8 +1012,8 @@ def render_maker_html() -> str:
 
         const pricing = document.getElementById("pricingSelect").value;
         const org = (document.getElementById("orgInput").value || "your-org").toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/^-+|-+$/g, "") || "your-org";
-        const customSlug = (document.getElementById("slugInput").value || "").toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/^-+|-+$/g, "");
-        const shipId = customSlug.length >= 3 ? customSlug : slugify(desc);
+        const customSlug = (document.getElementById("slugInput").value || "").toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 64).replace(/^-+|-+$/g, "");
+        const shipId = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(customSlug) ? customSlug : slugify(desc);
         const untrusted = ["webhook", "chat", "github", "event"].includes(trigger) || /inbound|external|lead|ticket|email|scrape/.test(lower);
         const needAuditor = gate === "auto_after_cross_family_audit" || containment === "regulated" || untrusted;
         const rating = containment === "airgapped" || gate === "read_only"
@@ -963,6 +1024,7 @@ def render_maker_html() -> str:
         if (trigger === "cron") trigLines.push(`      schedule: "0 9 * * 1"`);
         if (trigger === "github") trigLines.push(`      event: "pull_request.synchronize"`);
         if (trigger === "webhook") trigLines.push(`      event: "inbound.received"`);
+        if (trigger === "event") trigLines.push(`      event: "harbor.task_queued"`);
 
         const primaryTier = ({ creative: "creative", intelligence: "reasoning", defense: "auditor", engineering: "builder" })[profile.family] || "builder";
         const roleLines = [];
@@ -972,13 +1034,17 @@ def render_maker_html() -> str:
 
         const slots = [];
         const mcps = [];
-        if (trigger === "github" || /github|\bpr\b/.test(lower)) {
+        if (trigger === "github" || hasKw(lower, "github") || hasKw(lower, "pr")) {
           mcps.push("github-cli");
           slots.push({ name: "GITHUB_TOKEN", scope: gate === "read_only" ? "contents:read,pull_requests:read" : "contents:write,pull_requests:write", req: true, desc: "Scoped GitHub repository token injected by Harbor vault." });
         }
-        if (/crm|lead|mortgage|sales/.test(lower)) {
+        if (["crm", "lead", "leads", "mortgage", "sales", "hubspot", "salesforce"].some(k => hasKw(lower, k))) {
           mcps.push("crm-draft-only");
           slots.push({ name: "CRM_API_TOKEN", scope: "leads:write_draft", req: true, desc: "Scoped CRM token restricted to draft updates." });
+        }
+        if (["slack", "telegram", "email", "support", "ticket", "tickets"].some(k => hasKw(lower, k))) {
+          mcps.push("messaging-gateway");
+          slots.push({ name: "CHANNEL_WEBHOOK_SECRET", scope: "messages:draft", req: false, desc: "Optional inbound signature verification and draft-only channel token." });
         }
         if (!mcps.length) mcps.push("harbor-filesystem");
 
@@ -1064,8 +1130,9 @@ def render_maker_html() -> str:
           `  rubric: ${JSON.stringify("Verify " + shipId + " offline seed charts, zero-secret hygiene, and containment invariants.")}`
         ].join("\n") + "\n";
 
-        const title = shipId.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-        const summary = desc.length > 275 ? desc.slice(0, 272) + "..." : desc;
+        const title = shipId.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ").slice(0, 80);
+        let summary = desc.length > 275 ? desc.slice(0, 272) + "..." : desc;
+        if (summary.length < 10) summary = (`Model-agnostic ${vClass} ship: ${summary}`).slice(0, 280);
         const isPaid = pricing !== "free";
         const listingLines = [
           `schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"`,
@@ -1137,6 +1204,7 @@ def render_maker_html() -> str:
           const lv = new DataView(lhdr.buffer);
           lv.setUint32(0, 0x04034B50, true);
           lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
           lv.setUint32(14, crc, true);
           lv.setUint32(18, dataBytes.length, true);
           lv.setUint32(22, dataBytes.length, true);
@@ -1149,6 +1217,7 @@ def render_maker_html() -> str:
           cv.setUint32(0, 0x02014B50, true);
           cv.setUint16(4, 20, true);
           cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
           cv.setUint32(16, crc, true);
           cv.setUint32(20, dataBytes.length, true);
           cv.setUint32(24, dataBytes.length, true);
@@ -1197,9 +1266,10 @@ def render_maker_html() -> str:
         document.getElementById(id).addEventListener("change", buildBlueprint);
       });
 
-      document.getElementById("downloadShipBtn").addEventListener("click", () => triggerDownload("ship.yaml", latestBundle.ship));
-      document.getElementById("downloadListingBtn").addEventListener("click", () => triggerDownload("listing.yaml", latestBundle.listing));
+      document.getElementById("downloadShipBtn").addEventListener("click", () => latestBundle && triggerDownload("ship.yaml", latestBundle.ship));
+      document.getElementById("downloadListingBtn").addEventListener("click", () => latestBundle && triggerDownload("listing.yaml", latestBundle.listing));
       document.getElementById("downloadZipBtn").addEventListener("click", () => {
+        if (!latestBundle) return;
         const root = latestBundle.shipId;
         const zip = buildZip([
           { path: root + "/ship.yaml", content: latestBundle.ship },
@@ -1212,6 +1282,7 @@ def render_maker_html() -> str:
 
       const dialog = document.getElementById("installDialog");
       document.getElementById("requestInstallBtn").addEventListener("click", () => {
+        if (!latestBundle) return;
         const brief =
           "Harbor Install Request (Shipbroker ship.v1)\n" +
           "==========================================\n" +
