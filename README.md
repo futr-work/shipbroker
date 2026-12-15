@@ -21,9 +21,10 @@
 <p align="center">
   <strong>Your Shipyard. Any AI model. Zero lock-in.</strong><br/>
   Shipbroker is the open, model-agnostic standard for packaging, verifying, and launching AI <strong>Ships</strong> and <strong>Shipyards</strong> that run in <em>your</em> Harbor, on <em>any</em> AI model, with <em>your</em> multi-port memory.<br/><br/>
-  <a href="https://futr-work.github.io/shipbroker/"><strong>Live Ship Directory</strong></a> ·
-  <a href="https://futr-work.github.io/shipbroker/maker.html"><strong>Interactive Ship Maker</strong></a> ·
-  <a href="https://futr-work.github.io/shipbroker/registry.json"><strong>Signed Registry JSON</strong></a>
+  <a href="https://ships.futr.work/"><strong>Live Ship Directory</strong></a> ·
+  <a href="https://ships.futr.work/maker.html"><strong>Interactive Ship Maker</strong></a> ·
+  <a href="https://ships.futr.work/partners.html"><strong>Partners &amp; Submit</strong></a> ·
+  <a href="https://ships.futr.work/registry.json"><strong>Signed Registry JSON</strong></a>
 </p>
 
 ---
@@ -48,7 +49,7 @@ Shipbroker and [`futr-work/shipyard`](https://github.com/futr-work/shipyard) for
 
 | Layer | Repository | What It Owns |
 |---|---|---|
-| **Layer 2: Packaging, Classification & Marketplace** | [`futr-work/shipbroker`](https://github.com/futr-work/shipbroker) *(this repo)* | The `ship.yaml` and `listing.yaml` open standard, `conformance/classify.py`, the 12 Free Pipeline Ships, the [Live Directory](https://futr-work.github.io/shipbroker/), and the [Ship Maker](https://futr-work.github.io/shipbroker/maker.html). |
+| **Layer 2: Packaging, Classification & Marketplace** | [`futr-work/shipbroker`](https://github.com/futr-work/shipbroker) *(this repo)* | The `ship.yaml` and `listing.yaml` open standard, `conformance/classify.py`, the 12 Free Pipeline Ships, the [Live Directory](https://ships.futr.work/), the [Ship Maker](https://ships.futr.work/maker.html), and the [Partners & Submission Portal](https://ships.futr.work/partners.html). |
 | **Layer 1: Runtime Engine & Harbor** | [`futr-work/shipyard`](https://github.com/futr-work/shipyard) | The runnable `sy` CLI, isolated Berths (worktree and container), Formula DAG execution, fail-closed Gates, and SQLite Logbook memory. |
 
 When you run `sy commission <shipbroker-package>`, Shipyard compiles `ship.yaml` into its native `pack.v1.json` contract, records a commissioning receipt in `.shipyard/logbook.db`, and runs the ship's offline Sea Trials before `sy launch`.
