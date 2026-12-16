@@ -172,6 +172,8 @@ def build_registry_entry(
             }
             for s in ship["rigging"]["secret_slots"]
         ],
+        # Descriptive only. Admission to a runtime requires a separate operator decision.
+        **({"offline_workload": ship["offline_workload"]} if "offline_workload" in ship else {}),
         "distribution": distribution,
         "package_sha256": _compute_package_sha256(pkg_dir),
     }

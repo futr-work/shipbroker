@@ -266,6 +266,21 @@ def scan_secrets(pkg_dir: Path) -> list[str]:
     return errors
 
 
+def validate_offline_workload(value: Any) -> None:
+    """Validate a local image ID and an offline argv, never a shell string."""
+    if not isinstance(value, dict) or set(value) != {"image", "command", "network"}:
+        raise ValueError("offline_workload requires only image, command and network")
+    image, command = value["image"], value["command"]
+    if not isinstance(image, str) or not re.fullmatch(r"sha256:[a-f0-9]{64}", image):
+        raise ValueError("offline_workload requires a full local image digest")
+    if value["network"] != "none":
+        raise ValueError("offline_workload requires network none")
+    if not isinstance(command, list) or not 1 <= len(command) <= 32 or any(
+        not isinstance(arg, str) or not re.fullmatch(r"[ -~]{1,256}", arg) for arg in command
+    ):
+        raise ValueError("offline_workload requires a bounded printable argv")
+
+
 def validate_ship(ship: dict[str, Any], pkg_dir: Path) -> tuple[list[str], str]:
     errors: list[str] = []
     if ship.get("schema") != SHIP_SCHEMA_ID:
@@ -277,6 +292,12 @@ def validate_ship(ship: dict[str, Any], pkg_dir: Path) -> tuple[list[str], str]:
             errors.append(f"missing or invalid object section: {key}")
     if errors:
         return errors, "Unclassified"
+
+    if "offline_workload" in ship:
+        try:
+            validate_offline_workload(ship["offline_workload"])
+        except ValueError as exc:
+            errors.append(str(exc))
 
     # 1. Hull
     hull = ship["hull"]
@@ -577,6 +598,15 @@ def classify_package(pkg_dir: Path, execute_trials: bool = False) -> dict[str, A
     ship_errors, rating = validate_ship(ship, pkg_dir)
     errors.extend(ship_errors)
     errors.extend(validate_listing(listing))
+    if "offline_workload" in ship:
+        if ship_path.name != "ship.json":
+            errors.append("offline workloads require ship.json")
+        if listing_path.name != "listing.json":
+            errors.append("offline workloads require listing.json")
+        if not str(listing.get("package_id", "")).endswith("/" + str(ship.get("hull", {}).get("id"))):
+            errors.append("offline workload package slug mismatch")
+        if ship.get("rigging", {}).get("secret_slots"):
+            errors.append("offline workloads cannot request secrets")
     if not errors and execute_trials:
         errors.extend(run_sea_trials(ship, pkg_dir))
 
