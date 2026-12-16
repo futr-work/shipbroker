@@ -190,3 +190,12 @@ python3 -m unittest discover -s tests -v
 <p align="center">
   Apache-2.0 License · Built by <a href="https://github.com/futr-work">futr.work</a>
 </p>
+
+### Optional offline workload
+
+For an operator-approved offline job, use ship.json and listing.json. The package
+slug must match the listing ID after the slash. The optional offline_workload
+object contains image (a full local sha256 image ID), command (an argv array),
+and network ("none"). Keep secret slots empty. Registry metadata describes the
+workload without granting execution rights. A berth must separately admit a
+local package and image. Sea trials remain validation steps only.
