@@ -22,6 +22,11 @@ class OfflineWorkloadTest(unittest.TestCase):
             listing.unlink()
             ship["rigging"]["secret_slots"] = []
             workload = {"image": "sha256:" + "a" * 64, "command": ["run"], "network": "none"}
+            ship["offline_workload"] = workload
+            path.write_text(json.dumps(ship))
+            with self.assertRaisesRegex(ValueError, "require ship.json"):
+                build_registry_entry(root, execute_trials=False)
+            path.unlink()
             for spec in [workload, None, dict(workload, network="bridge"), dict(workload, command=[]),
                          dict(workload, image="latest"), dict(workload, mounts=[]), dict(workload, command=[1])]:
                 ship["offline_workload"] = spec

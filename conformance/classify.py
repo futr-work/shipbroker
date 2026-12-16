@@ -599,6 +599,8 @@ def classify_package(pkg_dir: Path, execute_trials: bool = False) -> dict[str, A
     errors.extend(ship_errors)
     errors.extend(validate_listing(listing))
     if "offline_workload" in ship:
+        if ship_path.name != "ship.json":
+            errors.append("offline workloads require ship.json")
         if listing_path.name != "listing.json":
             errors.append("offline workloads require listing.json")
         if not str(listing.get("package_id", "")).endswith("/" + str(ship.get("hull", {}).get("id"))):
