@@ -30,14 +30,14 @@ class ShipbrokerRegistryTests(unittest.TestCase):
         data = json.loads(reg_path.read_text(encoding="utf-8"))
         ok, errors = verify_registry_index(data, packages_dir=EXAMPLES)
         self.assertTrue(ok, f"Committed registry verification failed: {errors}")
-        self.assertEqual(len(data["entries"]), 17)
+        self.assertEqual(len(data["entries"]), 19)
         stages = {e["package_id"]: (e.get("hull") or {}).get("pipeline_stage") for e in data["entries"]}
         # Infrastructure classes carry their own stage from the taxonomy, not the pipeline list.
         self.assertEqual(stages["@futr-work/harbormaster-credentials"], "0-commissioning")
         self.assertEqual(stages["@futr-work/dredger-harbor-hygiene"], "6-hygiene")
-        # 12 free pipeline Ships plus the free harbormaster infrastructure Ship.
+        # 12 free Ships plus the free harbormaster infrastructure Ship.
         self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] == "free"), 13)
-        self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] != "free"), 4)
+        self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] != "free"), 6)
 
         pkg_dirs = sorted(p for p in EXAMPLES.iterdir() if p.is_dir())
         rebuilt = build_registry_index(pkg_dirs, execute_trials=False)
@@ -108,7 +108,9 @@ class ShipbrokerRegistryTests(unittest.TestCase):
             self.assertIn("Build your AI fleet once. Run it on any model.", index_html)
             self.assertIn("Your Shipyard. Any AI model. Zero lock-in.", index_html)
             self.assertIn("@partner/pro-reefer", index_html)
-            self.assertIn("Request Done-For-You Harbor Install", maker_html)
+            self.assertIn("Request Harbor Install", maker_html)
+        self.assertIn("Launch in Harbor", maker_html)
+        self.assertIn("#commission=", maker_html)
 
 
 class ShipbrokerMakerTests(unittest.TestCase):

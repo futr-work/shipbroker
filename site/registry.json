@@ -1191,6 +1191,116 @@
       "package_sha256": "fe5141c57f42fbe174e2923016c0db9719b57998ec3eb425274b67a07ff0dab3"
     },
     {
+      "package_id": "@futr-work/skunkworks-revenue-scout",
+      "slug": "skunkworks-revenue-scout",
+      "title": "Skunkworks Revenue Scout",
+      "summary": "Scores inbound pipeline leads and funnel drop-offs in under 60 seconds, drafts CRM actions, and requires human sign-off before outbound outreach.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+skunkworks-revenue-scout"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "$199/mo",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "webhook-ingress",
+          "mcp-logbook",
+          "crm-draft-only"
+        ]
+      },
+      "tags": [
+        "reefer",
+        "revenue",
+        "revops",
+        "regulated",
+        "commercial",
+        "skunkworks"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B - Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "skunkworks-revenue-scout",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "reefer",
+        "vessel_family": "cargo",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 60000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "ingest": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "analyst": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "analyst"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "multi_port_mesh",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "CRM_DRAFT_TOKEN",
+          "scope": "deals:write_draft",
+          "required": true
+        },
+        {
+          "name": "ANALYTICS_READ_TOKEN",
+          "scope": "funnel:read",
+          "required": false
+        }
+      ],
+      "commerce": {
+        "derived_from": [
+          "@futr-work/reefer-lead-router"
+        ],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 1500,
+        "platform_fee_bps": 1000,
+        "monetization_events": [
+          "commission",
+          "charter_renewal",
+          "enterprise_harbor"
+        ]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@futr-work/skunkworks-revenue-scout&body=Requesting+commercial+charter+access+and+signed+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": {
+          "mode": "signed_token",
+          "plan_id": "charter-revenue-scout-v1"
+        },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7500
+      },
+      "package_sha256": "a06df20f819f222f93758663da4161bfd58556deaacd3dc72bd059de532e0019"
+    },
+    {
       "package_id": "@futr-work/survey-vessel-telemetry",
       "slug": "survey-vessel-telemetry",
       "title": "Telemetry & Analytics Survey Vessel",
@@ -1428,13 +1538,135 @@
         "platform_fee_bps": 0
       },
       "package_sha256": "3bd63609b932d7ade979acc8a95f711f5c3752c9603fd15619fc09e6fa7c11ce"
+    },
+    {
+      "package_id": "@redcloudventures/sweeps-list-builder",
+      "slug": "sweeps-list-builder",
+      "title": "Sweeps List Builder",
+      "summary": "Builds and maintains a vertical-agnostic, config-driven sweepstakes lead-gen funnel with A/B variants, TCPA consent certificates, buyer API fallback delivery, server-side postbacks, and fail-closed compliance gates.",
+      "publisher": {
+        "name": "Red Cloud Ventures",
+        "handle": "redcloudventures",
+        "support_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@redcloudventures/sweeps-list-builder"
+      },
+      "license": "commercial",
+      "pricing_model": "charter_monthly",
+      "price_display": "Charter on request",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "regulated-local-logbook",
+          "cloudflare-workers"
+        ]
+      },
+      "tags": [
+        "factory-ship",
+        "sweepstakes",
+        "lead-gen",
+        "regulated",
+        "tcpa",
+        "commercial"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B - Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "sweeps-list-builder",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "factory-ship",
+        "vessel_family": "engineering",
+        "containment": "regulated",
+        "pipeline_stage": "3-production",
+        "limits": {
+          "max_run_seconds": 300,
+          "max_tokens_per_run": 90000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "intake": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "builder": {
+            "tier": "builder",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "builder"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "CLOUDFLARE_API_TOKEN",
+          "scope": "workers:deploy",
+          "required": true
+        },
+        {
+          "name": "SUPABASE_DATABASE_URL",
+          "scope": "db:read_write",
+          "required": true
+        },
+        {
+          "name": "INNGEST_EVENT_KEY",
+          "scope": "jobs:dispatch",
+          "required": true
+        },
+        {
+          "name": "CONSENT_CERT_API_KEY",
+          "scope": "consent:verify",
+          "required": true
+        },
+        {
+          "name": "BUYER_API_CREDENTIALS",
+          "scope": "leads:deliver",
+          "required": true
+        }
+      ],
+      "commerce": {
+        "derived_from": [],
+        "upstream_royalty_bps": 0,
+        "broker_commission_bps": 1500,
+        "platform_fee_bps": 1000,
+        "monetization_events": [
+          "commission",
+          "charter_renewal",
+          "enterprise_harbor"
+        ]
+      },
+      "distribution": {
+        "kind": "commercial_catalog",
+        "checkout_url": "https://github.com/futr-work/shipbroker/issues/new?title=Charter+Request:+@redcloudventures/sweeps-list-builder&body=Requesting+commercial+charter+access+and+signed+entitlement+token.",
+        "support_url": "https://github.com/futr-work/shipbroker/issues",
+        "entitlement": {
+          "mode": "signed_token",
+          "plan_id": "charter-sweeps-list-builder-v1"
+        },
+        "platform_fee_bps": 1000,
+        "builder_min_share_bps": 7500
+      },
+      "package_sha256": "735ddfcc54c55cf703f5f91345b964bda966cbd008ae227ebbf497ce3e630738"
     }
   ],
   "attestation": {
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
-    "entry_count": 17,
-    "canonical_sha256": "f9a08e7dc9f7e53df2b840873c09a4f043ea7c1483a951c5d420bb435c1376f1",
-    "merkle_root": "29b644e0268a481decf6321fd3a884ce49393ba40bb8f1ccb161e819d5e33b90"
+    "entry_count": 19,
+    "canonical_sha256": "8a2bd5113d7175d3794b567983c270b2725974ab048344438db31a3e806b7ab4",
+    "merkle_root": "da5ddfc49357da0b78508f43aa58ceb103bdc810eb55f4c1b470fc8b9c73df36"
   }
 }

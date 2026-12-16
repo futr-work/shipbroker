@@ -424,9 +424,14 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
     }}
     .brand-title {{ font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); }}
-    nav {{ display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; }}
+    nav {{ display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }}
     nav a {{ color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }}
     nav a.active, nav a:hover {{ color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }}
+    nav a.nav-cta {{
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      border-bottom: 1px solid var(--ink);
+    }}
+    nav a.nav-cta:hover {{ background: var(--marine); border-color: var(--marine); color: #ffffff; }}
     .hero {{
       margin: 0 0 16px;
       padding: clamp(28px, 4vw, 48px) clamp(22px, 3vw, 40px);
@@ -580,9 +585,10 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     @media (max-width: 520px) {{
       .grid {{ grid-template-columns: 1fr; }}
     }}
+    .hero > *, .grid > *, .how-grid > * {{ min-width: 0; }}
     .card {{
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: 22px;
+      padding: 22px; min-width: 0; overflow-wrap: anywhere;
       border: 1px solid var(--line);
       background: var(--surface-solid);
       transition: border-color 220ms var(--ease), transform 220ms var(--ease);
@@ -654,9 +660,9 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       <nav>
         <a href="index.html" class="active">Directory</a>
         <a href="maker.html">Ship Maker</a>
+        <a href="partners.html">Partners &amp; Submit</a>
         <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
-        <a href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partners</a>
-        <a href="https://github.com/futr-work/shipbroker" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://app.futr.work" target="_blank" rel="noopener" class="nav-cta">Open futr.work Harbor &rarr;</a>
       </nav>
     </header>
 
@@ -669,8 +675,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="maker.html">Open Ship Maker &rarr;</a>
+          <a class="btn" href="partners.html">Submit a Ship / Partner</a>
           <a class="btn" href="registry.json">Registry JSON</a>
-          <a class="btn" href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partner Program</a>
         </div>
       </div>
       <aside class="ledger">
@@ -968,9 +974,14 @@ def render_maker_html() -> str:
       font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
     }
     .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); }
-    nav { display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }
     nav a { color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
     nav a.active, nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
+    nav a.nav-cta {
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      border-bottom: 1px solid var(--ink);
+    }
+    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: #ffffff; }
     .hero-band {
       padding: clamp(24px, 3vw, 36px);
       margin-bottom: 16px;
@@ -991,10 +1002,11 @@ def render_maker_html() -> str:
       font-family: "Instrument Serif", Georgia, serif;
       font-weight: 400; font-size: clamp(34px, 4.4vw, 50px); line-height: 1.05;
     }
-    .layout { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
-    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
+    .layout > * { min-width: 0; }
+    @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
     .panel {
-      padding: 24px; border: 1px solid var(--line);
+      padding: 24px; border: 1px solid var(--line); min-width: 0;
       background: var(--surface-solid);
     }
     label {
@@ -1028,7 +1040,9 @@ def render_maker_html() -> str:
     pre {
       margin: 0; padding: 16px; border: 1px solid var(--ink);
       background: var(--code-bg); color: var(--code-ink);
-      font-size: 12px; line-height: 1.55; overflow-x: auto; max-height: 460px;
+      font-size: 12px; line-height: 1.55; max-width: 100%;
+      white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+      overflow-x: hidden; overflow-y: auto; max-height: 480px;
     }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .btn {
@@ -1057,6 +1071,18 @@ def render_maker_html() -> str:
       font-size: 11px; font-weight: 600;
       border: 1px solid rgba(11, 79, 108, 0.35); background: rgba(11, 79, 108, 0.08); color: var(--marine);
     }
+    .lock-pill {
+      padding: 3px 9px; font-family: "JetBrains Mono", monospace;
+      font-size: 11px; font-weight: 600;
+      border: 1px solid rgba(154, 91, 19, 0.4); background: rgba(154, 91, 19, 0.08); color: var(--ochre);
+    }
+    .signoff-card {
+      margin-bottom: 14px; padding: 12px 14px;
+      border: 1px solid var(--line); background: var(--bg);
+      font-size: 12.5px; line-height: 1.5;
+    }
+    .signoff-card div { margin: 2px 0; }
+    .signoff-card strong { font-family: "JetBrains Mono", monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-right: 6px; }
     details.advanced-box {
       margin-top: 16px; border: 1px solid var(--line); background: var(--bg); padding: 12px 14px;
     }
@@ -1084,15 +1110,15 @@ def render_maker_html() -> str:
       <nav>
         <a href="index.html">Directory</a>
         <a href="maker.html" class="active">Ship Maker</a>
+        <a href="partners.html">Partners &amp; Submit</a>
         <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
-        <a href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Partners</a>
-        <a href="https://github.com/futr-work/shipbroker" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://app.futr.work" target="_blank" rel="noopener" class="nav-cta">Open futr.work Harbor &rarr;</a>
       </nav>
     </header>
 
     <section class="hero-band">
-      <h1>Draft a Ship in plain English.</h1>
-      <p style="margin:0;color:var(--muted);max-width:720px;font-size:15px;">Write what you want automated. Download a valid <code>ship.yaml</code> package, then run <code>sy commission</code> inside <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard</a> to bind your AI models and launch in your Harbor. Runs in your browser at zero API cost.</p>
+      <h1>Describe the job. Let the machine draft the Ship.</h1>
+      <p style="margin:0;color:var(--muted);max-width:740px;font-size:15px;">Write 1 to 3 sentences in plain English. Ship Maker infers the vessel class, compliance lock, secret slots, and sea trials automatically (or copies the <a href="https://github.com/futr-work/shipbroker/blob/main/docs/MAGIC-SHIPBUILDER-PROMPT.md" target="_blank" rel="noopener">Magic Shipbuilder Master Prompt</a> for any AI). Runs in your browser at zero API cost.</p>
     </section>
 
     <div class="layout">
@@ -1193,18 +1219,22 @@ def render_maker_html() -> str:
 
       <section class="panel">
         <div class="checks" id="checksBar"></div>
+        <div class="signoff-card" id="signoffCard"></div>
         <div class="tabs">
           <button type="button" class="tab active" data-tab="ship">ship.yaml</button>
           <button type="button" class="tab" data-tab="listing">listing.yaml</button>
           <button type="button" class="tab" data-tab="chart">charts/mission-brief.md</button>
           <button type="button" class="tab" data-tab="trial">tests/test_sea_trials.py</button>
+          <button type="button" class="tab" data-tab="magic">Magic Prompt</button>
         </div>
         <pre id="previewCode"></pre>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="downloadZipBtn">Download Complete Blueprint (.zip)</button>
+          <button type="button" class="btn btn-accent" id="copyMagicBtn">Copy Magic Prompt (Any AI)</button>
           <button type="button" class="btn" id="downloadShipBtn">Download ship.yaml</button>
           <button type="button" class="btn" id="downloadListingBtn">Download listing.yaml</button>
-          <button type="button" class="btn btn-accent" id="requestInstallBtn">Request Done-For-You Harbor Install</button>
+          <button type="button" class="btn" id="requestInstallBtn">Request Harbor Install</button>
+          <a id="launchHarborBtn" href="https://app.futr.work" target="_blank" rel="noopener" class="btn btn-primary">Launch in Harbor &rarr;</a>
         </div>
       </section>
     </div>
@@ -1275,26 +1305,37 @@ def render_maker_html() -> str:
         const rawDesc = document.getElementById("descInput").value.trim() || "Process inbound requests safely with zero model lock-in.";
         const desc = rawDesc.replace(/\s+/g, " ");
         const secretHit = detectSecret(desc);
-        const actionBtns = ["downloadZipBtn", "downloadShipBtn", "downloadListingBtn", "requestInstallBtn"];
+        const actionBtns = ["downloadZipBtn", "copyMagicBtn", "downloadShipBtn", "downloadListingBtn", "requestInstallBtn"];
         if (secretHit) {
           latestBundle = null;
           document.getElementById("checksBar").innerHTML =
             `<span class="check-pill-err">BLOCKED: Detected ${secretHit}. Remove credentials before generating a Ship.</span>`;
+          document.getElementById("signoffCard").innerHTML = "";
           document.getElementById("previewCode").textContent =
             `# Blocked by Shipbroker Secret Hygiene Gate\n# Detected: ${secretHit}\n# Never embed credentials in Ship manifests or prompts — use rigging.secret_slots instead.`;
           actionBtns.forEach(id => { document.getElementById(id).disabled = true; });
+          const launchEl = document.getElementById("launchHarborBtn");
+          if (launchEl) { launchEl.href = "https://app.futr.work"; launchEl.style.pointerEvents = "none"; launchEl.style.opacity = "0.4"; }
           return;
         }
         actionBtns.forEach(id => { document.getElementById(id).disabled = false; });
+        const launchElOk = document.getElementById("launchHarborBtn");
+        if (launchElOk) { launchElOk.style.pointerEvents = ""; launchElOk.style.opacity = ""; }
 
         const lower = desc.toLowerCase();
+        const isBuildAndDeploy = /\b(build|scaffold|maintain|deploy|funnel|front end|frontend|sveltekit|next\.js|hono|landing page|web app|microservice)\b/.test(lower) && /\b(deploy|funnel|stack|front end|frontend|api|app|site|code|schema|config)\b/.test(lower);
+        const isRegulatedPii = /\b(tcpa|consent|trustedform|jornaya|dob|date of birth|phone|dnc|opt-out|do not sell|pii|phi|hipaa|pci|soc2|gdpr|regulated|medical|healthcare|finance|mortgage|sweepstakes|sweeps)\b/.test(lower);
 
         let vClass = document.getElementById("classSelect").value;
         if (vClass === "auto") {
-          let best = 0; vClass = "pilot-boat";
-          for (const [k, cfg] of Object.entries(CLASS_PROFILES)) {
-            const score = cfg.kw.reduce((acc, kw) => acc + (hasKw(lower, kw) ? 1 : 0), 0);
-            if (score > best) { best = score; vClass = k; }
+          if (isBuildAndDeploy) {
+            vClass = "factory-ship";
+          } else {
+            let best = 0; vClass = "pilot-boat";
+            for (const [k, cfg] of Object.entries(CLASS_PROFILES)) {
+              const score = cfg.kw.reduce((acc, kw) => acc + (hasKw(lower, kw) ? 1 : 0), 0);
+              if (score > best) { best = score; vClass = k; }
+            }
           }
         }
         const profile = CLASS_PROFILES[vClass];
@@ -1302,13 +1343,14 @@ def render_maker_html() -> str:
         let containment = document.getElementById("containmentSelect").value;
         if (containment === "auto") {
           if (/airgap|air-gapped|offline only|classified/.test(lower)) containment = "airgapped";
-          else if (/hipaa|soc2|gdpr|pii|phi|regulated|medical|healthcare|finance|mortgage|lead/.test(lower)) containment = "regulated";
+          else if (isRegulatedPii || hasKw(lower, "lead")) containment = "regulated";
           else containment = "standard";
         }
 
         let trigger = document.getElementById("triggerSelect").value;
         if (trigger === "auto") {
-          if (["pull request", "pr", "github", "commit", "ci"].some(k => hasKw(lower, k))) trigger = "github";
+          if (isBuildAndDeploy && !["pull request", "pr", "ci"].some(k => hasKw(lower, k))) trigger = "on_demand";
+          else if (["pull request", "pr", "github", "commit", "ci"].some(k => hasKw(lower, k))) trigger = "github";
           else if (["webhook", "inbound", "form", "api", "lead"].some(k => hasKw(lower, k))) trigger = "webhook";
           else if (["daily", "weekly", "hourly", "cron", "schedule", "every", "monday"].some(k => hasKw(lower, k))) trigger = "cron";
           else if (["chat", "slack", "telegram", "discord", "message", "support"].some(k => hasKw(lower, k))) trigger = "chat";
@@ -1318,7 +1360,9 @@ def render_maker_html() -> str:
 
         let gate = document.getElementById("gateSelect").value;
         if (gate === "auto") {
-          if (containment === "airgapped" || (/read-only|read only|scan|audit|monitor|research/.test(lower) && !/send|publish|merge|write|push|create|prune/.test(lower))) {
+          if (isRegulatedPii) {
+            gate = "human_required";
+          } else if (containment === "airgapped" || (/read-only|read only|scan|audit|monitor|research/.test(lower) && !/send|publish|merge|write|push|create|prune|deploy|build/.test(lower))) {
             gate = "read_only";
           } else if (/autonomous|auto-fix|cross-family/.test(lower) && containment === "standard") {
             gate = "auto_after_cross_family_audit";
@@ -1329,7 +1373,7 @@ def render_maker_html() -> str:
 
         let sync = document.getElementById("syncSelect").value;
         if (sync === "auto") {
-          if (containment === "airgapped" || /local only|local-only/.test(lower)) sync = "local_only";
+          if (containment === "airgapped" || isRegulatedPii || /local only|local-only/.test(lower)) sync = "local_only";
           else if (/multi-port|mesh|fleet|across harbors/.test(lower)) sync = "multi_port_mesh";
           else sync = "hub_and_spoke";
         }
@@ -1369,6 +1413,21 @@ def render_maker_html() -> str:
         if (["slack", "telegram", "email", "support", "ticket", "tickets"].some(k => hasKw(lower, k))) {
           mcps.push("messaging-gateway");
           slots.push({ name: "CHANNEL_WEBHOOK_SECRET", scope: "messages:draft", req: false, desc: "Optional inbound signature verification and draft-only channel token." });
+        }
+        if (/\bcloudflare\b/.test(lower)) {
+          slots.push({ name: "CLOUDFLARE_API_TOKEN", scope: "workers:deploy", req: true, desc: "Scoped Cloudflare deploy token for staging and production Workers." });
+        }
+        if (/\b(supabase|postgres)\b/.test(lower)) {
+          slots.push({ name: "DATABASE_URL", scope: "db:read_write", req: true, desc: "Tenant-scoped Postgres connection string injected by Harbor vault." });
+        }
+        if (/\binngest\b/.test(lower)) {
+          slots.push({ name: "INNGEST_EVENT_KEY", scope: "jobs:dispatch", req: true, desc: "Scoped Inngest event key for retry queues and scheduled reporting." });
+        }
+        if (/\b(trustedform|jornaya|consent certificate)\b/.test(lower)) {
+          slots.push({ name: "CONSENT_CERT_API_KEY", scope: "consent:verify", req: true, desc: "Consent certificate verification key for TCPA compliance." });
+        }
+        if (/\bbuyer api\b/.test(lower)) {
+          slots.push({ name: "BUYER_API_KEY", scope: "leads:deliver", req: true, desc: "Scoped buyer destination auth credential injected at runtime." });
         }
         if (!mcps.length) mcps.push("harbor-filesystem");
 
@@ -1493,15 +1552,81 @@ def render_maker_html() -> str:
 
         const chartMd = `# ${shipId} — Mission Brief\n\n- **Vessel Class:** \`${vClass}\` (\`${containment}\`)\n- **Purpose:** ${desc}\n- **Approval Gate:** \`${profile.action}=${gate}\`\n- **Privacy Fence:** \`tenant_only\` (\`cross_tenant_allowed=false\`)\n`;
         const trialPy = `import pathlib\nimport unittest\n\n\nclass GeneratedShipSeaTrialTests(unittest.TestCase):\n    def test_seed_chart_and_manifest_present(self) -> None:\n        root = pathlib.Path(__file__).resolve().parent.parent\n        chart = root / 'charts' / 'mission-brief.md'\n        self.assertTrue(chart.is_file())\n        self.assertIn(${JSON.stringify(shipId)}, chart.read_text(encoding='utf-8'))\n        self.assertTrue((root / 'ship.yaml').is_file())\n\n\nif __name__ == '__main__':\n    unittest.main()\n`;
+        const magicPrompt = [
+          `You are a Shipbroker Naval Architect. Turn the goal below into a complete, schema-valid Shipbroker ship.v1 + listing.v1 package (zero vendor lock-in, no embedded secrets).`,
+          ``,
+          `Rules:`,
+          `1. Precedence: If the Ship builds/maintains/deploys software or funnels (even if it also routes leads), choose vessel_class: "factory-ship", not "reefer".`,
+          `2. Auto-Compliance Lock: If the goal touches PII, TCPA, consent certs, phone/DOB, HIPAA, PCI, or payments, lock containment: "regulated", logbook.sync.topology: "local_only", approval_gates: "human_required", and fail closed if any required compliance field is empty (never invent legal/consent/buyer terms).`,
+          `3. Engine Room: Use capability tiers only (fast, reasoning, builder, creative, auditor) — never vendor model IDs.`,
+          `4. Ask at most 3 clarifying questions only if genuinely ambiguous.`,
+          `5. Output: (a) 4-line Plain-English Sign-Off Card, (b) ship.yaml, (c) listing.yaml, (d) charts/mission-brief.md, (e) offline tests/test_sea_trials.py.`,
+          ``,
+          `Pre-inferred Settings:`,
+          `- Package: @${org}/${shipId} (${pricing})`,
+          `- Vessel Class: ${vClass} | Containment: ${containment} | Trigger: ${trigger} | Gate: ${gate} | Logbook Sync: ${sync}`,
+          ``,
+          `User Goal:`,
+          desc
+        ].join("\n") + "\n";
 
-        latestBundle = { shipId, org, rating, vClass, containment, trigger, sync, ship: shipYaml, listing: listingYaml, chart: chartMd, trial: trialPy };
+        latestBundle = { shipId, org, rating, vClass, containment, trigger, sync, ship: shipYaml, listing: listingYaml, chart: chartMd, trial: trialPy, magic: magicPrompt };
+
+        const rolesObj = {};
+        if (untrusted) rolesObj.intake = { tier: "fast", untrusted_input: true };
+        rolesObj.operator = { tier: gate === "read_only" && primaryTier === "builder" ? "reasoning" : primaryTier, untrusted_input: false };
+        if (needAuditor) rolesObj.auditor = { tier: "auditor", different_family_from: "operator" };
+        const ratingCode = rating.startsWith("Class A") ? "A" : (rating.startsWith("Class C") ? "C" : "B");
+        const harborPayload = {
+          source: "ship_maker",
+          package_id: "@" + org + "/" + shipId,
+          slug: shipId,
+          title,
+          summary,
+          license: "Apache-2.0",
+          pricing_model: "free",
+          classification: { ok: true, rating, rating_code: ratingCode },
+          hull: {
+            id: shipId,
+            version: "0.1.0",
+            node_kind: "ship",
+            vessel_class: vClass,
+            vessel_family: profile.family,
+            containment,
+            limits: { max_run_seconds: containment === "regulated" ? 120 : 300, max_tokens_per_run: 60000, max_concurrency: 2 }
+          },
+          engine_room: { roles: rolesObj },
+          logbook: {
+            profile: containment === "regulated" ? "hybrid" : "lite",
+            scope: sync === "local_only" ? "ship" : "shipyard",
+            privacy_fence: "tenant_only",
+            sync_topology: sync,
+            cross_tenant_allowed: false
+          },
+          secret_slots: slots.map(s => ({ name: s.name, scope: s.scope, required: Boolean(s.req), description: s.desc }))
+        };
+        try {
+          const jsonBytes = new TextEncoder().encode(JSON.stringify(harborPayload));
+          let bin = "";
+          for (let i = 0; i < jsonBytes.length; i++) bin += String.fromCharCode(jsonBytes[i]);
+          const b64url = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+          const launchBtn = document.getElementById("launchHarborBtn");
+          if (launchBtn) launchBtn.href = "https://app.futr.work/#commission=" + b64url;
+        } catch (_) {}
 
         document.getElementById("checksBar").innerHTML =
           `<span class="rating-pill">${rating}</span>` +
+          (isRegulatedPii ? `<span class="lock-pill">Auto-Compliance Lock: regulated + local_only</span>` : "") +
           `<span class="check-pill">Zero Vendor Lock-In</span>` +
           `<span class="check-pill">money_airgap=true</span>` +
-          `<span class="check-pill">privacy_fence=tenant_only</span>` +
-          `<span class="check-pill">Offline Sea Trials Ready</span>`;
+          `<span class="check-pill">privacy_fence=tenant_only</span>`;
+        const slotNames = slots.length ? slots.map(s => s.name).join(", ") : "None (filesystem / local only)";
+        const shortDesc = desc.length > 140 ? desc.slice(0, 137) + "..." : desc;
+        document.getElementById("signoffCard").innerHTML =
+          `<div><strong>1. What it does:</strong> ${shortDesc.replace(/</g, "&lt;")}</div>` +
+          `<div><strong>2. Vessel &amp; Lock:</strong> <code>${vClass}</code> &middot; <code>${containment}</code> &middot; <code>${sync}</code> &middot; trigger <code>${trigger}</code></div>` +
+          `<div><strong>3. Keys to connect:</strong> <code>${slotNames}</code></div>` +
+          `<div><strong>4. Safety gate:</strong> <code>${profile.action}</code> &rarr; <code>${gate}</code></div>`;
         document.getElementById("previewCode").textContent = latestBundle[activeTab];
       }
 
@@ -1592,6 +1717,13 @@ def render_maker_html() -> str:
 
       document.getElementById("downloadShipBtn").addEventListener("click", () => latestBundle && triggerDownload("ship.yaml", latestBundle.ship));
       document.getElementById("downloadListingBtn").addEventListener("click", () => latestBundle && triggerDownload("listing.yaml", latestBundle.listing));
+      document.getElementById("copyMagicBtn").addEventListener("click", () => {
+        if (!latestBundle) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(latestBundle.magic);
+        const btn = document.getElementById("copyMagicBtn");
+        btn.textContent = "Copied Magic Prompt!";
+        setTimeout(() => { btn.textContent = "Copy Magic Prompt (Any AI)"; }, 1400);
+      });
       document.getElementById("downloadZipBtn").addEventListener("click", () => {
         if (!latestBundle) return;
         const root = latestBundle.shipId;
@@ -1639,6 +1771,396 @@ def render_maker_html() -> str:
 """
 
 
+def render_partners_html() -> str:
+    return r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Partners &amp; Submission Portal | Shipbroker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --ink: #14161a;
+      --muted: #555b66;
+      --dim: #7b8290;
+      --line: rgba(20, 22, 26, 0.13);
+      --line-strong: rgba(20, 22, 26, 0.42);
+      --texture: rgba(20, 22, 26, 0.028);
+      --marine: #0b4f6c;
+      --emerald: #0f6b4f;
+      --emerald-soft: rgba(15, 107, 79, 0.08);
+      --danger: #b42318;
+      --danger-soft: rgba(180, 35, 24, 0.08);
+      --code-bg: #14161a;
+      --code-ink: #edece6;
+      --corner: 14px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        repeating-linear-gradient(135deg, transparent 0 11px, var(--texture) 11px 12px),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+    a { color: var(--marine); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 72px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding: 14px 22px; margin-bottom: 16px;
+      border: 1px solid var(--line); background: var(--surface);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px; height: 34px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; color: var(--ink); }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }
+    nav a { color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
+    nav a.active, nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
+    nav a.nav-cta {
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      border-bottom: 1px solid var(--ink);
+    }
+    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: #ffffff; }
+    .hero {
+      padding: clamp(26px, 4vw, 44px) clamp(20px, 3vw, 38px);
+      margin-bottom: 16px; border: 1px solid var(--line);
+      display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.9fr); gap: 24px; align-items: end;
+      background:
+        linear-gradient(var(--line-strong), var(--line-strong)) left top / var(--corner) 1px no-repeat,
+        linear-gradient(var(--line-strong), var(--line-strong)) left top / 1px var(--corner) no-repeat,
+        linear-gradient(var(--line-strong), var(--line-strong)) right top / var(--corner) 1px no-repeat,
+        linear-gradient(var(--line-strong), var(--line-strong)) right top / 1px var(--corner) no-repeat,
+        linear-gradient(var(--line-strong), var(--line-strong)) left bottom / var(--corner) 1px no-repeat,
+        linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 1px var(--corner) no-repeat,
+        linear-gradient(var(--line-strong), var(--line-strong)) right bottom / var(--corner) 1px no-repeat,
+        linear-gradient(var(--line-strong), var(--line-strong)) right bottom / 1px var(--corner) no-repeat,
+        var(--surface);
+    }
+    @media (max-width: 880px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+    h1 {
+      margin: 10px 0 10px; font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400; font-size: clamp(36px, 4.8vw, 56px); line-height: 1.04;
+    }
+    .sub { color: var(--muted); font-size: 15px; max-width: 620px; margin: 0; }
+    .ledger { border: 1px solid var(--line); background: var(--surface-solid); padding: 18px 20px; font-size: 12px; }
+    .ledger-title {
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--dim); padding-bottom: 10px; margin-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ledger-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+    .ledger-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .ledger-row span:first-child { color: var(--muted); }
+    .ledger-row strong { font-family: "JetBrains Mono", monospace; color: var(--ink); }
+    .tracks {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--line); background: var(--surface-solid); margin-bottom: 18px;
+    }
+    @media (max-width: 820px) { .tracks { grid-template-columns: minmax(0, 1fr); } }
+    .track { padding: 20px 22px; border-right: 1px solid var(--line); }
+    .track:last-child { border-right: none; }
+    @media (max-width: 820px) { .track { border-right: none; border-bottom: 1px solid var(--line); } .track:last-child { border-bottom: none; } }
+    .track-num { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--marine); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .track h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+    .track p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .portal-tabs { display: inline-flex; border: 1px solid var(--line-strong); background: var(--surface-solid); margin-bottom: 14px; }
+    .portal-tab {
+      border: none; border-right: 1px solid var(--line); background: transparent; color: var(--muted);
+      padding: 10px 18px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .portal-tab:last-child { border-right: none; }
+    .portal-tab.active { background: var(--ink); color: var(--bg); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 16px; }
+    .layout > * { min-width: 0; }
+    @media (max-width: 920px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+    .panel { padding: 24px; border: 1px solid var(--line); background: var(--surface-solid); min-width: 0; }
+    label {
+      display: block; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
+      color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    label:first-child { margin-top: 0; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); background: var(--bg);
+      color: var(--ink); font-family: inherit; font-size: 13.5px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background: var(--surface-solid); }
+    textarea { min-height: 92px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    pre {
+      margin: 0; padding: 16px; border: 1px solid var(--ink); background: var(--code-bg); color: var(--code-ink);
+      font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+      max-height: 420px; overflow-y: auto;
+    }
+    .pill-ok {
+      display: inline-block; padding: 3px 9px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
+      border: 1px solid rgba(15, 107, 79, 0.35); background: var(--emerald-soft); color: var(--emerald); margin-bottom: 12px;
+    }
+    .pill-err {
+      display: inline-block; padding: 3px 9px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+      border: 1px solid rgba(180, 35, 24, 0.4); background: var(--danger-soft); color: var(--danger); margin-bottom: 12px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--line-strong); background: var(--surface-solid); color: var(--ink); cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); text-decoration: none; }
+    .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: #ffffff; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    footer {
+      margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); background: var(--surface);
+      color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">SB</div>
+        <div>
+          <div class="brand-title">Shipbroker</div>
+          <div class="mono" style="font-size:11px;color:var(--dim)">Partners &amp; Registry Submission Portal</div>
+        </div>
+      </div>
+      <nav>
+        <a href="index.html">Directory</a>
+        <a href="maker.html">Ship Maker</a>
+        <a href="partners.html" class="active">Partners &amp; Submit</a>
+        <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
+        <a href="https://app.futr.work" target="_blank" rel="noopener" class="nav-cta">Open futr.work Harbor &rarr;</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Publish Ships. <em>Install Harbors.</em></h1>
+        <p class="sub">Submit an open-source or commercial Ship to the Shipbroker Registry, or apply to become a Certified Harbor Partner. Keep 100% of your setup fees and at least 50% of every commercial Ship sale.</p>
+      </div>
+      <aside class="ledger">
+        <div class="ledger-title">Partner Economics</div>
+        <div class="ledger-row"><span>Free Open-Source Ships</span><strong>0% Platform Fee</strong></div>
+        <div class="ledger-row"><span>Commercial Ship Sales</span><strong>10% Platform · &ge;50% Builder</strong></div>
+        <div class="ledger-row"><span>Agency Harbor Installs</span><strong>100% Partner Setup Fee</strong></div>
+        <div class="ledger-row"><span>Introducing Broker</span><strong>10-20% Recurring Split</strong></div>
+      </aside>
+    </section>
+
+    <section class="tracks" aria-label="Partner tracks">
+      <div class="track">
+        <div class="track-num">Track 01 · Ship Builders</div>
+        <h2>List Free or Paid Ships</h2>
+        <p>Package your automation with <code>ship.yaml</code> and offline Sea Trials. Pass <code>classify.py</code> and list free (0% fee) or commercial (10% fee).</p>
+      </div>
+      <div class="track">
+        <div class="track-num">Track 02 · Agencies &amp; Operators</div>
+        <h2>Install Client Harbors</h2>
+        <p>Migrate clients out of single-vendor AI tools into their own <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard</a> Harbor. Keep 100% of your implementation retainer.</p>
+      </div>
+      <div class="track">
+        <div class="track-num">Track 03 · Brokers &amp; Refitters</div>
+        <h2>Earn Ongoing Royalties</h2>
+        <p>Fork a free hull into a vertical paid Ship, or refer enterprise charters and earn automatic basis-point splits on renewals.</p>
+      </div>
+    </section>
+
+    <div class="portal-tabs" role="tablist">
+      <button type="button" class="portal-tab active" data-mode="ship">Submit a Ship</button>
+      <button type="button" class="portal-tab" data-mode="partner">Apply as Certified Partner</button>
+    </div>
+
+    <div class="layout">
+      <section class="panel" id="shipForm">
+        <div class="grid-2">
+          <div>
+            <label for="pkgId">Package ID</label>
+            <input id="pkgId" type="text" value="@your-org/lead-qualifier-reefer" />
+          </div>
+          <div>
+            <label for="pricing">Pricing Model</label>
+            <select id="pricing">
+              <option value="free">Free Open-Source (Apache-2.0, 0% fee)</option>
+              <option value="charter_monthly" selected>Commercial Monthly Charter (10% fee)</option>
+              <option value="one_time">Commercial One-Time License (10% fee)</option>
+              <option value="enterprise">Enterprise License (10% fee)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="priceDisplay">Display Price (Paid only)</label>
+            <input id="priceDisplay" type="text" value="$199/mo" />
+          </div>
+          <div>
+            <label for="rating">Classification Rating</label>
+            <select id="rating">
+              <option value="A">Class A: Airgapped / Read-Only</option>
+              <option value="B" selected>Class B: Human-Gated Write</option>
+              <option value="C">Class C: Autonomous Audited</option>
+            </select>
+          </div>
+        </div>
+        <label for="repoUrl">Repository URL (public for Free, private repo slug for Paid)</label>
+        <input id="repoUrl" type="text" value="https://github.com/your-org/lead-qualifier-reefer" />
+        <label for="shipSummary">What does this Ship do?</label>
+        <textarea id="shipSummary">Qualifies inbound leads in under 60 seconds, creates CRM drafts, and requires human approval before outreach.</textarea>
+      </section>
+
+      <section class="panel" id="partnerForm" style="display:none;">
+        <div class="grid-2">
+          <div>
+            <label for="orgName">Name / Agency</label>
+            <input id="orgName" type="text" value="Acme RevOps Studio" />
+          </div>
+          <div>
+            <label for="partnerTrack">Primary Track</label>
+            <select id="partnerTrack">
+              <option value="harbor-installs">Agency Harbor Installs</option>
+              <option value="commercial-builder">Commercial Ship Builder</option>
+              <option value="introducing-broker">Introducing Broker / Channel</option>
+            </select>
+          </div>
+        </div>
+        <label for="orgWebsite">Website or GitHub Profile</label>
+        <input id="orgWebsite" type="text" value="https://github.com/acme-revops" />
+        <label for="partnerNotes">Target Vertical &amp; Client Stack</label>
+        <textarea id="partnerNotes">We build RevOps and lead-routing workflows for B2B service teams and want to deploy multi-model Shipyard Harbors.</textarea>
+      </section>
+
+      <section class="panel">
+        <div id="statusBadge" class="pill-ok">READY · PRE-FLIGHT PASSED</div>
+        <pre id="packetPreview"></pre>
+        <div class="actions">
+          <a id="submitLink" class="btn btn-primary" href="#" target="_blank" rel="noopener">Open Pre-Filled Submission &rarr;</a>
+          <button type="button" id="copyPacketBtn" class="btn">Copy Packet</button>
+          <a class="btn" href="https://github.com/futr-work/shipbroker/blob/main/docs/PARTNER-PROGRAM.md" target="_blank" rel="noopener">Full Partner Terms</a>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div>Shipbroker Submission Portal · <code>ships.futr.work</code></div>
+      <div>Free ships: 0% fee · Commercial ships: 10% platform fee · &ge;50% builder share</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SECRET_RE = /(\bsk-[A-Za-z0-9_-]{20,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\bAIza[0-9A-Za-z_-]{30,}\b|BEGIN [A-Z0-9 ]*PRIVATE KEY)/;
+      let mode = "ship";
+
+      function update() {
+        const badge = document.getElementById("statusBadge");
+        const pre = document.getElementById("packetPreview");
+        const link = document.getElementById("submitLink");
+
+        let title = "";
+        let payload = {};
+        if (mode === "ship") {
+          const pkgId = document.getElementById("pkgId").value.trim();
+          const pricing = document.getElementById("pricing").value;
+          const priceDisplay = pricing === "free" ? "Free" : document.getElementById("priceDisplay").value.trim();
+          const rating = document.getElementById("rating").value;
+          const repoUrl = document.getElementById("repoUrl").value.trim();
+          const summary = document.getElementById("shipSummary").value.trim();
+          title = "Ship Submission: " + (pkgId || "@org/ship");
+          payload = {
+            submission_type: "ship_listing",
+            package_id: pkgId,
+            pricing_model: pricing,
+            price_display: priceDisplay,
+            classification_rating: "Class " + rating,
+            repository: repoUrl,
+            summary: summary,
+            checklist: [
+              "python3 conformance/classify.py <package> --run-sea-trials passes",
+              "Zero embedded secrets or hardcoded vendor model IDs"
+            ]
+          };
+        } else {
+          const orgName = document.getElementById("orgName").value.trim();
+          const track = document.getElementById("partnerTrack").value;
+          const website = document.getElementById("orgWebsite").value.trim();
+          const notes = document.getElementById("partnerNotes").value.trim();
+          title = "Certified Partner Application: " + (orgName || "Agency");
+          payload = {
+            submission_type: "certified_partner_application",
+            organization: orgName,
+            track: track,
+            website: website,
+            notes: notes
+          };
+        }
+
+        const text = JSON.stringify(payload, null, 2);
+        pre.textContent = text;
+        const hasSecret = SECRET_RE.test(text);
+        if (hasSecret) {
+          badge.className = "pill-err";
+          badge.textContent = "BLOCKED · SECRET DETECTED IN INPUT";
+          link.setAttribute("aria-disabled", "true");
+          link.style.pointerEvents = "none";
+          link.style.opacity = "0.45";
+          link.href = "#";
+        } else {
+          badge.className = "pill-ok";
+          badge.textContent = "READY · PRE-FLIGHT PASSED";
+          link.removeAttribute("aria-disabled");
+          link.style.pointerEvents = "auto";
+          link.style.opacity = "1";
+          link.href = "https://github.com/futr-work/shipbroker/issues/new?title=" +
+            encodeURIComponent(title) + "&body=" + encodeURIComponent("```json\n" + text + "\n```");
+        }
+      }
+
+      document.querySelectorAll(".portal-tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          mode = tab.getAttribute("data-mode");
+          document.querySelectorAll(".portal-tab").forEach(function (t) { t.classList.toggle("active", t === tab); });
+          document.getElementById("shipForm").style.display = mode === "ship" ? "block" : "none";
+          document.getElementById("partnerForm").style.display = mode === "partner" ? "block" : "none";
+          update();
+        });
+      });
+
+      ["pkgId", "pricing", "priceDisplay", "rating", "repoUrl", "shipSummary", "orgName", "partnerTrack", "orgWebsite", "partnerNotes"].forEach(function (id) {
+        const el = document.getElementById(id);
+        el.addEventListener("input", update);
+        el.addEventListener("change", update);
+      });
+
+      document.getElementById("copyPacketBtn").addEventListener("click", function () {
+        const txt = document.getElementById("packetPreview").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+        const btn = document.getElementById("copyPacketBtn");
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy Packet"; }, 1200);
+      });
+
+      update();
+    })();
+  </script>
+</body>
+</html>
+"""
+
+
 def write_static_directory(
     package_dirs: list[Path],
     output_dir: Path,
@@ -1662,6 +2184,10 @@ def write_static_directory(
     )
     (output_dir / "maker.html").write_text(
         render_maker_html(),
+        encoding="utf-8",
+    )
+    (output_dir / "partners.html").write_text(
+        render_partners_html(),
         encoding="utf-8",
     )
     return index_data
