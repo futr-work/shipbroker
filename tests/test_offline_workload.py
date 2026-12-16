@@ -16,14 +16,16 @@ class OfflineWorkloadTest(unittest.TestCase):
             self.assertNotIn("offline_workload", build_registry_entry(root, execute_trials=False))
             path = root / "ship.yaml"
             ship = load_manifest(path)
-            path.unlink()
             listing = root / "listing.yaml"
             (root / "listing.json").write_text(json.dumps(load_manifest(listing)))
             listing.unlink()
             ship["rigging"]["secret_slots"] = []
             workload = {"image": "sha256:" + "a" * 64, "command": ["run"], "network": "none"}
             ship["offline_workload"] = workload
-            path.write_text(json.dumps(ship))
+            with path.open("a", encoding="utf-8") as stream:
+                stream.write("\noffline_workload:\n")
+                stream.write(f"  image: \"{workload['image']}\"\n")
+                stream.write('  command: ["run"]\n  network: "none"\n')
             with self.assertRaisesRegex(ValueError, "require ship.json"):
                 build_registry_entry(root, execute_trials=False)
             path.unlink()
