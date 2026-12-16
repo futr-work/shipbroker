@@ -1233,7 +1233,7 @@ def render_maker_html() -> str:
           <button type="button" class="btn" id="downloadShipBtn">Download ship.yaml</button>
           <button type="button" class="btn" id="downloadListingBtn">Download listing.yaml</button>
           <button type="button" class="btn" id="requestInstallBtn">Request Harbor Install</button>
-          <a href="https://app.futr.work" target="_blank" rel="noopener" class="btn">Launch in futr.work &rarr;</a>
+          <a id="launchHarborBtn" href="https://app.futr.work" target="_blank" rel="noopener" class="btn btn-primary">Launch in Harbor &rarr;</a>
         </div>
       </section>
     </div>
@@ -1313,9 +1313,13 @@ def render_maker_html() -> str:
           document.getElementById("previewCode").textContent =
             `# Blocked by Shipbroker Secret Hygiene Gate\n# Detected: ${secretHit}\n# Never embed credentials in Ship manifests or prompts — use rigging.secret_slots instead.`;
           actionBtns.forEach(id => { document.getElementById(id).disabled = true; });
+          const launchEl = document.getElementById("launchHarborBtn");
+          if (launchEl) { launchEl.href = "https://app.futr.work"; launchEl.style.pointerEvents = "none"; launchEl.style.opacity = "0.4"; }
           return;
         }
         actionBtns.forEach(id => { document.getElementById(id).disabled = false; });
+        const launchElOk = document.getElementById("launchHarborBtn");
+        if (launchElOk) { launchElOk.style.pointerEvents = ""; launchElOk.style.opacity = ""; }
 
         const lower = desc.toLowerCase();
         const isBuildAndDeploy = /\b(build|scaffold|maintain|deploy|funnel|front end|frontend|sveltekit|next\.js|hono|landing page|web app|microservice)\b/.test(lower) && /\b(deploy|funnel|stack|front end|frontend|api|app|site|code|schema|config)\b/.test(lower);
@@ -1566,6 +1570,48 @@ def render_maker_html() -> str:
         ].join("\n") + "\n";
 
         latestBundle = { shipId, org, rating, vClass, containment, trigger, sync, ship: shipYaml, listing: listingYaml, chart: chartMd, trial: trialPy, magic: magicPrompt };
+
+        const rolesObj = {};
+        if (untrusted) rolesObj.intake = { tier: "fast", untrusted_input: true };
+        rolesObj.operator = { tier: gate === "read_only" && primaryTier === "builder" ? "reasoning" : primaryTier, untrusted_input: false };
+        if (needAuditor) rolesObj.auditor = { tier: "auditor", different_family_from: "operator" };
+        const ratingCode = rating.startsWith("Class A") ? "A" : (rating.startsWith("Class C") ? "C" : "B");
+        const harborPayload = {
+          source: "ship_maker",
+          package_id: "@" + org + "/" + shipId,
+          slug: shipId,
+          title,
+          summary,
+          license: "Apache-2.0",
+          pricing_model: "free",
+          classification: { ok: true, rating, rating_code: ratingCode },
+          hull: {
+            id: shipId,
+            version: "0.1.0",
+            node_kind: "ship",
+            vessel_class: vClass,
+            vessel_family: profile.family,
+            containment,
+            limits: { max_run_seconds: containment === "regulated" ? 120 : 300, max_tokens_per_run: 60000, max_concurrency: 2 }
+          },
+          engine_room: { roles: rolesObj },
+          logbook: {
+            profile: containment === "regulated" ? "hybrid" : "lite",
+            scope: sync === "local_only" ? "ship" : "shipyard",
+            privacy_fence: "tenant_only",
+            sync_topology: sync,
+            cross_tenant_allowed: false
+          },
+          secret_slots: slots.map(s => ({ name: s.name, scope: s.scope, required: Boolean(s.req), description: s.desc }))
+        };
+        try {
+          const jsonBytes = new TextEncoder().encode(JSON.stringify(harborPayload));
+          let bin = "";
+          for (let i = 0; i < jsonBytes.length; i++) bin += String.fromCharCode(jsonBytes[i]);
+          const b64url = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+          const launchBtn = document.getElementById("launchHarborBtn");
+          if (launchBtn) launchBtn.href = "https://app.futr.work/#commission=" + b64url;
+        } catch (_) {}
 
         document.getElementById("checksBar").innerHTML =
           `<span class="rating-pill">${rating}</span>` +

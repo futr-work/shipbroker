@@ -104,7 +104,8 @@ class ShipbrokerRegistryTests(unittest.TestCase):
             self.assertIn("Your Shipyard. Any AI model. Zero lock-in.", index_html)
             self.assertIn("@partner/pro-reefer", index_html)
             self.assertIn("Request Harbor Install", maker_html)
-        self.assertIn("Launch in futr.work", maker_html)
+        self.assertIn("Launch in Harbor", maker_html)
+        self.assertIn("#commission=", maker_html)
 
 
 class ShipbrokerMakerTests(unittest.TestCase):
