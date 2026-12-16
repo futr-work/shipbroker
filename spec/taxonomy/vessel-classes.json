@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "extensible": true,
-  "note": "The 12 standard open-source pipeline vessel classes. Sellers and Ship Makers may also define any custom lowercase vessel_class slug.",
+  "note": "The 12 standard open-source pipeline vessel classes, plus infrastructure classes that commission the Harbor itself. Sellers and Ship Makers may also define any custom lowercase vessel_class slug.",
   "standard_pipeline_classes": [
     { "stage": "1-intake", "slug": "pilot-boat", "family": "support", "role": "Inbound request classification and routing with capture receipts" },
     { "stage": "1-intake", "slug": "survey-vessel", "family": "intelligence", "role": "Scheduled read-only analytics, search, and health telemetry" },
@@ -15,5 +15,8 @@
     { "stage": "5-delivery", "slug": "reefer", "family": "cargo", "role": "Time-sensitive regulated inbound lead enrichment and draft routing" },
     { "stage": "6-hygiene", "slug": "dredger", "family": "engineering", "role": "Safety-gated pruning of merged worktrees, stale branches, and caches" },
     { "stage": "6-hygiene", "slug": "ferry", "family": "client", "role": "Weekly stakeholder and fleet digest publishing from verified logbook receipts" }
+  ],
+  "standard_infrastructure_classes": [
+    { "stage": "0-commissioning", "slug": "harbormaster", "family": "defense", "role": "Least-privilege credential and access provisioning for fleet hosts, plan-first with verified readback" }
   ]
 }

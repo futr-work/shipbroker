@@ -92,12 +92,20 @@ Shipbroker includes **12 free, Apache-2.0 Standard Ships** that cover the **enti
 | **6 · Maintenance & Memory** | 11 | [`dredger-harbor-hygiene`](examples/dredger-harbor-hygiene) | `Class B` | Safety-gated pruning of merged worktrees, stale branches & build caches |
 | | 12 | [`ferry-fleet-digest`](examples/ferry-fleet-digest) | `Class B` | Compiles verified fleet Logbook receipts & lessons into weekly stakeholder digests |
 
+### Infrastructure Ships (Commissioning the Harbor)
+
+Before the pipeline runs, a Harbor needs hosts that can reach their secrets safely. Infrastructure classes commission the Harbor itself; they sit outside the six pipeline stages.
+
+| Stage | Infrastructure Ship | Class Rating | Role |
+|---|---|---|---|
+| **0 · Commissioning** | [`harbormaster-credentials`](examples/harbormaster-credentials) | `Class B` | Issues one least-privilege vault identity per fleet host, sets up restricted transport, and proves access with a readback before reporting success |
+
 ### Customize Any Ship in 3 Intuitive Steps
 1. **Copy any free hull:** `cp -r examples/reefer-lead-router my-custom-reefer`
 2. **Make it yours:** Edit `charts/` (your brand voice, SOPs, rubrics), `rigging` (your MCP tools & secret slots), and `bridge` (your triggers & approval gates) — or prompt your Ship Maker to refit it for you.
 3. **Verify & launch (or sell):** Run `python3 conformance/classify.py my-custom-reefer --run-sea-trials`. Keep it private, share it free (`0%` fee), or list it commercially on Shipbroker (`10%` platform fee kicks in only on paid sales).
 
-> **Extensible by design:** `hull.vessel_class` is never a closed enum — start from the 12 Standard Ships in [`spec/taxonomy/vessel-classes.json`](spec/taxonomy/vessel-classes.json) or mint any custom vessel class slug for your domain.
+> **Extensible by design:** `hull.vessel_class` is never a closed enum — start from the 12 Standard pipeline Ships and the infrastructure classes in [`spec/taxonomy/vessel-classes.json`](spec/taxonomy/vessel-classes.json) or mint any custom vessel class slug for your domain.
 
 ---
 
@@ -173,7 +181,7 @@ python3 -m unittest discover -s tests -v
 - **[`site/index.html`](site/index.html)** & **[`site/registry.json`](site/registry.json)** — Static Shipbroker Web Directory + deterministic signed JSON registry index (regenerate with `./bin/shipbroker registry build`)
 - **[`site/maker.html`](site/maker.html)** — Browser-ready Interactive Ship Maker (plain English → `classify.py`-compliant `.zip` blueprint)
 - **[`docs/PARTNER-PROGRAM.md`](docs/PARTNER-PROGRAM.md)** — **Certified Harbor Partners** agency kit (100% setup fees, >=50% commercial builder share, recurring channel commissions)
-- **[`examples/`](examples/)** — All **12 free, CI-verified Standard Open-Source Ships** covering Stages 1–6 of the Shipyard pipeline
+- **[`examples/`](examples/)** — All **12 free, CI-verified Standard Open-Source Ships** covering Stages 1–6 of the Shipyard pipeline, plus the free `harbormaster-credentials` infrastructure Ship (Stage 0)
 - **[`rfcs/0001-shipbroker-standard.md`](rfcs/0001-shipbroker-standard.md)** — Full RFC-0001 specification
 - **[`docs/BUSINESS-MODEL.md`](docs/BUSINESS-MODEL.md)** — Open-source core vs. commercial Shipbroker & Harbor business model
 
