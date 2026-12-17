@@ -351,50 +351,38 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Shipbroker open-source and commercial Ship registry for futr.work modular business pods. Inspect ship.v1 manifests, safety ratings, and launch in Managed Harbor." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23f6f5f0' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0B0C'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23FDFDFC' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E" />
   <title>Shipbroker Directory — Build your AI fleet once. Run it on any model.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {{
-      --bg: #f6f5f0;
-      --bg-elevated: #efeee8;
-      --surface: rgba(252, 251, 248, 0.92);
-      --surface-solid: #fcfbf8;
-      --ink: #14161a;
-      --muted: #4f5560;
-      --dim: #666d7a;
-      --line: rgba(20, 22, 26, 0.13);
-      --line-strong: rgba(20, 22, 26, 0.36);
-      --texture: rgba(20, 22, 26, 0.028);
-      --marine: #0b4f6c;
-      --marine-soft: rgba(11, 79, 108, 0.09);
-      --emerald: #0f6b4f;
-      --emerald-soft: rgba(15, 107, 79, 0.09);
-      --ochre: #9a5b13;
-      --ochre-soft: rgba(154, 91, 19, 0.09);
-      --plum: #5b3a82;
-      --plum-soft: rgba(91, 58, 130, 0.09);
-      --code-bg: #14161a;
-      --code-ink: #edece6;
-      --corner: 14px;
+      --bg: #FDFDFC;
+      --surface: #FDFDFC;
+      --surface-solid: #FDFDFC;
+      --surface-subtle: #F5F5F4;
+      --ink: #0B0B0C;
+      --muted: #525252;
+      --border: #E5E5E5;
+      --obsidian: #08090C;
+      --obsidian-elevated: #0E1015;
+      --obsidian-border: #23262F;
+      --radius: 2px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }}
     * {{ box-sizing: border-box; }}
     html, body {{ overflow-x: clip; }}
     body {{
       margin: 0;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      background:
-        repeating-linear-gradient(135deg, transparent 0 11px, var(--texture) 11px 12px),
-        var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
       color: var(--ink);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }}
     :focus-visible {{
-      outline: 2px solid var(--marine);
+      outline: 2px solid var(--ink);
       outline-offset: 2px;
     }}
     @media (prefers-reduced-motion: reduce) {{
@@ -408,27 +396,9 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }}
     .tabular {{ font-variant-numeric: tabular-nums; }}
-    a {{ color: var(--marine); text-decoration: none; transition: color 200ms var(--ease); }}
+    a {{ color: var(--ink); text-decoration: none; transition: opacity 160ms var(--ease); }}
     a:hover {{ color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }}
     .wrap {{ max-width: 1260px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 72px; }}
-    .frame {{
-      position: relative;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      padding: clamp(18px, 2.2vw, 28px);
-    }}
-    .frame-brackets {{
-      background:
-        linear-gradient(var(--line-strong), var(--line-strong)) left top / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) left top / 1px var(--corner) no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right top / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right top / 1px var(--corner) no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) left bottom / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 1px var(--corner) no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right bottom / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right bottom / 1px var(--corner) no-repeat,
-        var(--surface);
-    }}
     header {{
       display: flex;
       flex-wrap: wrap;
@@ -436,33 +406,42 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       align-items: center;
       gap: 14px 18px;
       padding: 14px 20px;
-      margin-bottom: 16px;
-      border: 1px solid var(--line);
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--ink);
       background: var(--surface);
+      border-radius: var(--radius);
     }}
     .brand {{ display: flex; align-items: center; gap: 12px; }}
     .brand-mark {{
       width: 34px; height: 34px;
-      border: 1px solid var(--ink);
+      border: 1.5px solid var(--ink);
       background: var(--ink);
       color: var(--bg);
       display: grid; place-items: center;
       font-family: "JetBrains Mono", monospace;
-      font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+      border-radius: var(--radius);
       flex-shrink: 0;
     }}
-    .brand-title {{ font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); }}
+    .brand-title {{ font-weight: 700; font-size: 15px; letter-spacing: -0.03em; color: var(--ink); }}
     nav {{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-size: 13px; }}
     nav a {{ color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }}
     nav a.active, nav a:hover {{ color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }}
     nav a.nav-cta {{
-      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface-solid);
-      border-bottom: 1px solid var(--ink);
+      padding: 7px 14px;
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: var(--radius);
     }}
-    nav a.nav-cta:hover {{ background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }}
+    nav a.nav-cta:hover {{ background: #27272A; border-color: #27272A; color: var(--bg); }}
     .hero {{
-      margin: 0 0 16px;
-      padding: clamp(24px, 4vw, 48px) clamp(18px, 3vw, 40px);
+      margin: 0 0 18px;
+      padding: clamp(26px, 4vw, 48px) clamp(20px, 3vw, 40px);
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      border-radius: var(--radius);
       display: grid;
       grid-template-columns: 1.55fr 0.85fr;
       gap: 28px;
@@ -471,51 +450,46 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     @media (max-width: 900px) {{
       .hero {{ grid-template-columns: 1fr; }}
     }}
-    .pill {{
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 4px 10px;
-      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-      border: 1px solid var(--line-strong);
-      background: var(--surface-solid); color: var(--ink);
-    }}
-    .dot {{ width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }}
     h1 {{
-      margin: 16px 0 12px;
-      font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400;
-      font-size: clamp(36px, 5.2vw, 60px);
-      line-height: 1.04;
-      letter-spacing: -0.015em;
+      margin: 0 0 14px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 800;
+      font-size: clamp(36px, 5vw, 56px);
+      line-height: 0.98;
+      letter-spacing: -0.045em;
       text-wrap: balance;
       color: var(--ink);
     }}
-    .sub {{ color: var(--muted); max-width: 620px; margin: 0 0 24px; font-size: 15.5px; }}
+    .sub {{ color: var(--muted); max-width: 600px; margin: 0 0 24px; font-size: 15.5px; line-height: 1.55; }}
     .cta-row {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }}
     .btn {{
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 10px 18px; font-size: 13px; font-weight: 600; font-family: inherit;
-      border: 1px solid var(--line-strong); background: var(--surface-solid); color: var(--ink);
-      cursor: pointer; transition: transform 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
+      border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink);
+      border-radius: var(--radius);
+      cursor: pointer; transition: background 160ms var(--ease), color 160ms var(--ease);
     }}
-    .btn:hover {{ background: var(--ink); color: var(--surface-solid); text-decoration: none; transform: translateY(-1px); }}
-    .btn-primary {{ background: var(--ink); color: var(--surface-solid); border-color: var(--ink); }}
-    .btn-primary:hover {{ background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }}
+    .btn:hover {{ background: var(--ink); color: var(--bg); text-decoration: none; }}
+    .btn-primary {{ background: var(--ink); color: var(--bg); border-color: var(--ink); }}
+    .btn-primary:hover {{ background: #27272A; border-color: #27272A; color: var(--bg); }}
     .btn-sm {{ padding: 6px 12px; font-size: 12px; }}
     .ledger {{
-      border: 1px solid var(--line);
-      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-top: 1.5px solid var(--ink);
+      background: var(--surface-subtle);
       padding: 18px 20px;
       font-size: 12px;
+      border-radius: var(--radius);
     }}
     .ledger-title {{
       font-family: "JetBrains Mono", monospace;
-      font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
-      color: var(--dim); padding-bottom: 10px; margin-bottom: 10px;
-      border-bottom: 1px solid var(--line);
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); padding-bottom: 10px; margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }}
     .ledger-row {{
       display: flex; justify-content: space-between; gap: 12px;
-      padding: 6px 0; border-bottom: 1px dashed var(--line);
+      padding: 7px 0; border-bottom: 1px solid var(--border);
     }}
     .ledger-row:last-child {{ border-bottom: none; padding-bottom: 0; }}
     .ledger-row span:first-child {{ color: var(--muted); }}
@@ -524,83 +498,95 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0;
-      margin-bottom: 18px;
-      border: 1px solid var(--line);
-      background: var(--surface-solid);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      border-top: 1.5px solid var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+      background: var(--surface);
+      border-radius: var(--radius);
     }}
     @media (max-width: 820px) {{
       .how-grid {{ grid-template-columns: 1fr; }}
     }}
     .how-step {{
       padding: 18px 20px;
-      border-right: 1px solid var(--line);
+      border-right: 1px solid var(--border);
     }}
     .how-step:last-child {{ border-right: none; }}
     @media (max-width: 820px) {{
-      .how-step {{ border-right: none; border-bottom: 1px solid var(--line); }}
+      .how-step {{ border-right: none; border-bottom: 1px solid var(--border); }}
       .how-step:last-child {{ border-bottom: none; }}
     }}
     .how-num {{
       font-family: "JetBrains Mono", monospace;
       font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--marine); margin-bottom: 6px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
     }}
+    .how-num a {{ color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }}
     .how-step h3 {{
-      margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink);
+      margin: 0 0 6px; font-size: 15px; font-weight: 700; letter-spacing: -0.025em; color: var(--ink);
     }}
     .how-step p {{
       margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5;
     }}
+    .how-step p a {{ color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }}
     .seg-bar {{
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 12px; margin-bottom: 14px;
     }}
     .seg-tabs {{
       display: inline-flex; flex-wrap: wrap; max-width: 100%;
-      border: 1px solid var(--line-strong); background: var(--surface-solid);
+      border: 1.5px solid var(--ink); background: var(--bg); border-radius: var(--radius);
     }}
     .seg-tab {{
-      border: none; border-right: 1px solid var(--line); background: transparent;
-      color: var(--muted); padding: 9px 16px; font-family: inherit;
-      font-size: 13px; font-weight: 600; cursor: pointer;
+      border: none; border-right: 1px solid var(--border); background: transparent;
+      color: var(--muted); padding: 9px 16px;
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; cursor: pointer;
       transition: background 160ms var(--ease), color 160ms var(--ease);
     }}
     .seg-tab:last-child {{ border-right: none; }}
-    .seg-tab:hover {{ color: var(--ink); background: var(--bg); }}
-    .seg-tab.active {{ background: var(--ink); color: var(--surface-solid); }}
+    .seg-tab:hover {{ color: var(--ink); background: var(--surface-subtle); }}
+    .seg-tab.active {{ background: var(--ink); color: var(--bg); }}
     @media (max-width: 640px) {{
       .seg-tabs {{ display: grid; grid-template-columns: 1fr; width: 100%; }}
-      .seg-tab {{ border-right: none; border-bottom: 1px solid var(--line); text-align: left; }}
+      .seg-tab {{ border-right: none; border-bottom: 1px solid var(--border); text-align: left; }}
       .seg-tab:last-child {{ border-bottom: none; }}
     }}
     .price-row {{
       display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap;
       padding: 10px 12px; margin-bottom: 12px;
-      border: 1px solid var(--line); background: var(--bg);
+      border: 1px solid var(--border); border-left: 1.5px solid var(--ink);
+      background: var(--surface-subtle); border-radius: var(--radius);
     }}
-    .price-tag {{ font-family: "Instrument Serif", Georgia, serif; font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }}
+    .price-tag {{
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 800; font-size: 22px; letter-spacing: -0.04em;
+      color: var(--ink); font-variant-numeric: tabular-nums;
+    }}
     .split-note {{ font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); }}
     .cta-charter {{
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 7px 13px; background: var(--ink); color: var(--surface-solid);
-      border: 1px solid var(--ink);
+      padding: 7px 13px; background: var(--ink); color: var(--bg);
+      border: 1.5px solid var(--ink); border-radius: var(--radius);
       font-size: 12px; font-weight: 600; white-space: nowrap;
       transition: background 160ms var(--ease), border-color 160ms var(--ease);
     }}
-    .cta-charter:hover {{ background: var(--marine); border-color: var(--marine); color: var(--surface-solid); text-decoration: none; }}
+    .cta-charter:hover {{ background: #27272A; border-color: #27272A; color: var(--bg); text-decoration: none; }}
     .btn-inspect {{
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 7px 12px; background: var(--surface-solid); color: var(--ink);
-      border: 1px solid var(--line-strong); font-family: inherit;
+      padding: 7px 12px; background: var(--bg); color: var(--ink);
+      border: 1.5px solid var(--ink); border-radius: var(--radius); font-family: inherit;
       font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
       transition: background 160ms var(--ease), color 160ms var(--ease);
     }}
-    .btn-inspect:hover {{ background: var(--bg-elevated); border-color: var(--ink); }}
+    .btn-inspect:hover {{ background: var(--ink); color: var(--bg); }}
     .controls-frame {{
-      border: 1px solid var(--line);
-      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 1.5px solid var(--ink);
+      background: var(--surface-subtle);
       padding: 14px 16px;
       margin-bottom: 16px;
+      border-radius: var(--radius);
     }}
     .controls {{
       display: grid;
@@ -615,9 +601,10 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     }}
     input, select {{
       width: 100%; padding: 9px 12px;
-      border: 1px solid var(--line); background: var(--surface-solid); color: var(--ink);
-      font-family: inherit; font-size: 13px;
-      transition: border-color 180ms var(--ease);
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; border-radius: var(--radius);
+      transition: border-color 160ms var(--ease);
     }}
     input:focus, select:focus {{ outline: none; border-color: var(--ink); }}
     .stats-bar {{
@@ -637,64 +624,67 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     .card {{
       display: flex; flex-direction: column; justify-content: space-between;
       padding: 20px; min-width: 0; overflow-wrap: anywhere;
-      border: 1px solid var(--line);
-      background: var(--surface-solid);
-      transition: border-color 220ms var(--ease), transform 220ms var(--ease);
+      border: 1px solid var(--border);
+      border-top: 1.5px solid var(--ink);
+      background: var(--bg);
+      border-radius: var(--radius);
+      transition: border-color 180ms var(--ease);
     }}
-    .card:hover {{ border-color: var(--line-strong); transform: translateY(-2px); }}
+    .card:hover {{ border-color: var(--ink); }}
     .card-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }}
-    .pkg-id {{ font-size: 11.5px; color: var(--marine); font-weight: 500; }}
+    .pkg-id {{ font-size: 11.5px; color: var(--muted); font-weight: 600; }}
     .card h2 {{
-      margin: 6px 0 8px;
-      font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400; font-size: 25px; line-height: 1.15; letter-spacing: -0.01em;
+      margin: 8px 0 8px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 700; font-size: 21px; line-height: 1.18; letter-spacing: -0.035em;
       color: var(--ink);
     }}
     .badge {{
       display: inline-block; padding: 3px 8px;
       font-family: "JetBrains Mono", monospace;
       font-size: 10.5px; font-weight: 600; white-space: nowrap;
-      border: 1px solid var(--line); letter-spacing: 0.03em;
+      border: 1px solid var(--border); letter-spacing: 0.03em;
+      border-radius: var(--radius);
     }}
-    .badge-A {{ color: var(--emerald); border-color: rgba(15, 107, 79, 0.35); background: var(--emerald-soft); }}
-    .badge-B {{ color: var(--ochre); border-color: rgba(154, 91, 19, 0.35); background: var(--ochre-soft); }}
-    .badge-C {{ color: var(--plum); border-color: rgba(91, 58, 130, 0.35); background: var(--plum-soft); }}
-    .badge-free {{ color: var(--emerald); border-color: rgba(15, 107, 79, 0.3); background: var(--emerald-soft); }}
-    .badge-paid {{ color: var(--ochre); border-color: rgba(154, 91, 19, 0.3); background: var(--ochre-soft); }}
+    .badge-A {{ color: var(--bg); border-color: var(--ink); background: var(--ink); }}
+    .badge-B {{ color: var(--ink); border: 1.5px solid var(--ink); background: var(--surface-subtle); }}
+    .badge-C {{ color: var(--ink); border-color: var(--muted); background: var(--bg); }}
+    .badge-free {{ color: var(--ink); border-color: var(--border); background: var(--surface-subtle); }}
+    .badge-paid {{ color: var(--bg); border-color: var(--ink); background: var(--ink); }}
     .summary {{ color: var(--muted); font-size: 13.5px; margin: 0 0 14px; line-height: 1.55; }}
     .meta-row {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }}
     .chip {{
       font-family: "JetBrains Mono", monospace;
-      font-size: 10.5px; color: var(--muted); background: var(--bg);
-      padding: 3px 7px; border: 1px solid var(--line);
+      font-size: 10.5px; color: var(--muted); background: var(--surface-subtle);
+      padding: 3px 7px; border: 1px solid var(--border); border-radius: var(--radius);
     }}
     .cmd-box {{
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 9px 11px; background: var(--code-bg);
-      border: 1px solid var(--ink); font-size: 11.5px; color: var(--code-ink);
-      margin-bottom: 12px;
+      padding: 9px 11px; background: var(--obsidian);
+      border: 1px solid var(--ink); font-size: 11.5px; color: var(--bg);
+      margin-bottom: 12px; border-radius: var(--radius);
     }}
-    .cmd-box code {{ overflow-x: auto; white-space: nowrap; }}
+    .cmd-box code {{ overflow-x: auto; white-space: nowrap; color: var(--bg); }}
     .copy-btn {{
-      border: 1px solid rgba(237, 236, 230, 0.28); background: transparent; color: var(--code-ink);
+      border: 1px solid #2E323D; background: var(--obsidian-elevated); color: var(--bg);
       padding: 4px 9px; font-family: "JetBrains Mono", monospace;
-      font-size: 10.5px; cursor: pointer; flex-shrink: 0;
-      transition: background 160ms var(--ease), color 160ms var(--ease);
+      font-size: 10.5px; font-weight: 600; cursor: pointer; flex-shrink: 0; border-radius: var(--radius);
+      transition: background 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
     }}
-    .copy-btn:hover {{ background: var(--surface-solid); color: var(--ink); }}
+    .copy-btn:hover {{ background: var(--bg); color: var(--ink); border-color: var(--bg); }}
     .card-actions {{
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
       font-size: 12px; font-weight: 600;
-      padding-top: 10px; border-top: 1px solid var(--line);
+      padding-top: 10px; border-top: 1px solid var(--border);
     }}
     .card-cta-group {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }}
     dialog#shipDetailDialog {{
       max-width: 820px; width: calc(100% - 24px); max-height: 90vh;
       margin: auto; padding: clamp(18px, 3vw, 28px);
-      border: 1px solid var(--ink); background: var(--surface-solid); color: var(--ink);
-      overflow-y: auto;
+      border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink);
+      border-radius: var(--radius); overflow-y: auto;
     }}
-    dialog#shipDetailDialog::backdrop {{ background: rgba(20, 22, 26, 0.58); }}
+    dialog#shipDetailDialog::backdrop {{ background: rgba(8, 9, 12, 0.72); }}
     #shipDetailDialog .cmd-box {{ align-items: flex-start; gap: 12px; padding: 10px 12px; }}
     #shipDetailDialog .cmd-box code {{
       flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
@@ -702,30 +692,32 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     }}
     .modal-head {{
       display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
-      padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
+      padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1.5px solid var(--ink);
     }}
     .modal-head h2 {{
-      margin: 4px 0 6px; font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400; font-size: clamp(28px, 3.6vw, 38px); line-height: 1.08;
+      margin: 6px 0 6px; font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 800; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.06; letter-spacing: -0.045em;
     }}
     .modal-close {{
-      border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink);
+      border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink);
       padding: 6px 11px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; cursor: pointer;
-      flex-shrink: 0;
+      border-radius: var(--radius); flex-shrink: 0;
     }}
-    .modal-close:hover {{ background: var(--ink); color: var(--surface-solid); }}
+    .modal-close:hover {{ background: var(--ink); color: var(--bg); }}
     .detail-grid {{
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0;
     }}
     @media (max-width: 640px) {{ .detail-grid {{ grid-template-columns: 1fr; }} }}
     .detail-box {{
-      border: 1px solid var(--line); background: var(--bg); padding: 12px 14px; font-size: 12.5px; min-width: 0; overflow-wrap: anywhere;
+      border: 1px solid var(--border); border-top: 1.5px solid var(--ink);
+      background: var(--surface-subtle); padding: 12px 14px; font-size: 12.5px;
+      min-width: 0; overflow-wrap: anywhere; border-radius: var(--radius);
     }}
     .detail-box h3 {{
       margin: 0 0 8px; font-family: "JetBrains Mono", monospace; font-size: 10.5px;
-      text-transform: uppercase; letter-spacing: 0.08em; color: var(--marine);
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink);
     }}
-    .detail-kv {{ display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--line); }}
+    .detail-kv {{ display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--border); }}
     .detail-kv:last-child {{ border-bottom: none; }}
     .detail-kv span:first-child {{ color: var(--muted); }}
     .detail-kv code {{ font-size: 11.5px; color: var(--ink); }}
@@ -733,8 +725,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     .detail-list li {{ margin: 4px 0; }}
     footer {{
       margin-top: 32px; padding: 16px 20px;
-      border: 1px solid var(--line); background: var(--surface);
-      color: var(--muted); font-size: 12px;
+      border: 1px solid var(--border); border-top: 1.5px solid var(--ink); background: var(--surface-subtle);
+      color: var(--muted); font-size: 12px; border-radius: var(--radius);
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
     }}
   </style>
@@ -746,7 +738,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         <div class="brand-mark">SB</div>
         <div>
           <div class="brand-title">Shipbroker</div>
-          <div class="mono" style="font-size:11px;color:var(--dim)">ship.v1 · listing.v1 · Apache-2.0</div>
+          <div class="mono" style="font-size:11px;color:var(--muted)">ship.v1 · listing.v1 · Apache-2.0</div>
         </div>
       </div>
       <nav aria-label="Primary navigation">
@@ -759,9 +751,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       </nav>
     </header>
 
-    <section class="hero frame frame-brackets">
+    <section class="hero">
       <div>
-        <div class="pill"><span class="dot"></span><span class="mono">OPEN STANDARD · SHIP.V1</span></div>
         <h1>Build your AI fleet once.<br/>Run it on any model.</h1>
         <p class="sub">
           Pick a free open-source Ship or charter a commercial one. Plug in your own models and secrets vault. Keep your memory in your own Harbor.
@@ -773,7 +764,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         </div>
       </div>
       <aside class="ledger">
-        <div class="ledger-title">Fleet Ledger</div>
+        <div class="ledger-title">Fleet Ledger · ship.v1</div>
         <div class="ledger-row"><span>Open-Source Ships</span><strong>{sum(1 for e in index_data.get("entries", []) if e.get("pricing_model") == "free")} Free · 0% Fee</strong></div>
         <div class="ledger-row"><span>Commercial Ships</span><strong>{sum(1 for e in index_data.get("entries", []) if e.get("pricing_model") != "free")} Paid · 10% Platform</strong></div>
         <div class="ledger-row"><span>Builder Share</span><strong>&ge;50% Guaranteed</strong></div>
@@ -1010,7 +1001,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
           ? '<ul class="detail-list">' + slots.map(function (s) {{
               return '<li><code>' + escapeHtml(s.name) + '</code> (' + escapeHtml(s.scope || "scoped") + ', ' + (s.required ? "required" : "optional") + ')</li>';
             }}).join("") + '</ul>'
-          : '<p style="margin:0;color:var(--emerald)">Zero external secret slots required.</p>';
+          : '<p style="margin:0;color:var(--ink);font-weight:600;">Zero external secret slots required.</p>';
 
         const bridgeGates = entry.bridge && Array.isArray(entry.bridge.approval_gates) ? entry.bridge.approval_gates : null;
         const gatesHtml = bridgeGates
@@ -1281,47 +1272,38 @@ def render_maker_html() -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Shipbroker Interactive Ship Maker — turn plain English into a validated ship.v1 and listing.v1 package and launch directly in Managed Harbor." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23f6f5f0' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0B0C'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23FDFDFC' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E" />
   <title>Shipbroker Ship Maker — Build your AI fleet once. Run it on any model.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f5f0;
-      --bg-elevated: #efeee8;
-      --surface: rgba(252, 251, 248, 0.92);
-      --surface-solid: #fcfbf8;
-      --ink: #14161a;
-      --muted: #4f5560;
-      --dim: #666d7a;
-      --line: rgba(20, 22, 26, 0.13);
-      --line-strong: rgba(20, 22, 26, 0.36);
-      --texture: rgba(20, 22, 26, 0.028);
-      --marine: #0b4f6c;
-      --emerald: #0f6b4f;
-      --emerald-soft: rgba(15, 107, 79, 0.09);
-      --ochre: #9a5b13;
-      --danger: #b42318;
-      --danger-soft: rgba(180, 35, 24, 0.08);
-      --code-bg: #14161a;
-      --code-ink: #edece6;
-      --corner: 14px;
+      --bg: #FDFDFC;
+      --surface: #FDFDFC;
+      --surface-solid: #FDFDFC;
+      --surface-subtle: #F5F5F4;
+      --ink: #0B0B0C;
+      --muted: #525252;
+      --border: #E5E5E5;
+      --obsidian: #08090C;
+      --obsidian-elevated: #0E1015;
+      --obsidian-border: #23262F;
+      --obsidian-muted: #A1A1AA;
+      --radius: 2px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; }
     html, body { overflow-x: clip; }
     body {
       margin: 0;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      background:
-        repeating-linear-gradient(135deg, transparent 0 11px, var(--texture) 11px 12px),
-        var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
       color: var(--ink);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-    :focus-visible { outline: 2px solid var(--marine); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.001ms !important;
@@ -1332,150 +1314,192 @@ def render_maker_html() -> str:
     code, pre, textarea.mono, .mono {
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-    a { color: var(--marine); text-decoration: none; }
+    a { color: var(--ink); text-decoration: none; }
     a:hover { text-decoration: underline; text-underline-offset: 3px; }
     .wrap { max-width: 1260px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 72px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 14px 18px; padding: 14px 20px; margin-bottom: 16px;
-      border: 1px solid var(--line); background: var(--surface);
+      gap: 14px 18px; padding: 14px 20px; margin-bottom: 18px;
+      border: 1px solid var(--border); border-bottom: 1.5px solid var(--ink);
+      background: var(--surface); border-radius: var(--radius);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
       width: 34px; height: 34px;
-      border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
-      display: grid; place-items: center;
-      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+      border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg);
+      display: grid; place-items: center; border-radius: var(--radius);
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
       flex-shrink: 0;
     }
-    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.03em; color: var(--ink); }
     nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-size: 13px; }
     nav a { color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
     nav a.active, nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
     nav a.nav-cta {
-      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface-solid);
-      border-bottom: 1px solid var(--ink);
+      padding: 7px 14px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg);
+      border-radius: var(--radius);
     }
-    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
+    nav a.nav-cta:hover { background: #27272A; border-color: #27272A; color: var(--bg); }
     .hero-band {
       padding: clamp(22px, 3vw, 36px);
-      margin-bottom: 16px;
-      border: 1px solid var(--line);
-      background:
-        linear-gradient(var(--line-strong), var(--line-strong)) left top / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) left top / 1px var(--corner) no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right top / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right top / 1px var(--corner) no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) left bottom / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 1px var(--corner) no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right bottom / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right bottom / 1px var(--corner) no-repeat,
-        var(--surface);
+      margin-bottom: 18px;
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      border-radius: var(--radius);
     }
     .hero-band h1 {
-      margin: 0 0 8px;
-      font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400; font-size: clamp(32px, 4.4vw, 50px); line-height: 1.06;
-      text-wrap: balance;
+      margin: 0 0 10px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 800; font-size: clamp(32px, 4.4vw, 50px); line-height: 1.02;
+      letter-spacing: -0.045em; text-wrap: balance; color: var(--ink);
     }
+    .hero-band p a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
     .layout > * { min-width: 0; }
     @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
     .panel {
-      padding: clamp(16px, 2.2vw, 24px); border: 1px solid var(--line); min-width: 0;
-      background: var(--surface-solid);
+      padding: clamp(16px, 2.2vw, 24px);
+      border: 1px solid var(--border); border-top: 1.5px solid var(--ink);
+      min-width: 0; background: var(--surface); border-radius: var(--radius);
     }
+    .panel-obsidian {
+      padding: 0;
+      border: 1.5px solid var(--ink);
+      background: var(--obsidian);
+      color: var(--bg);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .obsidian-body {
+      padding: clamp(16px, 2.2vw, 24px);
+      background: var(--obsidian);
+    }
+    .panel-obsidian :focus-visible { outline: 2px solid var(--bg); outline-offset: 2px; }
     label {
       display: block; font-family: "JetBrains Mono", monospace;
       font-size: 11px; font-weight: 600; color: var(--muted);
       margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.06em;
     }
+    label:first-child { margin-top: 0; }
     textarea, input, select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--line);
-      background: var(--bg); color: var(--ink); font-family: inherit; font-size: 13.5px;
-      transition: border-color 180ms var(--ease), background 180ms var(--ease);
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      background: var(--surface-subtle); color: var(--ink); font-family: inherit; font-size: 13.5px;
+      border-radius: var(--radius);
+      transition: border-color 160ms var(--ease), background 160ms var(--ease);
     }
-    textarea:focus, input:focus, select:focus { outline: none; border-color: var(--ink); background: var(--surface-solid); }
-    textarea { min-height: 112px; resize: vertical; }
+    select, input[type="text"] {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+    }
+    textarea:focus, input:focus, select:focus { outline: none; border-color: var(--ink); background: var(--bg); }
+    textarea { min-height: 116px; resize: vertical; }
     .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
     .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .preset {
-      padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
-      border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+      padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      font-family: "JetBrains Mono", monospace;
+      border: 1px solid var(--border); background: var(--surface-subtle); color: var(--ink);
+      border-radius: var(--radius);
       transition: border-color 160ms var(--ease), color 160ms var(--ease), background 160ms var(--ease);
     }
-    .preset:hover { border-color: var(--ink); color: var(--ink); background: var(--surface-solid); }
-    .tabs { display: flex; gap: 0; flex-wrap: wrap; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .preset:hover { border-color: var(--ink); color: var(--bg); background: var(--ink); }
+    .tabs { display: flex; gap: 0; flex-wrap: wrap; margin-bottom: 12px; border-bottom: 1px solid var(--obsidian-border); }
     .tab {
-      padding: 8px 14px; font-family: "JetBrains Mono", monospace;
-      font-size: 12px; cursor: pointer;
+      padding: 8px 13px; font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px; cursor: pointer;
       border: 1px solid transparent; border-bottom: 2px solid transparent;
-      background: transparent; color: var(--muted); font-weight: 600;
+      background: transparent; color: var(--obsidian-muted); font-weight: 600;
+      border-radius: var(--radius) var(--radius) 0 0;
     }
-    .tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+    .tab:hover { color: var(--bg); background: var(--obsidian-elevated); }
+    .tab.active { color: var(--bg); background: var(--obsidian-elevated); border-bottom-color: var(--bg); }
     pre {
-      margin: 0; padding: 16px; border: 1px solid var(--ink);
-      background: var(--code-bg); color: var(--code-ink);
+      margin: 0; padding: 16px; border: 1px solid var(--obsidian-border);
+      background: var(--obsidian-elevated); color: var(--bg);
       font-size: 12px; line-height: 1.55; max-width: 100%;
       white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
       overflow-x: hidden; overflow-y: auto; max-height: 480px;
+      border-radius: var(--radius);
     }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .actions-footer {
+      margin-top: 0;
+      padding: 16px clamp(16px, 2.2vw, 24px);
+      background: var(--surface-subtle);
+      border-top: 1.5px solid var(--ink);
+    }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 10px 16px; font-size: 13px; font-weight: 600; font-family: inherit;
-      border: 1px solid var(--line-strong); background: var(--surface-solid); color: var(--ink);
-      cursor: pointer; transition: transform 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
+      border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink);
+      border-radius: var(--radius);
+      cursor: pointer; transition: background 160ms var(--ease), color 160ms var(--ease);
     }
-    .btn:hover:not(:disabled) { background: var(--ink); color: var(--surface-solid); text-decoration: none; transform: translateY(-1px); }
-    .btn-primary { background: var(--ink); color: var(--surface-solid); border-color: var(--ink); }
-    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
-    .btn-accent { border-color: var(--marine); color: var(--marine); }
+    .btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); text-decoration: none; }
+    .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .btn-primary:hover:not(:disabled) { background: #27272A; border-color: #27272A; color: var(--bg); }
+    .btn-accent { border-color: var(--ink); color: var(--ink); background: var(--bg); }
     .checks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .check-pill {
       padding: 3px 9px; font-family: "JetBrains Mono", monospace;
-      font-size: 11px; font-weight: 600;
-      border: 1px solid rgba(15, 107, 79, 0.35); background: var(--emerald-soft); color: var(--emerald);
+      font-size: 11px; font-weight: 600; border-radius: var(--radius);
+      border: 1px solid var(--obsidian-border); background: var(--obsidian-elevated); color: #D4D4D8;
     }
     .check-pill-err {
-      padding: 3px 9px; font-family: "JetBrains Mono", monospace;
-      font-size: 11px; font-weight: 700;
-      border: 1px solid rgba(180, 35, 24, 0.4); background: var(--danger-soft); color: var(--danger);
+      padding: 4px 10px; font-family: "JetBrains Mono", monospace;
+      font-size: 11px; font-weight: 700; border-radius: var(--radius);
+      border: 1.5px solid var(--bg); background: var(--bg); color: var(--ink);
     }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .rating-pill {
       padding: 3px 9px; font-family: "JetBrains Mono", monospace;
-      font-size: 11px; font-weight: 600;
-      border: 1px solid rgba(11, 79, 108, 0.35); background: rgba(11, 79, 108, 0.09); color: var(--marine);
+      font-size: 11px; font-weight: 700; border-radius: var(--radius);
+      border: 1px solid var(--bg); background: var(--bg); color: var(--ink);
     }
     .lock-pill {
       padding: 3px 9px; font-family: "JetBrains Mono", monospace;
-      font-size: 11px; font-weight: 600;
-      border: 1px solid rgba(154, 91, 19, 0.4); background: rgba(154, 91, 19, 0.09); color: var(--ochre);
+      font-size: 11px; font-weight: 600; border-radius: var(--radius);
+      border: 1.5px solid var(--bg); background: var(--obsidian-elevated); color: var(--bg);
     }
     .signoff-card {
       margin-bottom: 14px; padding: 12px 14px;
-      border: 1px solid var(--line); background: var(--bg);
-      font-size: 12.5px; line-height: 1.5;
+      border: 1px solid var(--obsidian-border); border-left: 2px solid var(--bg);
+      background: var(--obsidian-elevated); color: #E4E4E7;
+      font-size: 12.5px; line-height: 1.55; border-radius: var(--radius);
     }
-    .signoff-card div { margin: 2px 0; }
-    .signoff-card strong { font-family: "JetBrains Mono", monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-right: 6px; }
+    .signoff-card div { margin: 3px 0; }
+    .signoff-card strong {
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.04em; color: var(--obsidian-muted); margin-right: 6px;
+    }
+    .signoff-card code {
+      background: var(--obsidian); color: var(--bg);
+      border: 1px solid var(--obsidian-border); padding: 1px 5px; border-radius: var(--radius);
+    }
     details.advanced-box {
-      margin-top: 16px; border: 1px solid var(--line); background: var(--bg); padding: 12px 14px;
+      margin-top: 16px; border: 1px solid var(--border); background: var(--surface-subtle);
+      padding: 12px 14px; border-radius: var(--radius);
     }
     details.advanced-box summary {
       cursor: pointer; font-family: "JetBrains Mono", monospace; font-size: 11.5px;
       font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em;
     }
     dialog {
-      max-width: 620px; width: calc(100% - 24px); border: 1px solid var(--ink);
-      background: var(--surface-solid); color: var(--ink); padding: 24px;
+      max-width: 620px; width: calc(100% - 24px); border: 1.5px solid var(--ink);
+      background: var(--bg); color: var(--ink); padding: 24px; border-radius: var(--radius);
     }
-    dialog::backdrop { background: rgba(20, 22, 26, 0.55); }
+    dialog::backdrop { background: rgba(8, 9, 12, 0.72); }
+    dialog h2 { font-family: "Inter", sans-serif; font-weight: 800; letter-spacing: -0.04em; }
+    dialog pre { background: var(--obsidian); border: 1px solid var(--ink); color: var(--bg); }
     footer {
-      margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); background: var(--surface);
-      color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      margin-top: 28px; padding: 16px 20px;
+      border: 1px solid var(--border); border-top: 1.5px solid var(--ink); background: var(--surface-subtle);
+      color: var(--muted); font-size: 12px; border-radius: var(--radius);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
     }
   </style>
 </head>
@@ -1486,7 +1510,7 @@ def render_maker_html() -> str:
         <div class="brand-mark">SB</div>
         <div>
           <div class="brand-title">Shipbroker</div>
-          <div class="mono" style="font-size:11px;color:var(--dim)">Interactive Ship Maker · ship.v1</div>
+          <div class="mono" style="font-size:11px;color:var(--muted)">Interactive Ship Maker · ship.v1</div>
         </div>
       </div>
       <nav aria-label="Primary navigation">
@@ -1600,18 +1624,20 @@ def render_maker_html() -> str:
         </details>
       </section>
 
-      <section class="panel">
-        <div class="checks" id="checksBar"></div>
-        <div class="signoff-card" id="signoffCard"></div>
-        <div class="tabs">
-          <button type="button" class="tab active" data-tab="ship">ship.yaml</button>
-          <button type="button" class="tab" data-tab="listing">listing.yaml</button>
-          <button type="button" class="tab" data-tab="chart">charts/mission-brief.md</button>
-          <button type="button" class="tab" data-tab="trial">tests/test_sea_trials.py</button>
-          <button type="button" class="tab" data-tab="magic">Magic Prompt</button>
+      <section class="panel-obsidian">
+        <div class="obsidian-body">
+          <div class="checks" id="checksBar"></div>
+          <div class="signoff-card" id="signoffCard"></div>
+          <div class="tabs">
+            <button type="button" class="tab active" data-tab="ship">ship.yaml</button>
+            <button type="button" class="tab" data-tab="listing">listing.yaml</button>
+            <button type="button" class="tab" data-tab="chart">charts/mission-brief.md</button>
+            <button type="button" class="tab" data-tab="trial">tests/test_sea_trials.py</button>
+            <button type="button" class="tab" data-tab="magic">Magic Prompt</button>
+          </div>
+          <pre id="previewCode"></pre>
         </div>
-        <pre id="previewCode"></pre>
-        <div class="actions">
+        <div class="actions actions-footer">
           <button type="button" class="btn btn-primary" id="downloadZipBtn">Download Complete Blueprint (.zip)</button>
           <button type="button" class="btn btn-accent" id="copyMagicBtn">Copy Magic Prompt (Any AI)</button>
           <button type="button" class="btn" id="downloadShipBtn">Download ship.yaml</button>
@@ -2166,46 +2192,37 @@ def render_partners_html() -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Submit open-source or commercial Ships to the Shipbroker registry, or apply as a Certified Harbor Partner." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23f6f5f0' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0B0C'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23FDFDFC' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E" />
   <title>Partners &amp; Submission Portal | Shipbroker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f5f0;
-      --bg-elevated: #efeee8;
-      --surface: rgba(252, 251, 248, 0.92);
-      --surface-solid: #fcfbf8;
-      --ink: #14161a;
-      --muted: #4f5560;
-      --dim: #666d7a;
-      --line: rgba(20, 22, 26, 0.13);
-      --line-strong: rgba(20, 22, 26, 0.36);
-      --texture: rgba(20, 22, 26, 0.028);
-      --marine: #0b4f6c;
-      --emerald: #0f6b4f;
-      --emerald-soft: rgba(15, 107, 79, 0.09);
-      --danger: #b42318;
-      --danger-soft: rgba(180, 35, 24, 0.08);
-      --code-bg: #14161a;
-      --code-ink: #edece6;
-      --corner: 14px;
+      --bg: #FDFDFC;
+      --surface: #FDFDFC;
+      --surface-solid: #FDFDFC;
+      --surface-subtle: #F5F5F4;
+      --ink: #0B0B0C;
+      --muted: #525252;
+      --border: #E5E5E5;
+      --obsidian: #08090C;
+      --obsidian-elevated: #0E1015;
+      --obsidian-border: #23262F;
+      --radius: 2px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; }
     html, body { overflow-x: clip; }
     body {
       margin: 0;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      background:
-        repeating-linear-gradient(135deg, transparent 0 11px, var(--texture) 11px 12px),
-        var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
       color: var(--ink);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-    :focus-visible { outline: 2px solid var(--marine); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.001ms !important;
@@ -2214,125 +2231,134 @@ def render_partners_html() -> str:
       }
     }
     code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
-    a { color: var(--marine); text-decoration: none; }
+    a { color: var(--ink); text-decoration: none; }
     a:hover { text-decoration: underline; text-underline-offset: 3px; }
     .wrap { max-width: 1260px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 72px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 14px 18px; padding: 14px 20px; margin-bottom: 16px;
-      border: 1px solid var(--line); background: var(--surface);
+      gap: 14px 18px; padding: 14px 20px; margin-bottom: 18px;
+      border: 1px solid var(--border); border-bottom: 1.5px solid var(--ink);
+      background: var(--surface); border-radius: var(--radius);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
-      width: 34px; height: 34px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
-      display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; flex-shrink: 0;
+      width: 34px; height: 34px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg);
+      display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700;
+      border-radius: var(--radius); flex-shrink: 0;
     }
-    .brand-title { font-weight: 700; font-size: 15px; color: var(--ink); }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.03em; color: var(--ink); }
     nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-size: 13px; }
     nav a { color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
     nav a.active, nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
     nav a.nav-cta {
-      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface-solid);
-      border-bottom: 1px solid var(--ink);
+      padding: 7px 14px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg);
+      border-radius: var(--radius);
     }
-    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
+    nav a.nav-cta:hover { background: #27272A; border-color: #27272A; color: var(--bg); }
     .hero {
-      padding: clamp(24px, 4vw, 44px) clamp(18px, 3vw, 38px);
-      margin-bottom: 16px; border: 1px solid var(--line);
+      padding: clamp(24px, 4vw, 44px) clamp(20px, 3vw, 38px);
+      margin-bottom: 18px; border: 1.5px solid var(--ink);
       display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.9fr); gap: 24px; align-items: end;
-      background:
-        linear-gradient(var(--line-strong), var(--line-strong)) left top / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) left top / 1px var(--corner) no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right top / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right top / 1px var(--corner) no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) left bottom / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 1px var(--corner) no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right bottom / var(--corner) 1px no-repeat,
-        linear-gradient(var(--line-strong), var(--line-strong)) right bottom / 1px var(--corner) no-repeat,
-        var(--surface);
+      background: var(--surface); border-radius: var(--radius);
     }
     @media (max-width: 880px) { .hero { grid-template-columns: minmax(0, 1fr); } }
     h1 {
-      margin: 10px 0 10px; font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400; font-size: clamp(34px, 4.8vw, 56px); line-height: 1.05;
-      text-wrap: balance;
+      margin: 0 0 12px; font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 800; font-size: clamp(34px, 4.8vw, 54px); line-height: 1.0;
+      letter-spacing: -0.045em; text-wrap: balance; color: var(--ink);
     }
     .sub { color: var(--muted); font-size: 15px; max-width: 620px; margin: 0; }
-    .ledger { border: 1px solid var(--line); background: var(--surface-solid); padding: 18px 20px; font-size: 12px; }
-    .ledger-title {
-      font-family: "JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: 0.1em;
-      text-transform: uppercase; color: var(--dim); padding-bottom: 10px; margin-bottom: 10px;
-      border-bottom: 1px solid var(--line);
+    .ledger {
+      border: 1px solid var(--border); border-top: 1.5px solid var(--ink);
+      background: var(--surface-subtle); padding: 18px 20px; font-size: 12px; border-radius: var(--radius);
     }
-    .ledger-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+    .ledger-title {
+      font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted); padding-bottom: 10px; margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ledger-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); }
     .ledger-row:last-child { border-bottom: none; padding-bottom: 0; }
     .ledger-row span:first-child { color: var(--muted); }
     .ledger-row strong { font-family: "JetBrains Mono", monospace; color: var(--ink); font-variant-numeric: tabular-nums; }
     .tracks {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      border: 1px solid var(--line); background: var(--surface-solid); margin-bottom: 18px;
+      border: 1px solid var(--border); border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
+      background: var(--surface); margin-bottom: 20px; border-radius: var(--radius);
     }
     @media (max-width: 820px) { .tracks { grid-template-columns: minmax(0, 1fr); } }
-    .track { padding: 20px 22px; border-right: 1px solid var(--line); }
+    .track { padding: 20px 22px; border-right: 1px solid var(--border); }
     .track:last-child { border-right: none; }
-    @media (max-width: 820px) { .track { border-right: none; border-bottom: 1px solid var(--line); } .track:last-child { border-bottom: none; } }
-    .track-num { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--marine); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
-    .track h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+    @media (max-width: 820px) { .track { border-right: none; border-bottom: 1px solid var(--border); } .track:last-child { border-bottom: none; } }
+    .track-num { font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .track h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
     .track p { margin: 0; font-size: 13.5px; color: var(--muted); }
-    .portal-tabs { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--line-strong); background: var(--surface-solid); margin-bottom: 14px; }
+    .track p a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+    .portal-tabs { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1.5px solid var(--ink); background: var(--bg); margin-bottom: 14px; border-radius: var(--radius); }
     .portal-tab {
-      border: none; border-right: 1px solid var(--line); background: transparent; color: var(--muted);
-      padding: 10px 18px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: none; border-right: 1px solid var(--border); background: transparent; color: var(--muted);
+      padding: 10px 18px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .portal-tab:last-child { border-right: none; }
-    .portal-tab.active { background: var(--ink); color: var(--surface-solid); }
+    .portal-tab:hover { background: var(--surface-subtle); color: var(--ink); }
+    .portal-tab.active { background: var(--ink); color: var(--bg); }
     @media (max-width: 640px) {
       .portal-tabs { display: grid; grid-template-columns: 1fr; width: 100%; }
-      .portal-tab { border-right: none; border-bottom: 1px solid var(--line); text-align: left; }
+      .portal-tab { border-right: none; border-bottom: 1px solid var(--border); text-align: left; }
       .portal-tab:last-child { border-bottom: none; }
     }
     .layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 16px; }
     .layout > * { min-width: 0; }
     @media (max-width: 920px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-    .panel { padding: clamp(16px, 2.2vw, 24px); border: 1px solid var(--line); background: var(--surface-solid); min-width: 0; }
+    .panel {
+      padding: clamp(16px, 2.2vw, 24px); border: 1px solid var(--border); border-top: 1.5px solid var(--ink);
+      background: var(--surface); min-width: 0; border-radius: var(--radius);
+    }
     label {
       display: block; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
       color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.06em;
     }
     label:first-child { margin-top: 0; }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--line); background: var(--bg);
-      color: var(--ink); font-family: inherit; font-size: 13.5px;
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); background: var(--surface-subtle);
+      color: var(--ink); font-family: inherit; font-size: 13.5px; border-radius: var(--radius);
+      transition: border-color 160ms var(--ease), background 160ms var(--ease);
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background: var(--surface-solid); }
+    input[type="text"], select {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background: var(--bg); }
     textarea { min-height: 92px; resize: vertical; }
     .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
     pre {
-      margin: 0; padding: 16px; border: 1px solid var(--ink); background: var(--code-bg); color: var(--code-ink);
+      margin: 0; padding: 16px; border: 1px solid var(--ink); background: var(--obsidian); color: var(--bg);
       font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
-      max-height: 420px; overflow-y: auto;
+      max-height: 420px; overflow-y: auto; border-radius: var(--radius);
     }
     .pill-ok {
-      display: inline-block; padding: 3px 9px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
-      border: 1px solid rgba(15, 107, 79, 0.35); background: var(--emerald-soft); color: var(--emerald); margin-bottom: 12px;
+      display: inline-block; padding: 4px 10px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
+      border: 1.5px solid var(--ink); background: var(--surface-subtle); color: var(--ink); margin-bottom: 12px; border-radius: var(--radius);
     }
     .pill-err {
-      display: inline-block; padding: 3px 9px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
-      border: 1px solid rgba(180, 35, 24, 0.4); background: var(--danger-soft); color: var(--danger); margin-bottom: 12px;
+      display: inline-block; padding: 4px 10px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+      border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg); margin-bottom: 12px; border-radius: var(--radius);
     }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .btn {
       display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 13px; font-weight: 600; font-family: inherit;
-      border: 1px solid var(--line-strong); background: var(--surface-solid); color: var(--ink); cursor: pointer;
+      border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink); cursor: pointer; border-radius: var(--radius);
+      transition: background 160ms var(--ease), color 160ms var(--ease);
     }
-    .btn:hover:not(:disabled) { background: var(--ink); color: var(--surface-solid); text-decoration: none; }
-    .btn-primary { background: var(--ink); color: var(--surface-solid); border-color: var(--ink); }
-    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
+    .btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); text-decoration: none; }
+    .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .btn-primary:hover:not(:disabled) { background: #27272A; border-color: #27272A; color: var(--bg); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     footer {
-      margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); background: var(--surface);
-      color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      margin-top: 28px; padding: 16px 20px; border: 1px solid var(--border); border-top: 1.5px solid var(--ink);
+      background: var(--surface-subtle); color: var(--muted); font-size: 12px; border-radius: var(--radius);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
     }
   </style>
 </head>
@@ -2343,7 +2369,7 @@ def render_partners_html() -> str:
         <div class="brand-mark">SB</div>
         <div>
           <div class="brand-title">Shipbroker</div>
-          <div class="mono" style="font-size:11px;color:var(--dim)">Partners &amp; Registry Submission Portal</div>
+          <div class="mono" style="font-size:11px;color:var(--muted)">Partners &amp; Registry Submission Portal</div>
         </div>
       </div>
       <nav aria-label="Primary navigation">
