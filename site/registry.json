@@ -217,7 +217,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/authority-seo-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "561bd4132f2ec758c55cfe39b53406d4382b05f1d34a67204e5ccdf697ef3a69"
+      "package_sha256": "bbcb3958ba3ba632e13b00387d0299984e33654d07d58c0f41327445bbfb4a30"
     },
     {
       "package_id": "@futr-work/checkout-sentry-pod",
@@ -331,7 +331,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/checkout-sentry-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "04f4f2c96901da9c39d70a953e6e4affcc781a8a2a16222f723f5cc5ff176969"
+      "package_sha256": "9732daea01640cf37bb232ee4f6c82c694e021da5414077729d41d35a889195f"
     },
     {
       "package_id": "@futr-work/compliance-patrol-suite",
@@ -554,7 +554,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/content-creator-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "dae989be743f46489122a10ee05ada8212aa1ca2728a2427644fd10247708976"
+      "package_sha256": "70ecf50806abf9d00525f42c8ab048be7308a81cc3fc31af63d8e70dc65e792e"
     },
     {
       "package_id": "@futr-work/creative-catamaran-content",
@@ -800,7 +800,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/database-reactivation-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "cf8560d6d863d93ca7c8b7623627ad75064994ab2e3fb9935ec01ca8680d9fe1"
+      "package_sha256": "d65a465dda2c57de7117efd5e5e43167fe0be3da7c32cf31083681422b7be419"
     },
     {
       "package_id": "@futr-work/dredger-harbor-hygiene",
@@ -1694,7 +1694,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/missed-call-textback-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "49ec69d075254a75ef2c8e96edb40e6375ac5d266482669b0c0cc594eca98657"
+      "package_sha256": "abf837232777d1768c1ae5be7d930e1ff871572d25ed4461939df90e0661c81d"
     },
     {
       "package_id": "@futr-work/model-governor-pod",
@@ -1801,7 +1801,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/model-governor-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "6844210f410f903afa5e7b35e438e039ff32aa7f9ba989c5e8a6712e239eae76"
+      "package_sha256": "46029ca2e7c0f655c9cba87933d85c9f0966712304e42685cad88cad177ae837"
     },
     {
       "package_id": "@futr-work/no-show-shield-pod",
@@ -1929,7 +1929,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/no-show-shield-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "9c89f3f9d02ef80eba38ab3099797379f7da86b2e271de42e9270b476e043dd0"
+      "package_sha256": "4764834bfd66fbcb1875a00681ecd9686b4ad4dcb037e8149a08fefb4045deb6"
     },
     {
       "package_id": "@futr-work/pilot-boat-intake",
@@ -2500,7 +2500,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/review-booster-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "ca8077ac255414895d03553ead17d6541e80d5f9cee79fd72e3f7ea147b116f3"
+      "package_sha256": "be77402d42f9c447df895d493258d7ebbd9ba0bca0ad2f15a9ee2258720dac86"
     },
     {
       "package_id": "@futr-work/skunkworks-revenue-scout",
@@ -2741,7 +2741,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/speed-to-lead-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "d0d5ba21b6d1f636c38d5c9f058bfb486b2d030dced8b295512bdb913ebf068d"
+      "package_sha256": "9bd719f2d7ce4d9375e50f712697899a32ddb2ba9718abf6ad1cb114eef8736c"
     },
     {
       "package_id": "@futr-work/survey-vessel-telemetry",
@@ -2980,7 +2980,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/text-to-pay-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "6e625e2541e5baf94063c096954716a96c0f515b7720f5d6b30e4e6a42f454e3"
+      "package_sha256": "631af98f98c108a261dc0b7634821f4663f60dcbd414042ea56083bd0aa3dd45"
     },
     {
       "package_id": "@futr-work/tugboat-pr-babysitter",
@@ -3228,7 +3228,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/voice-receptionist-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "07486a83e6501407b8167d9b60ff1c892df0b582e61dd4d03c4ba552290d2078"
+      "package_sha256": "6812968903e16f50125c7bb59ea8729383f5b4009a92504470c6c7b7d4a84fad"
     },
     {
       "package_id": "@futr-work/weather-ship-planner",
@@ -3461,7 +3461,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/webchat-to-sms-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "69e30a86d0fc487306e2eb97fa98da86528d14338da78c27c5c0e66e02530614"
+      "package_sha256": "888862b4f0417d524d1a7b048e42439fddc78f3c07d8564dc26b25cd5e400667"
     },
     {
       "package_id": "@redcloudventures/sweeps-list-builder",
@@ -3590,7 +3590,7 @@
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
     "entry_count": 31,
-    "canonical_sha256": "c9e3b3b6e03d7fae1c7d5a0220abe4219d8e3d9a954865d3b97d26c750fd493f",
-    "merkle_root": "815611ee7cb76f45b70990ae95045cc32d5ec8696b05cf720acafae651279249"
+    "canonical_sha256": "161346e695b542b5b71147d843dadb7852ce1fcc7255f8b6543f910fd7c0eb2c",
+    "merkle_root": "7d1b7e7b5466958fb9ed0c4d8660093e35cd5542b3f73f7f1f62be526eae0369"
   }
 }

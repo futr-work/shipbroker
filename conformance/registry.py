@@ -351,6 +351,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Shipbroker open-source and commercial Ship registry for futr.work modular business pods. Inspect ship.v1 manifests, safety ratings, and launch in Managed Harbor." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23f6f5f0' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E" />
   <title>Shipbroker Directory — Build your AI fleet once. Run it on any model.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -694,6 +695,11 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       overflow-y: auto;
     }}
     dialog#shipDetailDialog::backdrop {{ background: rgba(20, 22, 26, 0.58); }}
+    #shipDetailDialog .cmd-box {{ align-items: flex-start; gap: 12px; padding: 10px 12px; }}
+    #shipDetailDialog .cmd-box code {{
+      flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+      overflow-x: visible; line-height: 1.45; padding-right: 4px;
+    }}
     .modal-head {{
       display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
       padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
@@ -1066,10 +1072,19 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         let target = "";
         const hash = window.location.hash || "";
         if (hash.startsWith("#ship=")) {{
-          target = decodeURIComponent(hash.slice("#ship=".length).trim());
+          const raw = hash.slice("#ship=".length).trim();
+          try {{
+            target = decodeURIComponent(raw);
+          }} catch (_) {{
+            return;
+          }}
         }} else {{
-          const qs = new URLSearchParams(window.location.search || "").get("ship");
-          if (qs) target = qs.trim();
+          try {{
+            const qs = new URLSearchParams(window.location.search || "").get("ship");
+            if (qs) target = qs.trim();
+          }} catch (_) {{
+            return;
+          }}
         }}
         if (!target) return;
         const match = entries.find(function (e) {{
@@ -1249,8 +1264,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
           }});
         }});
         render(data);
-        openShipFromUrl(data);
         window.addEventListener("hashchange", function () {{ openShipFromUrl(data); }});
+        openShipFromUrl(data);
       }});
     }})();
   </script>
@@ -1266,6 +1281,7 @@ def render_maker_html() -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Shipbroker Interactive Ship Maker — turn plain English into a validated ship.v1 and listing.v1 package and launch directly in Managed Harbor." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23f6f5f0' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E" />
   <title>Shipbroker Ship Maker — Build your AI fleet once. Run it on any model.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2150,6 +2166,7 @@ def render_partners_html() -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Submit open-source or commercial Ships to the Shipbroker registry, or apply as a Certified Harbor Partner." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23f6f5f0' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E" />
   <title>Partners &amp; Submission Portal | Shipbroker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
