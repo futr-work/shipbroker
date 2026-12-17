@@ -361,6 +361,7 @@
           badge.className = "pill-err";
           badge.textContent = "BLOCKED · SECRET DETECTED IN INPUT";
           link.setAttribute("aria-disabled", "true");
+          link.setAttribute("tabindex", "-1");
           link.style.pointerEvents = "none";
           link.style.opacity = "0.45";
           link.href = "#";
@@ -368,6 +369,7 @@
           badge.className = "pill-ok";
           badge.textContent = "READY · PRE-FLIGHT PASSED";
           link.removeAttribute("aria-disabled");
+          link.removeAttribute("tabindex");
           link.style.pointerEvents = "auto";
           link.style.opacity = "1";
           link.href = "https://github.com/futr-work/shipbroker/issues/new?title=" +

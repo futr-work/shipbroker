@@ -427,6 +427,10 @@
       let activeTab = "ship";
       let latestBundle = null;
 
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      }
+
       function hasKw(lower, kw) {
         const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         return new RegExp("(?:^|[^a-z0-9])" + escaped + "(?=$|[^a-z0-9])").test(lower);
@@ -461,12 +465,23 @@
             `# Blocked by Shipbroker Secret Hygiene Gate\n# Detected: ${secretHit}\n# Never embed credentials in Ship manifests or prompts — use rigging.secret_slots instead.`;
           actionBtns.forEach(id => { document.getElementById(id).disabled = true; });
           const launchEl = document.getElementById("launchHarborBtn");
-          if (launchEl) { launchEl.href = "https://app.futr.work"; launchEl.style.pointerEvents = "none"; launchEl.style.opacity = "0.4"; }
+          if (launchEl) {
+            launchEl.href = "https://app.futr.work";
+            launchEl.setAttribute("aria-disabled", "true");
+            launchEl.setAttribute("tabindex", "-1");
+            launchEl.style.pointerEvents = "none";
+            launchEl.style.opacity = "0.4";
+          }
           return;
         }
         actionBtns.forEach(id => { document.getElementById(id).disabled = false; });
         const launchElOk = document.getElementById("launchHarborBtn");
-        if (launchElOk) { launchElOk.style.pointerEvents = ""; launchElOk.style.opacity = ""; }
+        if (launchElOk) {
+          launchElOk.removeAttribute("aria-disabled");
+          launchElOk.removeAttribute("tabindex");
+          launchElOk.style.pointerEvents = "";
+          launchElOk.style.opacity = "";
+        }
 
         const lower = desc.toLowerCase();
         const isBuildAndDeploy = /\b(build|scaffold|maintain|deploy|funnel|front end|frontend|sveltekit|next\.js|hono|landing page|web app|microservice)\b/.test(lower) && /\b(deploy|funnel|stack|front end|frontend|api|app|site|code|schema|config)\b/.test(lower);
@@ -769,10 +784,10 @@
         const slotNames = slots.length ? slots.map(s => s.name).join(", ") : "None (filesystem / local only)";
         const shortDesc = desc.length > 140 ? desc.slice(0, 137) + "..." : desc;
         document.getElementById("signoffCard").innerHTML =
-          `<div><strong>1. What it does:</strong> ${shortDesc.replace(/</g, "&lt;")}</div>` +
-          `<div><strong>2. Vessel &amp; Lock:</strong> <code>${vClass}</code> &middot; <code>${containment}</code> &middot; <code>${sync}</code> &middot; trigger <code>${trigger}</code></div>` +
-          `<div><strong>3. Keys to connect:</strong> <code>${slotNames}</code></div>` +
-          `<div><strong>4. Safety gate:</strong> <code>${profile.action}</code> &rarr; <code>${gate}</code></div>`;
+          `<div><strong>1. What it does:</strong> ${escapeHtml(shortDesc)}</div>` +
+          `<div><strong>2. Vessel &amp; Lock:</strong> <code>${escapeHtml(vClass)}</code> &middot; <code>${escapeHtml(containment)}</code> &middot; <code>${escapeHtml(sync)}</code> &middot; trigger <code>${escapeHtml(trigger)}</code></div>` +
+          `<div><strong>3. Keys to connect:</strong> <code>${escapeHtml(slotNames)}</code></div>` +
+          `<div><strong>4. Safety gate:</strong> <code>${escapeHtml(profile.action)}</code> &rarr; <code>${escapeHtml(gate)}</code></div>`;
         document.getElementById("previewCode").textContent = latestBundle[activeTab];
       }
 

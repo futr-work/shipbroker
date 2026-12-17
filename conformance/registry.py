@@ -717,10 +717,10 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       margin: 0 0 8px; font-family: "JetBrains Mono", monospace; font-size: 10.5px;
       text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink);
     }}
-    .detail-kv {{ display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--border); }}
+    .detail-kv {{ display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--border); }}
     .detail-kv:last-child {{ border-bottom: none; }}
-    .detail-kv span:first-child {{ color: var(--muted); }}
-    .detail-kv code {{ font-size: 11.5px; color: var(--ink); }}
+    .detail-kv span:first-child {{ color: var(--muted); flex-shrink: 0; white-space: nowrap; }}
+    .detail-kv code {{ font-size: 11.5px; color: var(--ink); text-align: right; }}
     .detail-list {{ margin: 0; padding-left: 16px; color: var(--ink); }}
     .detail-list li {{ margin: 4px 0; }}
     footer {{
@@ -1209,17 +1209,26 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       }}
 
       const detailDialog = document.getElementById("shipDetailDialog");
-      document.getElementById("closeShipDetailBtn").addEventListener("click", function () {{
-        if (typeof detailDialog.close === "function") detailDialog.close();
-        else detailDialog.removeAttribute("open");
+      function clearShipHash() {{
         if (window.location.hash.startsWith("#ship=") && window.history && window.history.replaceState) {{
           window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }}
+      }}
+      detailDialog.addEventListener("close", clearShipHash);
+      document.getElementById("closeShipDetailBtn").addEventListener("click", function () {{
+        if (typeof detailDialog.close === "function") detailDialog.close();
+        else {{
+          detailDialog.removeAttribute("open");
+          clearShipHash();
         }}
       }});
       detailDialog.addEventListener("click", function (ev) {{
         if (ev.target === detailDialog) {{
           if (typeof detailDialog.close === "function") detailDialog.close();
-          else detailDialog.removeAttribute("open");
+          else {{
+            detailDialog.removeAttribute("open");
+            clearShipHash();
+          }}
         }}
       }});
 
@@ -1695,6 +1704,10 @@ def render_maker_html() -> str:
       let activeTab = "ship";
       let latestBundle = null;
 
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      }
+
       function hasKw(lower, kw) {
         const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         return new RegExp("(?:^|[^a-z0-9])" + escaped + "(?=$|[^a-z0-9])").test(lower);
@@ -1729,12 +1742,23 @@ def render_maker_html() -> str:
             `# Blocked by Shipbroker Secret Hygiene Gate\n# Detected: ${secretHit}\n# Never embed credentials in Ship manifests or prompts — use rigging.secret_slots instead.`;
           actionBtns.forEach(id => { document.getElementById(id).disabled = true; });
           const launchEl = document.getElementById("launchHarborBtn");
-          if (launchEl) { launchEl.href = "https://app.futr.work"; launchEl.style.pointerEvents = "none"; launchEl.style.opacity = "0.4"; }
+          if (launchEl) {
+            launchEl.href = "https://app.futr.work";
+            launchEl.setAttribute("aria-disabled", "true");
+            launchEl.setAttribute("tabindex", "-1");
+            launchEl.style.pointerEvents = "none";
+            launchEl.style.opacity = "0.4";
+          }
           return;
         }
         actionBtns.forEach(id => { document.getElementById(id).disabled = false; });
         const launchElOk = document.getElementById("launchHarborBtn");
-        if (launchElOk) { launchElOk.style.pointerEvents = ""; launchElOk.style.opacity = ""; }
+        if (launchElOk) {
+          launchElOk.removeAttribute("aria-disabled");
+          launchElOk.removeAttribute("tabindex");
+          launchElOk.style.pointerEvents = "";
+          launchElOk.style.opacity = "";
+        }
 
         const lower = desc.toLowerCase();
         const isBuildAndDeploy = /\b(build|scaffold|maintain|deploy|funnel|front end|frontend|sveltekit|next\.js|hono|landing page|web app|microservice)\b/.test(lower) && /\b(deploy|funnel|stack|front end|frontend|api|app|site|code|schema|config)\b/.test(lower);
@@ -2037,10 +2061,10 @@ def render_maker_html() -> str:
         const slotNames = slots.length ? slots.map(s => s.name).join(", ") : "None (filesystem / local only)";
         const shortDesc = desc.length > 140 ? desc.slice(0, 137) + "..." : desc;
         document.getElementById("signoffCard").innerHTML =
-          `<div><strong>1. What it does:</strong> ${shortDesc.replace(/</g, "&lt;")}</div>` +
-          `<div><strong>2. Vessel &amp; Lock:</strong> <code>${vClass}</code> &middot; <code>${containment}</code> &middot; <code>${sync}</code> &middot; trigger <code>${trigger}</code></div>` +
-          `<div><strong>3. Keys to connect:</strong> <code>${slotNames}</code></div>` +
-          `<div><strong>4. Safety gate:</strong> <code>${profile.action}</code> &rarr; <code>${gate}</code></div>`;
+          `<div><strong>1. What it does:</strong> ${escapeHtml(shortDesc)}</div>` +
+          `<div><strong>2. Vessel &amp; Lock:</strong> <code>${escapeHtml(vClass)}</code> &middot; <code>${escapeHtml(containment)}</code> &middot; <code>${escapeHtml(sync)}</code> &middot; trigger <code>${escapeHtml(trigger)}</code></div>` +
+          `<div><strong>3. Keys to connect:</strong> <code>${escapeHtml(slotNames)}</code></div>` +
+          `<div><strong>4. Safety gate:</strong> <code>${escapeHtml(profile.action)}</code> &rarr; <code>${escapeHtml(gate)}</code></div>`;
         document.getElementById("previewCode").textContent = latestBundle[activeTab];
       }
 
@@ -2549,6 +2573,7 @@ def render_partners_html() -> str:
           badge.className = "pill-err";
           badge.textContent = "BLOCKED · SECRET DETECTED IN INPUT";
           link.setAttribute("aria-disabled", "true");
+          link.setAttribute("tabindex", "-1");
           link.style.pointerEvents = "none";
           link.style.opacity = "0.45";
           link.href = "#";
@@ -2556,6 +2581,7 @@ def render_partners_html() -> str:
           badge.className = "pill-ok";
           badge.textContent = "READY · PRE-FLIGHT PASSED";
           link.removeAttribute("aria-disabled");
+          link.removeAttribute("tabindex");
           link.style.pointerEvents = "auto";
           link.style.opacity = "1";
           link.href = "https://github.com/futr-work/shipbroker/issues/new?title=" +

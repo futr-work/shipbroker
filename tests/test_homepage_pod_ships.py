@@ -264,6 +264,11 @@ class HomepagePodShipsTests(unittest.TestCase):
         self.assertIn("decodeURIComponent(raw)", index_html)
         self.assertRegex(index_html, r"try\s*\{\s*target\s*=\s*decodeURIComponent\(raw\)")
         self.assertIn("#shipDetailDialog .cmd-box code", index_html)
+        self.assertIn("flex-shrink: 0;", index_html)
+        self.assertIn("clearShipHash", index_html)
+        self.assertIn('setAttribute("aria-disabled", "true")', maker_html)
+        self.assertIn("escapeHtml(shortDesc)", maker_html)
+        self.assertIn('setAttribute("tabindex", "-1")', partners_html)
         for html in (index_html, maker_html, partners_html):
             self.assertIn('<link rel="icon" href="data:image/svg+xml,', html)
         self.assertIsNone(re.search(r"<h1[^>]*>.*?<em>", index_html, re.DOTALL))
