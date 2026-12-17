@@ -73,6 +73,16 @@ Just like every real ship needs a hull, a bridge, an engine room, a rudder, and 
 
 ---
 
+## Shipmates and stations
+
+A **Shipmate** owns a responsibility aboard a Ship. A **station** tells the buyer what that person or agent delivers, where their authority ends and who checks the result. The buyer can change models while keeping that division of work.
+
+For example, the [Pilot Boat](examples/pilot-boat-intake/ship.yaml) names an operations lead as Captain and declares two Engine Room roles, classifier and router. The Ship can prepare a work packet under its declared gates. Sending an external reply requires a human decision. The Captain title alone gives neither role permission to send it.
+
+Use the [crew guide](docs/SHIPMATES.md) to describe department leads, handoffs and proof in a package README. It includes a proposed SEO/AGO crew and a checklist for buyers. The current v1 contract uses `bridge` and `engine_room.roles`. A crew chart is documentation and adds no runtime authority.
+
+---
+
 ## The 12 Free Standard Open-Source Ships (Full Shipyard Pipeline)
 
 Shipbroker includes **12 free, Apache-2.0 Standard Ships** that cover the **entire end-to-end pipeline** of running a modern company or Shipyard — generic enough to run out of the box, and cleanly structured so you can fork and customize any vessel in full:

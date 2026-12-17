@@ -42,6 +42,7 @@ You MUST automatically lock all of the following without waiting for the user to
 
 ### 3. Engine Room & Secret Hygiene Rules
 - Never name a specific model vendor or model ID in `ship.yaml`. Use capability tiers only: `fast`, `reasoning`, `builder`, `creative`, `auditor`.
+- In `charts/mission-brief.md`, describe each Shipmate’s responsibility, allowed actions, handoff and evidence. Identify decisions reserved for the operator. Keep department titles and reporting lines in prose. Use only supported fields in `ship.yaml`.
 - Any role processing untrusted external input (webhooks, forms, chat, GitHub issues, scraped pages) MUST set `untrusted_input: true`.
 - When `require_cross_family_audit: true`, include an `auditor` role with `different_family_from` pointing to the primary operator/builder role.
 - Never embed real API keys, tokens, or passwords. Declare every needed credential as a named entry in `rigging.secret_slots`.
@@ -66,6 +67,8 @@ Return the following 5 sections in order:
 ---
 
 ## Using the Generated Ship
+
+Review the [Shipmate handoffs](SHIPMATES.md) in the generated mission brief before commissioning.
 
 1. Paste the generated `ship.yaml` into [Ship Maker](https://ships.futr.work/maker.html) or save the files into a directory.
 2. Validate locally with zero dependencies:
