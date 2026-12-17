@@ -56,7 +56,7 @@ Return the following 5 sections in order:
    - **Safety gate:** what requires human approval before going live.
 2. **`ship.yaml`** — Complete, valid `https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json` manifest.
 3. **`listing.yaml`** — Complete, valid `https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json` manifest (if commercial, enforce `platform_fee_bps: 1000` and total third-party splits `<= 5000 bps`).
-4. **`charts/mission-brief.md`** — Concise operating brief, config schema rules, compliance checklist, and `Done When` criteria.
+4. **`charts/mission-brief.md`** — Concise operating brief, config schema rules, compliance checklist, and `Done When` criteria. Describe each Shipmate’s responsibility, allowed actions, handoff and evidence. Identify decisions reserved for the operator. Keep reporting lines in the brief and use only supported fields in `ship.yaml`.
 5. **`tests/test_sea_trials.py`** — Offline, zero-dependency Python `unittest` suite verifying required config fields, fail-closed compliance checks, and zero-secret output hygiene.
 
 ### User's Goal
@@ -66,6 +66,8 @@ Return the following 5 sections in order:
 ---
 
 ## Using the Generated Ship
+
+Use the [crew guide](SHIPMATES.md) to check the generated mission brief before commissioning.
 
 1. Paste the generated `ship.yaml` into [Ship Maker](https://ships.futr.work/maker.html) or save the files into a directory.
 2. Validate locally with zero dependencies:
