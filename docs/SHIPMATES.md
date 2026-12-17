@@ -17,19 +17,19 @@ Describe the crew in the mission brief or package README. For each station, name
 
 A department name does not create a process. The [v1 schema](../spec/schemas/ship.v1.schema.json) has no field for a reporting hierarchy. Use the brief for titles and reporting lines. Implement handoffs in the workload or a [Shipyard Formula](https://github.com/futr-work/shipyard#pluggable-crew--advisor).
 
-For a working example, see the [Creative Catamaran manifest](../examples/creative-catamaran-content/ship.yaml). Its researcher handles untrusted input, its copywriter drafts and its brand auditor requires a different model family from the copywriter. Publishing a social post requires human approval.
+The [Creative Catamaran manifest](../examples/creative-catamaran-content/ship.yaml) shows why the distinction matters. Its researcher handles untrusted input and its copywriter drafts. The brand auditor declares `different_family_from: "copywriter"`, while `rudder.require_cross_family_audit` is false. A buyer who needs independent review should require it in policy and test that the Harbor rejects a same-family pairing. The manifest also reserves social publishing for human approval.
 
 ## Proposed SEO/AGO crew
 
-This design illustrates a search and AI visibility charter. It is a proposal for package authors. No SEO service or customer access is included with this guide.
+In this proposed charter, SEO covers search engine optimization and AGO covers visibility in AI-generated answers. This example grants no access to customer systems.
 
-The owner sets the business goal, spend limit and publication policy. The Captain chooses priorities within that mandate. The First Officer coordinates the work and returns exceptions to the Captain. Each department lead is accountable for a specific handoff.
+The owner appoints a Harbor operator and sets the business goal, spend limit and publication policy. The Captain chooses priorities within that mandate. The First Officer coordinates the work and returns exceptions to the Captain. Each department lead is accountable for a specific handoff.
 
 | Station | Responsibility | Handoff |
 |---|---|---|
 | Navigator | Find a search opportunity and check whether the evidence is strong enough | Query, landing page, date range and baseline to the First Officer |
 | Surveyor | Check local service coverage and directory listings | Verified facts and unresolved claims to the editor |
-| Chief Engineer | Diagnose indexing, canonical or internal linking problems | Reproducible finding and a reversible change for inspection |
+| Chief Engineer | Diagnose indexing, canonical or internal linking problems | Reproducible finding and a reversible change to the Inspector |
 | Editor | Coordinate research, writing and original imagery | Sourced draft and change summary to the Inspector |
 | Communications Officer | Check how AI answers cite the business | Dated prompts, cited URLs and missing evidence to the Navigator |
 | Inspector | Independently check the exact revision against the Order | Acceptance or revision request with evidence to the Captain |
