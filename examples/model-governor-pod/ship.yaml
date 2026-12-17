@@ -1,0 +1,78 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "model-governor-pod"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "escort-frigate"
+  vessel_family: "defense"
+  containment: "airgapped"
+  description: "Evaluates AI provider rate limits, error spikes, latency, and spend ceilings read-only to recommend zero-lock-in failover routes."
+  limits:
+    max_run_seconds: 60
+    max_tokens_per_run: 50000
+    max_concurrency: 4
+
+bridge:
+  captain_role: "platform-lead"
+  kill_switch: true
+  triggers:
+    - type: "event"
+      event: "llm.gateway.telemetry"
+    - type: "on_demand"
+  approval_gates:
+    - action: "governor.routing_verdict"
+      mode: "read_only"
+
+engine_room:
+  roles:
+    telemetry_reader: { tier: "fast", untrusted_input: true }
+    auditor: { tier: "auditor", different_family_from: "telemetry_reader" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 20
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "payments/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["audit"]
+  mcp_servers: ["telemetry-readonly"]
+  secret_slots: []
+
+cargo:
+  inputs:
+    - name: "provider_health_telemetry"
+      format: "json"
+  outputs:
+    - name: "routing_and_budget_verdict"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "fleet"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "http"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["receipt", "lesson"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/model-governor-playbook.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify HTTP 429 failover selection, hard budget ceiling enforcement, and Class A read-only posture."

@@ -1,0 +1,90 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "no-show-shield-pod"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "tugboat"
+  vessel_family: "support"
+  containment: "regulated"
+  description: "Monitors upcoming calendar bookings, processes two-way client confirmations or reschedule replies, and drafts reminder SMS with human sign-off."
+  limits:
+    max_run_seconds: 60
+    max_tokens_per_run: 50000
+    max_concurrency: 4
+
+bridge:
+  captain_role: "operations-lead"
+  kill_switch: true
+  triggers:
+    - type: "cron"
+      schedule: "*/15 * * * *"
+    - type: "webhook"
+      event: "sms.reply.received"
+  approval_gates:
+    - action: "outbound.sms"
+      mode: "human_required"
+    - action: "calendar.reschedule_draft"
+      mode: "auto_after_sea_trial"
+
+engine_room:
+  roles:
+    monitor: { tier: "fast", untrusted_input: true }
+    scheduler: { tier: "reasoning", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "scheduler" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 15
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["intake-classify"]
+  mcp_servers: ["calendar-draft", "sms-draft-only"]
+  secret_slots:
+    - name: "CALENDAR_API_TOKEN"
+      scope: "calendar:read_write_draft"
+      required: true
+      description: "Scoped calendar credential for reading bookings and proposing alternate slots."
+    - name: "SMS_GATEWAY_TOKEN"
+      scope: "sms:draft_and_send"
+      required: true
+      description: "Scoped SMS credential for appointment confirmation reminders."
+
+cargo:
+  inputs:
+    - name: "appointment_reply_event"
+      format: "json"
+  outputs:
+    - name: "booking_status_packet"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "ship"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "local_only"
+    mode: "append_only_log"
+    transport: "none"
+    replicate_kinds: []
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/no-show-playbook.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify appointment confirmation parsing, slot release on reschedule, opt-out suppression, and human-gated SMS."

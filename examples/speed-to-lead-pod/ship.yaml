@@ -1,0 +1,91 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "speed-to-lead-pod"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "reefer"
+  vessel_family: "cargo"
+  containment: "regulated"
+  description: "Scores inbound form and ad leads immediately, prepares sales rep whisper-connect briefs, and queues personalized SMS drafts for human sign-off."
+  limits:
+    max_run_seconds: 60
+    max_tokens_per_run: 50000
+    max_concurrency: 4
+
+bridge:
+  captain_role: "revops-lead"
+  kill_switch: true
+  triggers:
+    - type: "webhook"
+      event: "lead.form.submitted"
+    - type: "on_demand"
+  approval_gates:
+    - action: "outbound.sms"
+      mode: "human_required"
+    - action: "outbound.voice"
+      mode: "human_required"
+    - action: "crm.create_draft"
+      mode: "auto_after_sea_trial"
+
+engine_room:
+  roles:
+    enricher: { tier: "fast", untrusted_input: true }
+    qualifier: { tier: "reasoning", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "qualifier" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 15
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["lead-routing-optimizer"]
+  mcp_servers: ["sms-draft-only", "crm-draft-only"]
+  secret_slots:
+    - name: "SMS_GATEWAY_TOKEN"
+      scope: "sms:draft_and_send"
+      required: true
+      description: "Scoped SMS gateway credential for sub-minute lead follow-up texts."
+    - name: "CRM_API_TOKEN"
+      scope: "leads:write_draft"
+      required: true
+      description: "Scoped CRM token restricted to creating lead records and whisper briefs."
+
+cargo:
+  inputs:
+    - name: "lead_form_submission"
+      format: "json"
+  outputs:
+    - name: "whisper_and_sms_packet"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "ship"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "local_only"
+    mode: "append_only_log"
+    transport: "none"
+    replicate_kinds: []
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/speed-to-lead-playbook.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify lead scoring, whisper brief drafting, opt-out handling, and human-gated outbound outreach."

@@ -1,0 +1,89 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "voice-receptionist-pod"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "pilot-boat"
+  vessel_family: "support"
+  containment: "regulated"
+  description: "Answers inbound customer calls, qualifies buyer intent and urgency, proposes calendar slots, and routes call summaries with human sign-off."
+  limits:
+    max_run_seconds: 60
+    max_tokens_per_run: 50000
+    max_concurrency: 4
+
+bridge:
+  captain_role: "operations-lead"
+  kill_switch: true
+  triggers:
+    - type: "webhook"
+      event: "voice.call.inbound"
+    - type: "on_demand"
+  approval_gates:
+    - action: "outbound.voice"
+      mode: "human_required"
+    - action: "calendar.book_draft"
+      mode: "auto_after_sea_trial"
+
+engine_room:
+  roles:
+    intake: { tier: "fast", untrusted_input: true }
+    qualifier: { tier: "reasoning", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "qualifier" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 15
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["intake-classify"]
+  mcp_servers: ["telephony-bridge", "calendar-draft"]
+  secret_slots:
+    - name: "TELEPHONY_API_TOKEN"
+      scope: "voice:inbound,calls:answer"
+      required: true
+      description: "Scoped telephony credential for inbound call audio and call-control webhooks."
+    - name: "CALENDAR_API_TOKEN"
+      scope: "calendar:events:write_draft"
+      required: true
+      description: "Scoped calendar credential for checking availability and proposing booking drafts."
+
+cargo:
+  inputs:
+    - name: "inbound_call_packet"
+      format: "json"
+  outputs:
+    - name: "call_qualification_receipt"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "ship"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "local_only"
+    mode: "append_only_log"
+    transport: "none"
+    replicate_kinds: []
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/voice-reception-playbook.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify call intent qualification, opt-out suppression, secret redaction, and human-gated booking."

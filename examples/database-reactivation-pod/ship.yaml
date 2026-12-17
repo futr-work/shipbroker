@@ -1,0 +1,85 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "database-reactivation-pod"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "reefer"
+  vessel_family: "cargo"
+  containment: "regulated"
+  description: "Ingests dormant lead lists, enforces strict opt-out and velocity limits, and drafts 9-word conversational SMS reactivation sequences for human approval."
+  limits:
+    max_run_seconds: 90
+    max_tokens_per_run: 50000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "revops-lead"
+  kill_switch: true
+  triggers:
+    - type: "on_demand"
+    - type: "cron"
+      schedule: "0 15 * * 1-5"
+  approval_gates:
+    - action: "outbound.sms"
+      mode: "human_required"
+    - action: "campaign.batch_draft"
+      mode: "auto_after_sea_trial"
+
+engine_room:
+  roles:
+    sanitizer: { tier: "fast", untrusted_input: true }
+    copywriter: { tier: "reasoning", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "copywriter" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 15
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["lead-routing-optimizer"]
+  mcp_servers: ["sms-draft-only"]
+  secret_slots:
+    - name: "SMS_GATEWAY_TOKEN"
+      scope: "sms:draft_and_send"
+      required: true
+      description: "Scoped SMS gateway token for staggered dormant lead reactivation messages."
+
+cargo:
+  inputs:
+    - name: "dormant_lead_batch"
+      format: "json"
+  outputs:
+    - name: "reactivation_campaign_draft"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "ship"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "local_only"
+    mode: "append_only_log"
+    transport: "none"
+    replicate_kinds: []
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/reactivation-playbook.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify opt-out filtering, velocity cap enforcement, injection quarantine, and human-gated SMS drafts."

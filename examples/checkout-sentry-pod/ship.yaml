@@ -1,0 +1,82 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "checkout-sentry-pod"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "minesweeper"
+  vessel_family: "defense"
+  containment: "standard"
+  description: "Audits synthetic checkout probes, lead capture forms, and webhook health read-only to catch broken conversion flows immediately."
+  limits:
+    max_run_seconds: 60
+    max_tokens_per_run: 50000
+    max_concurrency: 4
+
+bridge:
+  captain_role: "revenue-ops-lead"
+  kill_switch: true
+  triggers:
+    - type: "cron"
+      schedule: "*/5 * * * *"
+    - type: "on_demand"
+  approval_gates:
+    - action: "sentry.report"
+      mode: "read_only"
+
+engine_room:
+  roles:
+    probe_reader: { tier: "fast", untrusted_input: true }
+    auditor: { tier: "auditor", different_family_from: "probe_reader" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 15
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "payments/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["audit"]
+  mcp_servers: ["synthetic-probe-readonly", "alert-notifier"]
+  secret_slots:
+    - name: "ALERT_WEBHOOK_TOKEN"
+      scope: "alerts:read_only_notify"
+      required: true
+      description: "Scoped outbound alert webhook credential for notifying operators on checkout or form failures."
+
+cargo:
+  inputs:
+    - name: "synthetic_probe_results"
+      format: "json"
+  outputs:
+    - name: "checkout_health_verdict"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "fleet"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "http"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["receipt", "lesson"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/checkout-sentry-playbook.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify read-only checkout probe classification, secret redaction, and injection quarantine."

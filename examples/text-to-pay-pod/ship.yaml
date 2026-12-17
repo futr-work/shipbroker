@@ -1,0 +1,89 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "text-to-pay-pod"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "reefer"
+  vessel_family: "cargo"
+  containment: "regulated"
+  description: "Validates invoice balances and payment requests under strict money airgap and prepares SMS payment link drafts for human approval."
+  limits:
+    max_run_seconds: 60
+    max_tokens_per_run: 50000
+    max_concurrency: 4
+
+bridge:
+  captain_role: "finance-operator"
+  kill_switch: true
+  triggers:
+    - type: "webhook"
+      event: "invoice.due"
+    - type: "on_demand"
+  approval_gates:
+    - action: "payment.link"
+      mode: "human_required"
+    - action: "outbound.sms"
+      mode: "human_required"
+
+engine_room:
+  roles:
+    validator: { tier: "fast", untrusted_input: true }
+    biller: { tier: "reasoning", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "biller" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 15
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "payments/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["lead-routing-optimizer"]
+  mcp_servers: ["payment-draft-only", "sms-draft-only"]
+  secret_slots:
+    - name: "PAYMENT_API_TOKEN"
+      scope: "invoices:create_link"
+      required: true
+      description: "Scoped billing credential limited to generating customer checkout links."
+    - name: "SMS_GATEWAY_TOKEN"
+      scope: "sms:draft_and_send"
+      required: true
+      description: "Scoped SMS credential for delivering approved invoice settlement links."
+
+cargo:
+  inputs:
+    - name: "invoice_request"
+      format: "json"
+  outputs:
+    - name: "payment_link_draft"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "ship"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "local_only"
+    mode: "append_only_log"
+    transport: "none"
+    replicate_kinds: []
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/text-to-pay-playbook.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify positive amount bounds, money airgap, opt-out compliance, and human-gated payment link dispatch."

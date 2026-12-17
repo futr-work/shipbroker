@@ -1,0 +1,85 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "content-creator-pod"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "creative-catamaran"
+  vessel_family: "custom"
+  containment: "regulated"
+  description: "Turns company milestones, customer wins, and briefs into brand-aligned LinkedIn, X, and SEO drafts queued for human publish approval."
+  limits:
+    max_run_seconds: 120
+    max_tokens_per_run: 80000
+    max_concurrency: 4
+
+bridge:
+  captain_role: "brand-director"
+  kill_switch: true
+  triggers:
+    - type: "cron"
+      schedule: "0 14 * * 1-5"
+    - type: "on_demand"
+  approval_gates:
+    - action: "social.publish"
+      mode: "human_required"
+    - action: "cms.drafts_save"
+      mode: "auto_after_sea_trial"
+
+engine_room:
+  roles:
+    researcher: { tier: "fast", untrusted_input: true }
+    copywriter: { tier: "creative", untrusted_input: false }
+    brand_auditor: { tier: "auditor", different_family_from: "copywriter" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 20
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "billing/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["copywriting", "social-content", "stop-slop"]
+  mcp_servers: ["cms-drafts"]
+  secret_slots:
+    - name: "PUBLISH_QUEUE_TOKEN"
+      scope: "cms:drafts_write"
+      required: true
+      description: "Scoped CMS credential limited to saving unpublished content drafts."
+
+cargo:
+  inputs:
+    - name: "milestone_source_brief"
+      format: "json"
+  outputs:
+    - name: "multi_channel_drafts"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "ship"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["receipt", "lesson"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/content-creator-playbook.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify multi-channel draft formatting, injection quarantine, secret redaction, and human-gated publishing."

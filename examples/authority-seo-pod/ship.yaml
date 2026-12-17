@@ -1,0 +1,79 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "authority-seo-pod"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "survey-vessel"
+  vessel_family: "intelligence"
+  containment: "airgapped"
+  description: "Monitors robots.txt crawler permissions and XML sitemaps read-only to catch accidental search ranking and AI citation regressions."
+  limits:
+    max_run_seconds: 60
+    max_tokens_per_run: 50000
+    max_concurrency: 4
+
+bridge:
+  captain_role: "growth-lead"
+  kill_switch: true
+  triggers:
+    - type: "cron"
+      schedule: "0 6 * * *"
+    - type: "on_demand"
+  approval_gates:
+    - action: "seo.audit_report"
+      mode: "read_only"
+
+engine_room:
+  roles:
+    crawler_reader: { tier: "fast", untrusted_input: true }
+    analyst: { tier: "reasoning", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "analyst" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 20
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["seo-audit"]
+  mcp_servers: ["public-http-readonly"]
+  secret_slots: []
+
+cargo:
+  inputs:
+    - name: "robots_and_sitemap_snapshot"
+      format: "json"
+  outputs:
+    - name: "crawler_governance_report"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "fleet"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "http"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["fact", "receipt"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/authority-seo-playbook.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify robots.txt disallow parsing, AI crawler governance checks, sitemap URL validation, and Class A read-only posture."

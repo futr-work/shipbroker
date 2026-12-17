@@ -1,0 +1,85 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "missed-call-textback-pod"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "reefer"
+  vessel_family: "cargo"
+  containment: "regulated"
+  description: "Detects missed inbound calls, enforces opt-out suppression, and drafts instant SMS recovery messages with human approval."
+  limits:
+    max_run_seconds: 60
+    max_tokens_per_run: 50000
+    max_concurrency: 4
+
+bridge:
+  captain_role: "revops-lead"
+  kill_switch: true
+  triggers:
+    - type: "webhook"
+      event: "telephony.call.missed"
+    - type: "on_demand"
+  approval_gates:
+    - action: "outbound.sms"
+      mode: "human_required"
+    - action: "crm.create_draft"
+      mode: "auto_after_sea_trial"
+
+engine_room:
+  roles:
+    classifier: { tier: "fast", untrusted_input: true }
+    responder: { tier: "reasoning", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "responder" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 15
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["intake-classify"]
+  mcp_servers: ["telephony-webhook", "sms-draft-only"]
+  secret_slots:
+    - name: "SMS_GATEWAY_TOKEN"
+      scope: "sms:draft_and_send"
+      required: true
+      description: "Scoped SMS gateway credential for sending approved missed-call follow-up texts."
+
+cargo:
+  inputs:
+    - name: "missed_call_event"
+      format: "json"
+  outputs:
+    - name: "textback_sms_draft"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "ship"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "mcp"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "local_only"
+    mode: "append_only_log"
+    transport: "none"
+    replicate_kinds: []
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/missed-call-playbook.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify missed-call textback drafting, DNC suppression, secret scrubbing, and human-gated SMS."
