@@ -172,6 +172,15 @@ def build_registry_entry(
             }
             for s in ship["rigging"]["secret_slots"]
         ],
+        "bridge": {
+            "triggers": ship["bridge"]["triggers"],
+            "approval_gates": ship["bridge"]["approval_gates"],
+        },
+        "rudder": ship["rudder"],
+        "sea_trials": {
+            "require_zero_secrets_in_output": bool(ship["sea_trials"].get("require_zero_secrets_in_output", True)),
+            "rubric": ship["sea_trials"].get("rubric", ""),
+        },
         # Descriptive only. Admission to a runtime requires a separate operator decision.
         **({"offline_workload": ship["offline_workload"]} if "offline_workload" in ship else {}),
         "distribution": distribution,
@@ -341,6 +350,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Shipbroker open-source and commercial Ship registry for futr.work modular business pods. Inspect ship.v1 manifests, safety ratings, and launch in Managed Harbor." />
   <title>Shipbroker Directory — Build your AI fleet once. Run it on any model.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -348,28 +358,30 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
   <style>
     :root {{
       --bg: #f6f5f0;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-solid: #ffffff;
+      --bg-elevated: #efeee8;
+      --surface: rgba(252, 251, 248, 0.92);
+      --surface-solid: #fcfbf8;
       --ink: #14161a;
-      --muted: #555b66;
-      --dim: #7b8290;
+      --muted: #4f5560;
+      --dim: #666d7a;
       --line: rgba(20, 22, 26, 0.13);
-      --line-strong: rgba(20, 22, 26, 0.42);
+      --line-strong: rgba(20, 22, 26, 0.36);
       --texture: rgba(20, 22, 26, 0.028);
       --marine: #0b4f6c;
-      --marine-soft: rgba(11, 79, 108, 0.08);
+      --marine-soft: rgba(11, 79, 108, 0.09);
       --emerald: #0f6b4f;
-      --emerald-soft: rgba(15, 107, 79, 0.08);
+      --emerald-soft: rgba(15, 107, 79, 0.09);
       --ochre: #9a5b13;
-      --ochre-soft: rgba(154, 91, 19, 0.08);
+      --ochre-soft: rgba(154, 91, 19, 0.09);
       --plum: #5b3a82;
-      --plum-soft: rgba(91, 58, 130, 0.08);
+      --plum-soft: rgba(91, 58, 130, 0.09);
       --code-bg: #14161a;
       --code-ink: #edece6;
       --corner: 14px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }}
     * {{ box-sizing: border-box; }}
+    html, body {{ overflow-x: clip; }}
     body {{
       margin: 0;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -380,9 +392,21 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }}
+    :focus-visible {{
+      outline: 2px solid var(--marine);
+      outline-offset: 2px;
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      *, *::before, *::after {{
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }}
+    }}
     code, pre, .mono {{
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }}
+    .tabular {{ font-variant-numeric: tabular-nums; }}
     a {{ color: var(--marine); text-decoration: none; transition: color 200ms var(--ease); }}
     a:hover {{ color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }}
     .wrap {{ max-width: 1260px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 72px; }}
@@ -409,8 +433,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      padding: 14px 22px;
+      gap: 14px 18px;
+      padding: 14px 20px;
       margin-bottom: 16px;
       border: 1px solid var(--line);
       background: var(--surface);
@@ -424,19 +448,20 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       display: grid; place-items: center;
       font-family: "JetBrains Mono", monospace;
       font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+      flex-shrink: 0;
     }}
     .brand-title {{ font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); }}
-    nav {{ display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }}
+    nav {{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-size: 13px; }}
     nav a {{ color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }}
     nav a.active, nav a:hover {{ color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }}
     nav a.nav-cta {{
-      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface-solid);
       border-bottom: 1px solid var(--ink);
     }}
-    nav a.nav-cta:hover {{ background: var(--marine); border-color: var(--marine); color: #ffffff; }}
+    nav a.nav-cta:hover {{ background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }}
     .hero {{
       margin: 0 0 16px;
-      padding: clamp(28px, 4vw, 48px) clamp(22px, 3vw, 40px);
+      padding: clamp(24px, 4vw, 48px) clamp(18px, 3vw, 40px);
       display: grid;
       grid-template-columns: 1.55fr 0.85fr;
       gap: 28px;
@@ -457,22 +482,24 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       margin: 16px 0 12px;
       font-family: "Instrument Serif", Georgia, serif;
       font-weight: 400;
-      font-size: clamp(38px, 5.2vw, 60px);
-      line-height: 1.03;
+      font-size: clamp(36px, 5.2vw, 60px);
+      line-height: 1.04;
       letter-spacing: -0.015em;
+      text-wrap: balance;
       color: var(--ink);
     }}
     .sub {{ color: var(--muted); max-width: 620px; margin: 0 0 24px; font-size: 15.5px; }}
     .cta-row {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }}
     .btn {{
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 18px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; font-size: 13px; font-weight: 600; font-family: inherit;
       border: 1px solid var(--line-strong); background: var(--surface-solid); color: var(--ink);
       cursor: pointer; transition: transform 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
     }}
-    .btn:hover {{ background: var(--ink); color: var(--bg); text-decoration: none; transform: translateY(-1px); }}
-    .btn-primary {{ background: var(--ink); color: var(--bg); border-color: var(--ink); }}
-    .btn-primary:hover {{ background: var(--marine); border-color: var(--marine); color: #ffffff; }}
+    .btn:hover {{ background: var(--ink); color: var(--surface-solid); text-decoration: none; transform: translateY(-1px); }}
+    .btn-primary {{ background: var(--ink); color: var(--surface-solid); border-color: var(--ink); }}
+    .btn-primary:hover {{ background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }}
+    .btn-sm {{ padding: 6px 12px; font-size: 12px; }}
     .ledger {{
       border: 1px solid var(--line);
       background: var(--surface-solid);
@@ -491,7 +518,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     }}
     .ledger-row:last-child {{ border-bottom: none; padding-bottom: 0; }}
     .ledger-row span:first-child {{ color: var(--muted); }}
-    .ledger-row strong {{ font-family: "JetBrains Mono", monospace; font-weight: 600; color: var(--ink); }}
+    .ledger-row strong {{ font-family: "JetBrains Mono", monospace; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }}
     .how-grid {{
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -528,7 +555,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       gap: 12px; margin-bottom: 14px;
     }}
     .seg-tabs {{
-      display: inline-flex; border: 1px solid var(--line-strong); background: var(--surface-solid);
+      display: inline-flex; flex-wrap: wrap; max-width: 100%;
+      border: 1px solid var(--line-strong); background: var(--surface-solid);
     }}
     .seg-tab {{
       border: none; border-right: 1px solid var(--line); background: transparent;
@@ -538,21 +566,35 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     }}
     .seg-tab:last-child {{ border-right: none; }}
     .seg-tab:hover {{ color: var(--ink); background: var(--bg); }}
-    .seg-tab.active {{ background: var(--ink); color: var(--bg); }}
+    .seg-tab.active {{ background: var(--ink); color: var(--surface-solid); }}
+    @media (max-width: 640px) {{
+      .seg-tabs {{ display: grid; grid-template-columns: 1fr; width: 100%; }}
+      .seg-tab {{ border-right: none; border-bottom: 1px solid var(--line); text-align: left; }}
+      .seg-tab:last-child {{ border-bottom: none; }}
+    }}
     .price-row {{
-      display: flex; justify-content: space-between; align-items: baseline;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap;
       padding: 10px 12px; margin-bottom: 12px;
       border: 1px solid var(--line); background: var(--bg);
     }}
-    .price-tag {{ font-family: "Instrument Serif", Georgia, serif; font-size: 24px; color: var(--ink); }}
+    .price-tag {{ font-family: "Instrument Serif", Georgia, serif; font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }}
     .split-note {{ font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--muted); }}
     .cta-charter {{
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 7px 14px; background: var(--ink); color: var(--bg);
-      font-size: 12.5px; font-weight: 600;
-      transition: background 160ms var(--ease);
+      padding: 7px 13px; background: var(--ink); color: var(--surface-solid);
+      border: 1px solid var(--ink);
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+      transition: background 160ms var(--ease), border-color 160ms var(--ease);
     }}
-    .cta-charter:hover {{ background: var(--marine); color: #ffffff; text-decoration: none; }}
+    .cta-charter:hover {{ background: var(--marine); border-color: var(--marine); color: var(--surface-solid); text-decoration: none; }}
+    .btn-inspect {{
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; background: var(--surface-solid); color: var(--ink);
+      border: 1px solid var(--line-strong); font-family: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: background 160ms var(--ease), color 160ms var(--ease);
+    }}
+    .btn-inspect:hover {{ background: var(--bg-elevated); border-color: var(--ink); }}
     .controls-frame {{
       border: 1px solid var(--line);
       background: var(--surface);
@@ -566,6 +608,9 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     }}
     @media (max-width: 900px) {{
       .controls {{ grid-template-columns: 1fr 1fr; }}
+    }}
+    @media (max-width: 520px) {{
+      .controls {{ grid-template-columns: 1fr; }}
     }}
     input, select {{
       width: 100%; padding: 9px 12px;
@@ -581,7 +626,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     }}
     .grid {{
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
       gap: 16px;
     }}
     @media (max-width: 520px) {{
@@ -590,7 +635,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     .hero > *, .grid > *, .how-grid > * {{ min-width: 0; }}
     .card {{
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: 22px; min-width: 0; overflow-wrap: anywhere;
+      padding: 20px; min-width: 0; overflow-wrap: anywhere;
       border: 1px solid var(--line);
       background: var(--surface-solid);
       transition: border-color 220ms var(--ease), transform 220ms var(--ease);
@@ -630,17 +675,56 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     }}
     .cmd-box code {{ overflow-x: auto; white-space: nowrap; }}
     .copy-btn {{
-      border: 1px solid rgba(255, 255, 255, 0.22); background: transparent; color: #ffffff;
+      border: 1px solid rgba(237, 236, 230, 0.28); background: transparent; color: var(--code-ink);
       padding: 4px 9px; font-family: "JetBrains Mono", monospace;
       font-size: 10.5px; cursor: pointer; flex-shrink: 0;
       transition: background 160ms var(--ease), color 160ms var(--ease);
     }}
-    .copy-btn:hover {{ background: #ffffff; color: var(--ink); }}
+    .copy-btn:hover {{ background: var(--surface-solid); color: var(--ink); }}
     .card-actions {{
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      font-size: 12.5px; font-weight: 600;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600;
       padding-top: 10px; border-top: 1px solid var(--line);
     }}
+    .card-cta-group {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }}
+    dialog#shipDetailDialog {{
+      max-width: 820px; width: calc(100% - 24px); max-height: 90vh;
+      margin: auto; padding: clamp(18px, 3vw, 28px);
+      border: 1px solid var(--ink); background: var(--surface-solid); color: var(--ink);
+      overflow-y: auto;
+    }}
+    dialog#shipDetailDialog::backdrop {{ background: rgba(20, 22, 26, 0.58); }}
+    .modal-head {{
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+      padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
+    }}
+    .modal-head h2 {{
+      margin: 4px 0 6px; font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400; font-size: clamp(28px, 3.6vw, 38px); line-height: 1.08;
+    }}
+    .modal-close {{
+      border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink);
+      padding: 6px 11px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; cursor: pointer;
+      flex-shrink: 0;
+    }}
+    .modal-close:hover {{ background: var(--ink); color: var(--surface-solid); }}
+    .detail-grid {{
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0;
+    }}
+    @media (max-width: 640px) {{ .detail-grid {{ grid-template-columns: 1fr; }} }}
+    .detail-box {{
+      border: 1px solid var(--line); background: var(--bg); padding: 12px 14px; font-size: 12.5px; min-width: 0; overflow-wrap: anywhere;
+    }}
+    .detail-box h3 {{
+      margin: 0 0 8px; font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--marine);
+    }}
+    .detail-kv {{ display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--line); }}
+    .detail-kv:last-child {{ border-bottom: none; }}
+    .detail-kv span:first-child {{ color: var(--muted); }}
+    .detail-kv code {{ font-size: 11.5px; color: var(--ink); }}
+    .detail-list {{ margin: 0; padding-left: 16px; color: var(--ink); }}
+    .detail-list li {{ margin: 4px 0; }}
     footer {{
       margin-top: 32px; padding: 16px 20px;
       border: 1px solid var(--line); background: var(--surface);
@@ -659,7 +743,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
           <div class="mono" style="font-size:11px;color:var(--dim)">ship.v1 · listing.v1 · Apache-2.0</div>
         </div>
       </div>
-      <nav>
+      <nav aria-label="Primary navigation">
+        <a href="https://futr.work" target="_blank" rel="noopener">futr.work Studio &nearr;</a>
         <a href="index.html" class="active">Directory</a>
         <a href="maker.html">Ship Maker</a>
         <a href="partners.html">Partners &amp; Submit</a>
@@ -671,7 +756,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     <section class="hero frame frame-brackets">
       <div>
         <div class="pill"><span class="dot"></span><span class="mono">OPEN STANDARD · SHIP.V1</span></div>
-        <h1>Build your AI fleet once.<br/><em>Run it on any model.</em></h1>
+        <h1>Build your AI fleet once.<br/>Run it on any model.</h1>
         <p class="sub">
           Pick a free open-source Ship or charter a commercial one. Plug in your own models and secrets vault. Keep your memory in your own Harbor.
         </p>
@@ -694,7 +779,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       <div class="how-step">
         <div class="how-num">01 · Shipbroker (Packaging &amp; Catalog)</div>
         <h3>Pick or draft a Ship</h3>
-        <p>Start with one of 12 free open-source Ships, charter a commercial one, or draft a custom <code>ship.yaml</code> in the <a href="maker.html">Ship Maker</a>.</p>
+        <p>Start with a verified open-source Ship or modular business pod, charter a commercial one, or draft a custom <code>ship.yaml</code> in the <a href="maker.html">Ship Maker</a>.</p>
       </div>
       <div class="how-step">
         <div class="how-num">02 · <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard</a> (Runtime Engine)</div>
@@ -719,8 +804,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
 
     <section class="controls-frame" aria-label="Filter Ships">
       <div class="controls">
-      <input id="searchInput" type="search" placeholder="Search ships, stages, classes..." />
-      <select id="stageFilter">
+      <input id="searchInput" type="search" aria-label="Search ships" placeholder="Search ships, stages, classes..." />
+      <select id="stageFilter" aria-label="Filter by pipeline stage">
         <option value="">All Stages</option>
         <option value="1-intake">Stage 1: Intake</option>
         <option value="2-research">Stage 2: Research</option>
@@ -730,18 +815,18 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         <option value="6-hygiene">Stage 6: Hygiene</option>
         <option value="custom">Custom Class</option>
       </select>
-      <select id="classFilter">
+      <select id="classFilter" aria-label="Filter by classification rating">
         <option value="">All Ratings</option>
         <option value="A">Class A: Airgapped / Read-Only</option>
         <option value="B">Class B: Human-Gated Write</option>
         <option value="C">Class C: Autonomous Audited</option>
       </select>
-      <select id="pricingFilter">
+      <select id="pricingFilter" aria-label="Filter by pricing model">
         <option value="">All Pricing</option>
         <option value="free">Free (Apache-2.0)</option>
         <option value="paid">Commercial Paid</option>
       </select>
-      <select id="syncFilter">
+      <select id="syncFilter" aria-label="Filter by sync mode">
         <option value="">All Sync Modes</option>
         <option value="local_only">local_only</option>
         <option value="hub_and_spoke">hub_and_spoke</option>
@@ -751,17 +836,45 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     </section>
 
     <div class="stats-bar">
-      <div></div>
+      <div>Click <strong>Inspect Ship</strong> on any listing to review attested safety gates, secret slots, and engine roles.</div>
       <div id="attestationLabel" class="mono"></div>
     </div>
 
     <main id="shipGrid" class="grid"></main>
 
     <footer>
-      <div>Apache-2.0 Open Standard · <code>futr-work/shipbroker</code></div>
+      <div>Apache-2.0 Open Standard · <code>futr-work/shipbroker</code> · <a href="https://futr.work" target="_blank" rel="noopener">futr.work Studio</a></div>
       <div class="mono" id="footerDigest"></div>
     </footer>
   </div>
+
+  <dialog id="shipDetailDialog" aria-labelledby="detailTitle">
+    <div class="modal-head">
+      <div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <span id="detailPkgId" class="pkg-id mono"></span>
+          <span id="detailRatingBadge" class="badge"></span>
+          <span id="detailPricingBadge" class="badge"></span>
+        </div>
+        <h2 id="detailTitle"></h2>
+        <p id="detailSummary" class="summary" style="margin:0;"></p>
+      </div>
+      <button type="button" id="closeShipDetailBtn" class="modal-close" aria-label="Close ship inspector">Close [Esc]</button>
+    </div>
+
+    <div class="cta-row" style="margin-bottom:14px;">
+      <a id="detailLaunchHarbor" class="btn btn-primary" href="https://app.futr.work" target="_blank" rel="noopener">Launch in Harbor &rarr;</a>
+      <a id="detailSourceLink" class="btn" href="#" target="_blank" rel="noopener">View Source &rarr;</a>
+      <button type="button" id="detailCopyLinkBtn" class="btn">Copy Deep Link</button>
+    </div>
+
+    <div class="cmd-box" style="margin-bottom:14px;">
+      <code id="detailCliCmd"></code>
+      <button type="button" id="detailCopyCliBtn" class="copy-btn">Copy CLI</button>
+    </div>
+
+    <div id="detailGrid" class="detail-grid"></div>
+  </dialog>
 
   <script id="shipbroker-registry-data" type="application/json">{embedded_json}</script>
   <script>
@@ -775,6 +888,194 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       function safeUrl(url) {{
         const s = String(url || "").trim();
         return /^https?:\\/\\//i.test(s) ? s : "#";
+      }}
+
+      function buildHarborLaunchUrl(entry) {{
+        const hull = entry.hull || {{}};
+        const logbook = entry.logbook || {{}};
+        const payload = {{
+          source: "shipbroker_directory",
+          package_id: entry.package_id,
+          slug: entry.slug || hull.id || "",
+          title: entry.title,
+          summary: entry.summary,
+          license: entry.license || "Apache-2.0",
+          pricing_model: entry.pricing_model || "free",
+          classification: entry.classification || undefined,
+          hull: {{
+            id: hull.id || entry.slug || "",
+            version: hull.version || "1.0.0",
+            node_kind: hull.node_kind || "ship",
+            vessel_class: hull.vessel_class || "pilot-boat",
+            vessel_family: hull.vessel_family || "support",
+            containment: hull.containment || "standard",
+            limits: hull.limits || {{ max_run_seconds: 60, max_tokens_per_run: 50000, max_concurrency: 4 }}
+          }},
+          engine_room: entry.engine_room || {{ roles: {{}} }},
+          logbook: {{
+            profile: logbook.profile || "hybrid",
+            scope: logbook.scope || "ship",
+            privacy_fence: logbook.privacy_fence || "tenant_only",
+            sync_topology: logbook.sync_topology || "hub_and_spoke",
+            cross_tenant_allowed: Boolean(logbook.cross_tenant_allowed)
+          }},
+          secret_slots: (entry.secret_slots || []).map(function (s) {{
+            return {{ name: s.name, scope: s.scope, required: Boolean(s.required) }};
+          }})
+        }};
+        if (entry.price_display) payload.price_display = entry.price_display;
+        try {{
+          const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
+          let bin = "";
+          for (let i = 0; i < jsonBytes.length; i++) bin += String.fromCharCode(jsonBytes[i]);
+          const b64url = btoa(bin).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
+          return "https://app.futr.work/#commission=" + b64url;
+        }} catch (_) {{
+          return "https://app.futr.work";
+        }}
+      }}
+
+      function openShipDetail(entry) {{
+        if (!entry) return;
+        const dialog = document.getElementById("shipDetailDialog");
+        const rCode = (entry.classification && entry.classification.rating_code) || "B";
+        const isFree = entry.pricing_model === "free";
+        const dist = entry.distribution || {{}};
+        const hull = entry.hull || {{}};
+        const limits = hull.limits || {{}};
+        const logbook = entry.logbook || {{}};
+        const roles = (entry.engine_room && entry.engine_room.roles) || {{}};
+        const slots = entry.secret_slots || [];
+        const compat = entry.compatibility || {{}};
+
+        document.getElementById("detailPkgId").textContent = entry.package_id;
+        const rBadge = document.getElementById("detailRatingBadge");
+        rBadge.className = "badge badge-" + rCode;
+        rBadge.textContent = (entry.classification && entry.classification.rating) || ("Class " + rCode);
+
+        const pBadge = document.getElementById("detailPricingBadge");
+        pBadge.className = "badge " + (isFree ? "badge-free" : "badge-paid");
+        pBadge.textContent = isFree ? "FREE · 0% fee" : ((entry.price_display || entry.pricing_model) + " · 10% platform");
+
+        document.getElementById("detailTitle").textContent = entry.title || entry.package_id;
+        document.getElementById("detailSummary").textContent = entry.summary || "";
+        document.getElementById("detailLaunchHarbor").href = buildHarborLaunchUrl(entry);
+
+        const srcBtn = document.getElementById("detailSourceLink");
+        if (isFree) {{
+          srcBtn.textContent = "GitHub Source →";
+          srcBtn.href = safeUrl(dist.source_url);
+        }} else {{
+          srcBtn.textContent = "Charter Ship →";
+          srcBtn.href = safeUrl(dist.checkout_url || dist.support_url);
+        }}
+
+        const syCmd = isFree
+          ? ("sy commission examples/" + (entry.slug || hull.id) + " && sy launch .harbor/" + (entry.slug || hull.id) + " --dry-run")
+          : (dist.commission_command || ("./bin/shipbroker commission " + entry.package_id));
+        document.getElementById("detailCliCmd").textContent = syCmd;
+
+        const copyBtn = document.getElementById("detailCopyCliBtn");
+        copyBtn.onclick = function () {{
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(syCmd);
+          copyBtn.textContent = "Copied";
+          setTimeout(function () {{ copyBtn.textContent = "Copy CLI"; }}, 1200);
+        }};
+
+        const copyLinkBtn = document.getElementById("detailCopyLinkBtn");
+        copyLinkBtn.onclick = function () {{
+          const deepUrl = window.location.origin + window.location.pathname + "#ship=" + encodeURIComponent(entry.slug || hull.id || entry.package_id);
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(deepUrl);
+          copyLinkBtn.textContent = "Copied Link!";
+          setTimeout(function () {{ copyLinkBtn.textContent = "Copy Deep Link"; }}, 1200);
+        }};
+
+        const roleHtml = Object.keys(roles).length
+          ? '<ul class="detail-list">' + Object.keys(roles).map(function (rk) {{
+              const rc = roles[rk] || {{}};
+              return '<li><code>' + escapeHtml(rk) + '</code> — tier <code>' + escapeHtml(rc.tier || "builder") + '</code>' +
+                (rc.untrusted_input ? ' · <code>untrusted_input=true</code>' : '') +
+                (rc.different_family_from ? ' · cross-family vs <code>' + escapeHtml(rc.different_family_from) + '</code>' : '') +
+                '</li>';
+            }}).join("") + '</ul>'
+          : '<p style="margin:0;color:var(--muted)">No roles declared.</p>';
+
+        const slotHtml = slots.length
+          ? '<ul class="detail-list">' + slots.map(function (s) {{
+              return '<li><code>' + escapeHtml(s.name) + '</code> (' + escapeHtml(s.scope || "scoped") + ', ' + (s.required ? "required" : "optional") + ')</li>';
+            }}).join("") + '</ul>'
+          : '<p style="margin:0;color:var(--emerald)">Zero external secret slots required.</p>';
+
+        const bridgeGates = entry.bridge && Array.isArray(entry.bridge.approval_gates) ? entry.bridge.approval_gates : null;
+        const gatesHtml = bridgeGates
+          ? '<ul class="detail-list">' + bridgeGates.map(function (g) {{
+              return '<li><code>' + escapeHtml(g.action) + '</code> &rarr; <code>' + escapeHtml(g.mode) + '</code></li>';
+            }}).join("") + '</ul>'
+          : '<p style="margin:0;color:var(--muted)">Commercial listing — details unlocked upon charter (Standard Shipyard guardrails).</p>';
+
+        const rudder = entry.rudder || null;
+        const rudderHtml = rudder
+          ? '<div class="detail-kv"><span>money_airgap</span><code>' + escapeHtml(String(rudder.money_airgap)) + '</code></div>' +
+            '<div class="detail-kv"><span>max_context_tokens</span><code class="tabular">' + escapeHtml(String(rudder.max_context_tokens || "")) + '</code></div>' +
+            '<div class="detail-kv"><span>idle_handoff_minutes</span><code class="tabular">' + escapeHtml(String(rudder.idle_handoff_minutes || "")) + '</code></div>' +
+            '<div class="detail-kv"><span>deny_paths</span><code>' + escapeHtml((rudder.deny_paths || []).join(", ")) + '</code></div>'
+          : '<p style="margin:0;color:var(--muted)">Standard Shipyard guardrails (<code>money_airgap=true</code>, <code>privacy_fence=tenant_only</code>).</p>';
+
+        const seaTrials = entry.sea_trials || null;
+        const trialsText = seaTrials && seaTrials.rubric
+          ? escapeHtml(seaTrials.rubric) + ' (zero secrets in output: <code>' + escapeHtml(String(seaTrials.require_zero_secrets_in_output)) + '</code>)'
+          : 'Commercial listing — details unlocked upon charter. Passes Shipbroker Classification &amp; Attestation checks.';
+
+        document.getElementById("detailGrid").innerHTML =
+          '<div class="detail-box">' +
+            '<h3>Hull &amp; Limits</h3>' +
+            '<div class="detail-kv"><span>hull.id</span><code>' + escapeHtml(hull.id || entry.slug) + '</code></div>' +
+            '<div class="detail-kv"><span>vessel_class</span><code>' + escapeHtml(hull.vessel_class || "") + ' (' + escapeHtml(hull.vessel_family || "custom") + ')</code></div>' +
+            '<div class="detail-kv"><span>pipeline_stage</span><code>' + escapeHtml(hull.pipeline_stage || "custom") + '</code></div>' +
+            '<div class="detail-kv"><span>containment</span><code>' + escapeHtml(hull.containment || "standard") + '</code></div>' +
+            '<div class="detail-kv"><span>limits</span><code class="tabular">' + escapeHtml((limits.max_run_seconds || 60) + "s · " + (limits.max_tokens_per_run || 50000) + " tok · x" + (limits.max_concurrency || 1)) + '</code></div>' +
+          '</div>' +
+          '<div class="detail-box">' +
+            '<h3>Logbook &amp; Compatibility</h3>' +
+            '<div class="detail-kv"><span>profile / scope</span><code>' + escapeHtml((logbook.profile || "hybrid") + " / " + (logbook.scope || "ship")) + '</code></div>' +
+            '<div class="detail-kv"><span>privacy_fence</span><code>' + escapeHtml(logbook.privacy_fence || "tenant_only") + '</code></div>' +
+            '<div class="detail-kv"><span>sync_topology</span><code>' + escapeHtml(logbook.sync_topology || "local_only") + '</code></div>' +
+            '<div class="detail-kv"><span>cross_tenant_allowed</span><code>' + escapeHtml(String(Boolean(logbook.cross_tenant_allowed))) + '</code></div>' +
+            '<div class="detail-kv"><span>shipyard_spec_min</span><code>' + escapeHtml(compat.shipyard_spec_min || "0.5.0") + '</code></div>' +
+          '</div>' +
+          '<div class="detail-box"><h3>Engine Room Roles</h3>' + roleHtml + '</div>' +
+          '<div class="detail-box"><h3>Rigging Secret Slots</h3>' + slotHtml + '</div>' +
+          '<div class="detail-box"><h3>Bridge Approval Gates</h3>' + gatesHtml + '</div>' +
+          '<div class="detail-box"><h3>Rudder Guardrails</h3>' + rudderHtml + '</div>' +
+          '<div class="detail-box" style="grid-column: 1 / -1;">' +
+            '<h3>Sea Trials &amp; Attestation</h3>' +
+            '<p style="margin:0 0 8px;">' + trialsText + '</p>' +
+            '<div class="detail-kv"><span>package_sha256</span><code>' + escapeHtml(entry.package_sha256 || "") + '</code></div>' +
+            '<div class="detail-kv"><span>distribution</span><code>' + escapeHtml((dist.kind || "open_source") + " · license=" + (entry.license || "Apache-2.0")) + '</code></div>' +
+          '</div>';
+
+        if (typeof dialog.showModal === "function") {{
+          if (!dialog.open) dialog.showModal();
+        }} else {{
+          dialog.setAttribute("open", "open");
+        }}
+      }}
+
+      function openShipFromUrl(data) {{
+        const entries = (data && data.entries) || [];
+        let target = "";
+        const hash = window.location.hash || "";
+        if (hash.startsWith("#ship=")) {{
+          target = decodeURIComponent(hash.slice("#ship=".length).trim());
+        }} else {{
+          const qs = new URLSearchParams(window.location.search || "").get("ship");
+          if (qs) target = qs.trim();
+        }}
+        if (!target) return;
+        const match = entries.find(function (e) {{
+          return e.slug === target || (e.hull && e.hull.id === target) || e.package_id === target;
+        }});
+        if (match) openShipDetail(match);
       }}
 
       function loadRegistry() {{
@@ -825,23 +1126,37 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
           return;
         }}
 
+        const byPkg = Object.create(null);
+        filtered.forEach(function (e) {{ byPkg[e.package_id] = e; }});
+
         grid.innerHTML = filtered.map(function (e) {{
           const rCode = e.classification.rating_code || "B";
           const dist = e.distribution || {{}};
           const isFree = e.pricing_model === "free";
           const cmd = dist.commission_command || ("./bin/shipbroker commission " + e.package_id);
-          const roles = Object.keys((e.engine_room && e.engine_room.roles) || {{}});
-          const slots = (e.secret_slots || []).length;
+          const launchUrl = buildHarborLaunchUrl(e);
           const actionBlock = isFree
-            ? '<div class="cmd-box"><code>' + escapeHtml(cmd) + '</code><button class="copy-btn" data-copy="' + escapeHtml(cmd) + '">Copy</button></div>' +
+            ? '<div class="cmd-box"><code>' + escapeHtml(cmd) + '</code><button type="button" class="copy-btn" data-copy="' + escapeHtml(cmd) + '">Copy</button></div>' +
               '<div class="card-actions">' +
-                '<span class="badge badge-free">FREE · 0% fee</span>' +
-                '<a href="' + escapeHtml(safeUrl(dist.source_url)) + '" target="_blank" rel="noopener">GitHub &rarr;</a>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<span class="badge badge-free">FREE · 0% fee</span>' +
+                  '<a href="' + escapeHtml(safeUrl(dist.source_url)) + '" target="_blank" rel="noopener">GitHub &rarr;</a>' +
+                '</div>' +
+                '<div class="card-cta-group">' +
+                  '<button type="button" class="btn-inspect" data-inspect="' + escapeHtml(e.package_id) + '">Inspect Ship</button>' +
+                  '<a class="cta-charter" href="' + escapeHtml(launchUrl) + '" target="_blank" rel="noopener">Launch in Harbor &rarr;</a>' +
+                '</div>' +
               '</div>'
             : '<div class="price-row"><span class="price-tag">' + escapeHtml(e.price_display || e.pricing_model) + '</span><span class="split-note">10% platform · &ge;' + Math.round((dist.builder_min_share_bps || 5000) / 100) + '% builder</span></div>' +
               '<div class="card-actions">' +
-                '<span class="badge badge-paid">Private Repo · Signed Token</span>' +
-                '<a class="cta-charter" href="' + escapeHtml(safeUrl(dist.checkout_url || dist.support_url)) + '" target="_blank" rel="noopener">Charter Ship &rarr;</a>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<span class="badge badge-paid">Private Repo</span>' +
+                  '<a href="' + escapeHtml(safeUrl(dist.checkout_url || dist.support_url)) + '" target="_blank" rel="noopener">Charter &rarr;</a>' +
+                '</div>' +
+                '<div class="card-cta-group">' +
+                  '<button type="button" class="btn-inspect" data-inspect="' + escapeHtml(e.package_id) + '">Inspect Ship</button>' +
+                  '<a class="cta-charter" href="' + escapeHtml(launchUrl) + '" target="_blank" rel="noopener">Launch in Harbor &rarr;</a>' +
+                '</div>' +
               '</div>';
 
           return '<article class="card">' +
@@ -872,7 +1187,35 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
             setTimeout(function () {{ btn.textContent = "Copy"; }}, 1200);
           }});
         }});
+
+        grid.querySelectorAll(".btn-inspect").forEach(function (btn) {{
+          btn.addEventListener("click", function () {{
+            const pid = btn.getAttribute("data-inspect") || "";
+            const entry = byPkg[pid];
+            if (entry) {{
+              if (window.history && window.history.replaceState) {{
+                window.history.replaceState(null, "", "#ship=" + encodeURIComponent(entry.slug || (entry.hull && entry.hull.id) || pid));
+              }}
+              openShipDetail(entry);
+            }}
+          }});
+        }});
       }}
+
+      const detailDialog = document.getElementById("shipDetailDialog");
+      document.getElementById("closeShipDetailBtn").addEventListener("click", function () {{
+        if (typeof detailDialog.close === "function") detailDialog.close();
+        else detailDialog.removeAttribute("open");
+        if (window.location.hash.startsWith("#ship=") && window.history && window.history.replaceState) {{
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }}
+      }});
+      detailDialog.addEventListener("click", function (ev) {{
+        if (ev.target === detailDialog) {{
+          if (typeof detailDialog.close === "function") detailDialog.close();
+          else detailDialog.removeAttribute("open");
+        }}
+      }});
 
       loadRegistry().then(function (data) {{
         ["searchInput", "stageFilter", "classFilter", "pricingFilter", "syncFilter"].forEach(function (id) {{
@@ -906,6 +1249,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
           }});
         }});
         render(data);
+        openShipFromUrl(data);
+        window.addEventListener("hashchange", function () {{ openShipFromUrl(data); }});
       }});
     }})();
   </script>
@@ -920,6 +1265,7 @@ def render_maker_html() -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Shipbroker Interactive Ship Maker — turn plain English into a validated ship.v1 and listing.v1 package and launch directly in Managed Harbor." />
   <title>Shipbroker Ship Maker — Build your AI fleet once. Run it on any model.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -927,17 +1273,18 @@ def render_maker_html() -> str:
   <style>
     :root {
       --bg: #f6f5f0;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-solid: #ffffff;
+      --bg-elevated: #efeee8;
+      --surface: rgba(252, 251, 248, 0.92);
+      --surface-solid: #fcfbf8;
       --ink: #14161a;
-      --muted: #555b66;
-      --dim: #7b8290;
+      --muted: #4f5560;
+      --dim: #666d7a;
       --line: rgba(20, 22, 26, 0.13);
-      --line-strong: rgba(20, 22, 26, 0.42);
+      --line-strong: rgba(20, 22, 26, 0.36);
       --texture: rgba(20, 22, 26, 0.028);
       --marine: #0b4f6c;
       --emerald: #0f6b4f;
-      --emerald-soft: rgba(15, 107, 79, 0.08);
+      --emerald-soft: rgba(15, 107, 79, 0.09);
       --ochre: #9a5b13;
       --danger: #b42318;
       --danger-soft: rgba(180, 35, 24, 0.08);
@@ -947,6 +1294,7 @@ def render_maker_html() -> str:
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; }
+    html, body { overflow-x: clip; }
     body {
       margin: 0;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -957,6 +1305,14 @@ def render_maker_html() -> str:
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
+    :focus-visible { outline: 2px solid var(--marine); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
     code, pre, textarea.mono, .mono {
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -965,7 +1321,7 @@ def render_maker_html() -> str:
     .wrap { max-width: 1260px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 72px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; padding: 14px 22px; margin-bottom: 16px;
+      gap: 14px 18px; padding: 14px 20px; margin-bottom: 16px;
       border: 1px solid var(--line); background: var(--surface);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
@@ -974,18 +1330,19 @@ def render_maker_html() -> str:
       border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
       display: grid; place-items: center;
       font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+      flex-shrink: 0;
     }
     .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); }
-    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-size: 13px; }
     nav a { color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
     nav a.active, nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
     nav a.nav-cta {
-      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface-solid);
       border-bottom: 1px solid var(--ink);
     }
-    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: #ffffff; }
+    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
     .hero-band {
-      padding: clamp(24px, 3vw, 36px);
+      padding: clamp(22px, 3vw, 36px);
       margin-bottom: 16px;
       border: 1px solid var(--line);
       background:
@@ -1002,13 +1359,14 @@ def render_maker_html() -> str:
     .hero-band h1 {
       margin: 0 0 8px;
       font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400; font-size: clamp(34px, 4.4vw, 50px); line-height: 1.05;
+      font-weight: 400; font-size: clamp(32px, 4.4vw, 50px); line-height: 1.06;
+      text-wrap: balance;
     }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
     .layout > * { min-width: 0; }
     @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
     .panel {
-      padding: 24px; border: 1px solid var(--line); min-width: 0;
+      padding: clamp(16px, 2.2vw, 24px); border: 1px solid var(--line); min-width: 0;
       background: var(--surface-solid);
     }
     label {
@@ -1023,10 +1381,11 @@ def render_maker_html() -> str:
     }
     textarea:focus, input:focus, select:focus { outline: none; border-color: var(--ink); background: var(--surface-solid); }
     textarea { min-height: 112px; resize: vertical; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
     .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .preset {
-      padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
       border: 1px solid var(--line); background: var(--bg); color: var(--muted);
       transition: border-color 160ms var(--ease), color 160ms var(--ease), background 160ms var(--ease);
     }
@@ -1048,13 +1407,14 @@ def render_maker_html() -> str:
     }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .btn {
-      padding: 10px 16px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; font-size: 13px; font-weight: 600; font-family: inherit;
       border: 1px solid var(--line-strong); background: var(--surface-solid); color: var(--ink);
       cursor: pointer; transition: transform 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
     }
-    .btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); transform: translateY(-1px); }
-    .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: #ffffff; }
+    .btn:hover:not(:disabled) { background: var(--ink); color: var(--surface-solid); text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: var(--ink); color: var(--surface-solid); border-color: var(--ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
     .btn-accent { border-color: var(--marine); color: var(--marine); }
     .checks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .check-pill {
@@ -1071,12 +1431,12 @@ def render_maker_html() -> str:
     .rating-pill {
       padding: 3px 9px; font-family: "JetBrains Mono", monospace;
       font-size: 11px; font-weight: 600;
-      border: 1px solid rgba(11, 79, 108, 0.35); background: rgba(11, 79, 108, 0.08); color: var(--marine);
+      border: 1px solid rgba(11, 79, 108, 0.35); background: rgba(11, 79, 108, 0.09); color: var(--marine);
     }
     .lock-pill {
       padding: 3px 9px; font-family: "JetBrains Mono", monospace;
       font-size: 11px; font-weight: 600;
-      border: 1px solid rgba(154, 91, 19, 0.4); background: rgba(154, 91, 19, 0.08); color: var(--ochre);
+      border: 1px solid rgba(154, 91, 19, 0.4); background: rgba(154, 91, 19, 0.09); color: var(--ochre);
     }
     .signoff-card {
       margin-bottom: 14px; padding: 12px 14px;
@@ -1093,10 +1453,14 @@ def render_maker_html() -> str:
       font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em;
     }
     dialog {
-      max-width: 620px; width: 92%; border: 1px solid var(--ink);
-      background: var(--surface-solid); color: var(--ink); padding: 26px;
+      max-width: 620px; width: calc(100% - 24px); border: 1px solid var(--ink);
+      background: var(--surface-solid); color: var(--ink); padding: 24px;
     }
     dialog::backdrop { background: rgba(20, 22, 26, 0.55); }
+    footer {
+      margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); background: var(--surface);
+      color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    }
   </style>
 </head>
 <body>
@@ -1109,7 +1473,8 @@ def render_maker_html() -> str:
           <div class="mono" style="font-size:11px;color:var(--dim)">Interactive Ship Maker · ship.v1</div>
         </div>
       </div>
-      <nav>
+      <nav aria-label="Primary navigation">
+        <a href="https://futr.work" target="_blank" rel="noopener">futr.work Studio &nearr;</a>
         <a href="index.html">Directory</a>
         <a href="maker.html" class="active">Ship Maker</a>
         <a href="partners.html">Partners &amp; Submit</a>
@@ -1240,6 +1605,11 @@ def render_maker_html() -> str:
         </div>
       </section>
     </div>
+
+    <footer>
+      <div>Apache-2.0 Open Standard · <code>futr-work/shipbroker</code> · <a href="https://futr.work" target="_blank" rel="noopener">futr.work Studio</a></div>
+      <div>Free ships: 0% fee · Commercial ships: 10% platform fee · &ge;50% builder share</div>
+    </footer>
   </div>
 
   <dialog id="installDialog">
@@ -1779,6 +2149,7 @@ def render_partners_html() -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Submit open-source or commercial Ships to the Shipbroker registry, or apply as a Certified Harbor Partner." />
   <title>Partners &amp; Submission Portal | Shipbroker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1786,17 +2157,18 @@ def render_partners_html() -> str:
   <style>
     :root {
       --bg: #f6f5f0;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-solid: #ffffff;
+      --bg-elevated: #efeee8;
+      --surface: rgba(252, 251, 248, 0.92);
+      --surface-solid: #fcfbf8;
       --ink: #14161a;
-      --muted: #555b66;
-      --dim: #7b8290;
+      --muted: #4f5560;
+      --dim: #666d7a;
       --line: rgba(20, 22, 26, 0.13);
-      --line-strong: rgba(20, 22, 26, 0.42);
+      --line-strong: rgba(20, 22, 26, 0.36);
       --texture: rgba(20, 22, 26, 0.028);
       --marine: #0b4f6c;
       --emerald: #0f6b4f;
-      --emerald-soft: rgba(15, 107, 79, 0.08);
+      --emerald-soft: rgba(15, 107, 79, 0.09);
       --danger: #b42318;
       --danger-soft: rgba(180, 35, 24, 0.08);
       --code-bg: #14161a;
@@ -1805,6 +2177,7 @@ def render_partners_html() -> str:
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; }
+    html, body { overflow-x: clip; }
     body {
       margin: 0;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1815,31 +2188,39 @@ def render_partners_html() -> str:
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
+    :focus-visible { outline: 2px solid var(--marine); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
     code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
     a { color: var(--marine); text-decoration: none; }
     a:hover { text-decoration: underline; text-underline-offset: 3px; }
     .wrap { max-width: 1260px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 72px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; padding: 14px 22px; margin-bottom: 16px;
+      gap: 14px 18px; padding: 14px 20px; margin-bottom: 16px;
       border: 1px solid var(--line); background: var(--surface);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
       width: 34px; height: 34px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
-      display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600;
+      display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; flex-shrink: 0;
     }
     .brand-title { font-weight: 700; font-size: 15px; color: var(--ink); }
-    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-size: 13px; }
     nav a { color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
     nav a.active, nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
     nav a.nav-cta {
-      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface-solid);
       border-bottom: 1px solid var(--ink);
     }
-    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: #ffffff; }
+    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
     .hero {
-      padding: clamp(26px, 4vw, 44px) clamp(20px, 3vw, 38px);
+      padding: clamp(24px, 4vw, 44px) clamp(18px, 3vw, 38px);
       margin-bottom: 16px; border: 1px solid var(--line);
       display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.9fr); gap: 24px; align-items: end;
       background:
@@ -1856,7 +2237,8 @@ def render_partners_html() -> str:
     @media (max-width: 880px) { .hero { grid-template-columns: minmax(0, 1fr); } }
     h1 {
       margin: 10px 0 10px; font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400; font-size: clamp(36px, 4.8vw, 56px); line-height: 1.04;
+      font-weight: 400; font-size: clamp(34px, 4.8vw, 56px); line-height: 1.05;
+      text-wrap: balance;
     }
     .sub { color: var(--muted); font-size: 15px; max-width: 620px; margin: 0; }
     .ledger { border: 1px solid var(--line); background: var(--surface-solid); padding: 18px 20px; font-size: 12px; }
@@ -1868,7 +2250,7 @@ def render_partners_html() -> str:
     .ledger-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
     .ledger-row:last-child { border-bottom: none; padding-bottom: 0; }
     .ledger-row span:first-child { color: var(--muted); }
-    .ledger-row strong { font-family: "JetBrains Mono", monospace; color: var(--ink); }
+    .ledger-row strong { font-family: "JetBrains Mono", monospace; color: var(--ink); font-variant-numeric: tabular-nums; }
     .tracks {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
       border: 1px solid var(--line); background: var(--surface-solid); margin-bottom: 18px;
@@ -1880,17 +2262,22 @@ def render_partners_html() -> str:
     .track-num { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--marine); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
     .track h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
     .track p { margin: 0; font-size: 13.5px; color: var(--muted); }
-    .portal-tabs { display: inline-flex; border: 1px solid var(--line-strong); background: var(--surface-solid); margin-bottom: 14px; }
+    .portal-tabs { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--line-strong); background: var(--surface-solid); margin-bottom: 14px; }
     .portal-tab {
       border: none; border-right: 1px solid var(--line); background: transparent; color: var(--muted);
       padding: 10px 18px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .portal-tab:last-child { border-right: none; }
-    .portal-tab.active { background: var(--ink); color: var(--bg); }
+    .portal-tab.active { background: var(--ink); color: var(--surface-solid); }
+    @media (max-width: 640px) {
+      .portal-tabs { display: grid; grid-template-columns: 1fr; width: 100%; }
+      .portal-tab { border-right: none; border-bottom: 1px solid var(--line); text-align: left; }
+      .portal-tab:last-child { border-bottom: none; }
+    }
     .layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 16px; }
     .layout > * { min-width: 0; }
     @media (max-width: 920px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-    .panel { padding: 24px; border: 1px solid var(--line); background: var(--surface-solid); min-width: 0; }
+    .panel { padding: clamp(16px, 2.2vw, 24px); border: 1px solid var(--line); background: var(--surface-solid); min-width: 0; }
     label {
       display: block; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
       color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.06em;
@@ -1903,6 +2290,7 @@ def render_partners_html() -> str:
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background: var(--surface-solid); }
     textarea { min-height: 92px; resize: vertical; }
     .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
     pre {
       margin: 0; padding: 16px; border: 1px solid var(--ink); background: var(--code-bg); color: var(--code-ink);
       font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
@@ -1918,12 +2306,12 @@ def render_partners_html() -> str:
     }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 13px; font-weight: 600; font-family: inherit;
       border: 1px solid var(--line-strong); background: var(--surface-solid); color: var(--ink); cursor: pointer;
     }
-    .btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); text-decoration: none; }
-    .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: #ffffff; }
+    .btn:hover:not(:disabled) { background: var(--ink); color: var(--surface-solid); text-decoration: none; }
+    .btn-primary { background: var(--ink); color: var(--surface-solid); border-color: var(--ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     footer {
       margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); background: var(--surface);
@@ -1941,7 +2329,8 @@ def render_partners_html() -> str:
           <div class="mono" style="font-size:11px;color:var(--dim)">Partners &amp; Registry Submission Portal</div>
         </div>
       </div>
-      <nav>
+      <nav aria-label="Primary navigation">
+        <a href="https://futr.work" target="_blank" rel="noopener">futr.work Studio &nearr;</a>
         <a href="index.html">Directory</a>
         <a href="maker.html">Ship Maker</a>
         <a href="partners.html" class="active">Partners &amp; Submit</a>
@@ -1952,7 +2341,7 @@ def render_partners_html() -> str:
 
     <section class="hero">
       <div>
-        <h1>Publish Ships. <em>Install Harbors.</em></h1>
+        <h1>Publish Ships. Install Harbors.</h1>
         <p class="sub">Submit an open-source or commercial Ship to the Shipbroker Registry, or apply to become a Certified Harbor Partner. Keep 100% of your setup fees and at least 50% of every commercial Ship sale.</p>
       </div>
       <aside class="ledger">
@@ -2057,7 +2446,7 @@ def render_partners_html() -> str:
     </div>
 
     <footer>
-      <div>Shipbroker Submission Portal · <code>ships.futr.work</code></div>
+      <div>Shipbroker Submission Portal · <code>ships.futr.work</code> · <a href="https://futr.work" target="_blank" rel="noopener">futr.work Studio</a></div>
       <div>Free ships: 0% fee · Commercial ships: 10% platform fee · &ge;50% builder share</div>
     </footer>
   </div>

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Shipbroker Interactive Ship Maker — turn plain English into a validated ship.v1 and listing.v1 package and launch directly in Managed Harbor." />
   <title>Shipbroker Ship Maker — Build your AI fleet once. Run it on any model.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10,17 +11,18 @@
   <style>
     :root {
       --bg: #f6f5f0;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-solid: #ffffff;
+      --bg-elevated: #efeee8;
+      --surface: rgba(252, 251, 248, 0.92);
+      --surface-solid: #fcfbf8;
       --ink: #14161a;
-      --muted: #555b66;
-      --dim: #7b8290;
+      --muted: #4f5560;
+      --dim: #666d7a;
       --line: rgba(20, 22, 26, 0.13);
-      --line-strong: rgba(20, 22, 26, 0.42);
+      --line-strong: rgba(20, 22, 26, 0.36);
       --texture: rgba(20, 22, 26, 0.028);
       --marine: #0b4f6c;
       --emerald: #0f6b4f;
-      --emerald-soft: rgba(15, 107, 79, 0.08);
+      --emerald-soft: rgba(15, 107, 79, 0.09);
       --ochre: #9a5b13;
       --danger: #b42318;
       --danger-soft: rgba(180, 35, 24, 0.08);
@@ -30,6 +32,7 @@
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; }
+    html, body { overflow-x: clip; }
     body {
       margin: 0;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -40,6 +43,14 @@
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
+    :focus-visible { outline: 2px solid var(--marine); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
     code, pre, textarea.mono, .mono {
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -48,7 +59,7 @@
     .wrap { max-width: 1260px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 72px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; padding: 14px 22px; margin-bottom: 16px;
+      gap: 14px 18px; padding: 14px 20px; margin-bottom: 16px;
       border: 1px solid var(--line); background: var(--surface);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
@@ -57,18 +68,19 @@
       border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
       display: grid; place-items: center;
       font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+      flex-shrink: 0;
     }
     .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); }
-    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-size: 13px; }
     nav a { color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
     nav a.active, nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
     nav a.nav-cta {
-      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface-solid);
       border-bottom: 1px solid var(--ink);
     }
-    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: #ffffff; }
+    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
     .hero-band {
-      padding: clamp(24px, 3vw, 36px);
+      padding: clamp(22px, 3vw, 36px);
       margin-bottom: 16px;
       border: 1px solid var(--line);
       background:
@@ -85,13 +97,14 @@
     .hero-band h1 {
       margin: 0 0 8px;
       font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400; font-size: clamp(34px, 4.4vw, 50px); line-height: 1.05;
+      font-weight: 400; font-size: clamp(32px, 4.4vw, 50px); line-height: 1.06;
+      text-wrap: balance;
     }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
     .layout > * { min-width: 0; }
     @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
     .panel {
-      padding: 24px; border: 1px solid var(--line); min-width: 0;
+      padding: clamp(16px, 2.2vw, 24px); border: 1px solid var(--line); min-width: 0;
       background: var(--surface-solid);
     }
     label {
@@ -106,10 +119,11 @@
     }
     textarea:focus, input:focus, select:focus { outline: none; border-color: var(--ink); background: var(--surface-solid); }
     textarea { min-height: 112px; resize: vertical; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
     .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .preset {
-      padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
       border: 1px solid var(--line); background: var(--bg); color: var(--muted);
       transition: border-color 160ms var(--ease), color 160ms var(--ease), background 160ms var(--ease);
     }
@@ -131,13 +145,14 @@
     }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .btn {
-      padding: 10px 16px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; font-size: 13px; font-weight: 600; font-family: inherit;
       border: 1px solid var(--line-strong); background: var(--surface-solid); color: var(--ink);
       cursor: pointer; transition: transform 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
     }
-    .btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); transform: translateY(-1px); }
-    .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: #ffffff; }
+    .btn:hover:not(:disabled) { background: var(--ink); color: var(--surface-solid); text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: var(--ink); color: var(--surface-solid); border-color: var(--ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
     .btn-accent { border-color: var(--marine); color: var(--marine); }
     .checks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .check-pill {
@@ -154,12 +169,12 @@
     .rating-pill {
       padding: 3px 9px; font-family: "JetBrains Mono", monospace;
       font-size: 11px; font-weight: 600;
-      border: 1px solid rgba(11, 79, 108, 0.35); background: rgba(11, 79, 108, 0.08); color: var(--marine);
+      border: 1px solid rgba(11, 79, 108, 0.35); background: rgba(11, 79, 108, 0.09); color: var(--marine);
     }
     .lock-pill {
       padding: 3px 9px; font-family: "JetBrains Mono", monospace;
       font-size: 11px; font-weight: 600;
-      border: 1px solid rgba(154, 91, 19, 0.4); background: rgba(154, 91, 19, 0.08); color: var(--ochre);
+      border: 1px solid rgba(154, 91, 19, 0.4); background: rgba(154, 91, 19, 0.09); color: var(--ochre);
     }
     .signoff-card {
       margin-bottom: 14px; padding: 12px 14px;
@@ -176,10 +191,14 @@
       font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em;
     }
     dialog {
-      max-width: 620px; width: 92%; border: 1px solid var(--ink);
-      background: var(--surface-solid); color: var(--ink); padding: 26px;
+      max-width: 620px; width: calc(100% - 24px); border: 1px solid var(--ink);
+      background: var(--surface-solid); color: var(--ink); padding: 24px;
     }
     dialog::backdrop { background: rgba(20, 22, 26, 0.55); }
+    footer {
+      margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); background: var(--surface);
+      color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    }
   </style>
 </head>
 <body>
@@ -192,7 +211,8 @@
           <div class="mono" style="font-size:11px;color:var(--dim)">Interactive Ship Maker · ship.v1</div>
         </div>
       </div>
-      <nav>
+      <nav aria-label="Primary navigation">
+        <a href="https://futr.work" target="_blank" rel="noopener">futr.work Studio &nearr;</a>
         <a href="index.html">Directory</a>
         <a href="maker.html" class="active">Ship Maker</a>
         <a href="partners.html">Partners &amp; Submit</a>
@@ -323,6 +343,11 @@
         </div>
       </section>
     </div>
+
+    <footer>
+      <div>Apache-2.0 Open Standard · <code>futr-work/shipbroker</code> · <a href="https://futr.work" target="_blank" rel="noopener">futr.work Studio</a></div>
+      <div>Free ships: 0% fee · Commercial ships: 10% platform fee · &ge;50% builder share</div>
+    </footer>
   </div>
 
   <dialog id="installDialog">

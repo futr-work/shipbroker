@@ -27,6 +27,19 @@ class ShipbrokerClassificationTests(unittest.TestCase):
             "ferry-fleet-digest": "Class B — Human-Gated Write",
             # Infrastructure class (stage 0), outside the 12 pipeline Ships.
             "harbormaster-credentials": "Class B — Human-Gated Write",
+            # 12 futr.work homepage modular business pod Ships.
+            "authority-seo-pod": "Class A — Airgapped / Read-Only",
+            "checkout-sentry-pod": "Class A — Airgapped / Read-Only",
+            "content-creator-pod": "Class B — Human-Gated Write",
+            "database-reactivation-pod": "Class B — Human-Gated Write",
+            "missed-call-textback-pod": "Class B — Human-Gated Write",
+            "model-governor-pod": "Class A — Airgapped / Read-Only",
+            "no-show-shield-pod": "Class B — Human-Gated Write",
+            "review-booster-pod": "Class B — Human-Gated Write",
+            "speed-to-lead-pod": "Class B — Human-Gated Write",
+            "text-to-pay-pod": "Class B — Human-Gated Write",
+            "voice-receptionist-pod": "Class B — Human-Gated Write",
+            "webchat-to-sms-pod": "Class B — Human-Gated Write",
         }
         discovered = sorted(p.name for p in EXAMPLES.iterdir() if p.is_dir())
         self.assertEqual(discovered, sorted(expected.keys()))

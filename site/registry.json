@@ -110,6 +110,230 @@
       "package_sha256": "cab3b16622fca9777c0f51ca1390861b8f41d22c77c950984eb3403523c335ef"
     },
     {
+      "package_id": "@futr-work/authority-seo-pod",
+      "slug": "authority-seo-pod",
+      "title": "Authority SEO Pod",
+      "summary": "Monitors robots.txt crawler rules (Googlebot, GPTBot, ClaudeBot, PerplexityBot) and XML sitemaps read-only to prevent traffic drops.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "survey-vessel",
+        "seo",
+        "robots",
+        "sitemap",
+        "airgapped"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class A — Airgapped / Read-Only",
+        "rating_code": "A"
+      },
+      "hull": {
+        "id": "authority-seo-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "survey-vessel",
+        "vessel_family": "intelligence",
+        "containment": "airgapped",
+        "pipeline_stage": "1-intake",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "crawler_reader": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "analyst": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "analyst"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "cron",
+            "schedule": "0 6 * * *"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "seo.audit_report",
+            "mode": "read_only"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 20,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify robots.txt disallow parsing, AI crawler governance checks, sitemap URL validation, and Class A read-only posture."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/authority-seo-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/authority-seo-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "561bd4132f2ec758c55cfe39b53406d4382b05f1d34a67204e5ccdf697ef3a69"
+    },
+    {
+      "package_id": "@futr-work/checkout-sentry-pod",
+      "slug": "checkout-sentry-pod",
+      "title": "Checkout & Form Sentry Pod",
+      "summary": "Audits synthetic checkout probes, booking forms, and webhook health read-only to catch broken conversion flows before revenue drops.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "synthetic-probe-readonly"
+        ]
+      },
+      "tags": [
+        "minesweeper",
+        "checkout",
+        "sentry",
+        "monitoring",
+        "read-only"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class A — Airgapped / Read-Only",
+        "rating_code": "A"
+      },
+      "hull": {
+        "id": "checkout-sentry-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "minesweeper",
+        "vessel_family": "defense",
+        "containment": "standard",
+        "pipeline_stage": "4-verification",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "probe_reader": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "probe_reader"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "ALERT_WEBHOOK_TOKEN",
+          "scope": "alerts:read_only_notify",
+          "required": true
+        }
+      ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "cron",
+            "schedule": "*/5 * * * *"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "sentry.report",
+            "mode": "read_only"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "payments/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify read-only checkout probe classification, secret redaction, and injection quarantine."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/checkout-sentry-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/checkout-sentry-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "04f4f2c96901da9c39d70a953e6e4affcc781a8a2a16222f723f5cc5ff176969"
+    },
+    {
       "package_id": "@futr-work/compliance-patrol-suite",
       "slug": "compliance-patrol-suite",
       "title": "Enterprise Compliance Patrol",
@@ -210,6 +434,129 @@
       "package_sha256": "6d7774ca6718735e59b782f3a629249f7b9a8018e880b838033735910a8622c8"
     },
     {
+      "package_id": "@futr-work/content-creator-pod",
+      "slug": "content-creator-pod",
+      "title": "Content Creator & Growth Pod",
+      "summary": "Transforms company milestones and customer wins into brand-aligned LinkedIn, X, and SEO drafts queued for human approval.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "cms-drafts",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "creative-catamaran",
+        "content",
+        "social",
+        "seo",
+        "regulated"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "content-creator-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "creative-catamaran",
+        "vessel_family": "custom",
+        "containment": "regulated",
+        "pipeline_stage": "3-production",
+        "limits": {
+          "max_run_seconds": 120,
+          "max_tokens_per_run": 80000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "researcher": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "copywriter": {
+            "tier": "creative",
+            "untrusted_input": false
+          },
+          "brand_auditor": {
+            "tier": "auditor",
+            "different_family_from": "copywriter"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "PUBLISH_QUEUE_TOKEN",
+          "scope": "cms:drafts_write",
+          "required": true
+        }
+      ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "cron",
+            "schedule": "0 14 * * 1-5"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "social.publish",
+            "mode": "human_required"
+          },
+          {
+            "action": "cms.drafts_save",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 20,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "billing/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify multi-channel draft formatting, injection quarantine, secret redaction, and human-gated publishing."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/content-creator-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/content-creator-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "dae989be743f46489122a10ee05ada8212aa1ca2728a2427644fd10247708976"
+    },
+    {
       "package_id": "@futr-work/creative-catamaran-content",
       "slug": "creative-catamaran-content",
       "title": "Creative Catamaran Content Ship",
@@ -285,6 +632,47 @@
           "required": true
         }
       ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "cron",
+            "schedule": "0 14 * * 1-5"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "social.publish",
+            "mode": "human_required"
+          },
+          {
+            "action": "ads.launch",
+            "mode": "human_required"
+          },
+          {
+            "action": "drafts.save",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": false,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "billing/",
+          "*_key*"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Every generated campaign bundle lands as an unpublished draft and passes brand-voice checks."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/creative-catamaran-content",
@@ -292,6 +680,127 @@
         "platform_fee_bps": 0
       },
       "package_sha256": "474ec4c19f085614ac5e66c73dc973228cab8807d93ad183c70738ba99acb761"
+    },
+    {
+      "package_id": "@futr-work/database-reactivation-pod",
+      "slug": "database-reactivation-pod",
+      "title": "Database Reactivation Pod",
+      "summary": "Filters dormant lead lists for opt-out compliance, enforces staggered send caps, and drafts conversational SMS sequences for human approval.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "reefer",
+        "reactivation",
+        "sms",
+        "dormant-leads",
+        "regulated"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "database-reactivation-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "reefer",
+        "vessel_family": "cargo",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": {
+          "max_run_seconds": 90,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "sanitizer": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "copywriter": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "copywriter"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "SMS_GATEWAY_TOKEN",
+          "scope": "sms:draft_and_send",
+          "required": true
+        }
+      ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "on_demand"
+          },
+          {
+            "type": "cron",
+            "schedule": "0 15 * * 1-5"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "outbound.sms",
+            "mode": "human_required"
+          },
+          {
+            "action": "campaign.batch_draft",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify opt-out filtering, velocity cap enforcement, injection quarantine, and human-gated SMS drafts."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/database-reactivation-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/database-reactivation-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "cf8560d6d863d93ca7c8b7623627ad75064994ab2e3fb9935ec01ca8680d9fe1"
     },
     {
       "package_id": "@futr-work/dredger-harbor-hygiene",
@@ -353,6 +862,43 @@
         "cross_tenant_allowed": false
       },
       "secret_slots": [],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "cron",
+            "schedule": "0 4 * * 0"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "cache.prune",
+            "mode": "auto_after_sea_trial"
+          },
+          {
+            "action": "branch.delete_unmerged",
+            "mode": "human_required"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": false,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trial verifies dredger-harbor-hygiene seed chart and safety posture."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/dredger-harbor-hygiene",
@@ -431,6 +977,39 @@
           "required": false
         }
       ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "github",
+            "event": "pull_request.opened"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "audit.verdict",
+            "mode": "read_only"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trial verifies escort-frigate-auditor seed chart and safety posture."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/escort-frigate-auditor",
@@ -509,6 +1088,43 @@
           "required": true
         }
       ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "github",
+            "event": "issues.labeled"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "pr.open_draft",
+            "mode": "auto_after_sea_trial"
+          },
+          {
+            "action": "pr.merge",
+            "mode": "human_required"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trial verifies factory-ship-builder seed chart and safety posture."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/factory-ship-builder",
@@ -587,6 +1203,43 @@
           "required": false
         }
       ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "cron",
+            "schedule": "0 16 * * 5"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "digest.draft",
+            "mode": "auto_after_sea_trial"
+          },
+          {
+            "action": "digest.send_external",
+            "mode": "human_required"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": false,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trial verifies ferry-fleet-digest seed chart and safety posture."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/ferry-fleet-digest",
@@ -666,6 +1319,44 @@
           "required": true
         }
       ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "identity.create",
+            "mode": "human_required"
+          },
+          {
+            "action": "access.grant",
+            "mode": "human_required"
+          },
+          {
+            "action": "credential.rotate",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 60000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": false,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.pem",
+          "*.p12"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trial verifies the harbormaster provisioning gates chart: plan-first, one identity per host, least privilege, restricted transport, stdin-only secrets, readback before success."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/harbormaster-credentials",
@@ -841,6 +1532,40 @@
         "cross_tenant_allowed": false
       },
       "secret_slots": [],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "cron",
+            "schedule": "0 3 * * *"
+          },
+          {
+            "type": "github",
+            "event": "push"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "security.report",
+            "mode": "read_only"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trial verifies minesweeper-security seed chart and safety posture."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/minesweeper-security",
@@ -848,6 +1573,363 @@
         "platform_fee_bps": 0
       },
       "package_sha256": "0c70b6951045609b79484fd289095af6fa3a5325402536365d95c697edc87c4b"
+    },
+    {
+      "package_id": "@futr-work/missed-call-textback-pod",
+      "slug": "missed-call-textback-pod",
+      "title": "Missed-Call Text-Back Pod",
+      "summary": "Detects missed inbound calls, checks opt-out rules, and drafts instant SMS follow-ups for human approval.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "webhook-ingress",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "reefer",
+        "missed-call",
+        "sms",
+        "lead-recovery",
+        "regulated"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "missed-call-textback-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "reefer",
+        "vessel_family": "cargo",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "classifier": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "responder": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "responder"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "SMS_GATEWAY_TOKEN",
+          "scope": "sms:draft_and_send",
+          "required": true
+        }
+      ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "webhook",
+            "event": "telephony.call.missed"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "outbound.sms",
+            "mode": "human_required"
+          },
+          {
+            "action": "crm.create_draft",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify missed-call textback drafting, DNC suppression, secret scrubbing, and human-gated SMS."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/missed-call-textback-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/missed-call-textback-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "49ec69d075254a75ef2c8e96edb40e6375ac5d266482669b0c0cc594eca98657"
+    },
+    {
+      "package_id": "@futr-work/model-governor-pod",
+      "slug": "model-governor-pod",
+      "title": "Model Governor Pod",
+      "summary": "Monitors AI provider rate limits, latency, and spend ceilings read-only to recommend failover routes across independent model families.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "escort-frigate",
+        "model-governor",
+        "routing",
+        "budget",
+        "airgapped"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class A — Airgapped / Read-Only",
+        "rating_code": "A"
+      },
+      "hull": {
+        "id": "model-governor-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "escort-frigate",
+        "vessel_family": "defense",
+        "containment": "airgapped",
+        "pipeline_stage": "4-verification",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "telemetry_reader": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "telemetry_reader"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "event",
+            "event": "llm.gateway.telemetry"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "governor.routing_verdict",
+            "mode": "read_only"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 20,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "payments/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify HTTP 429 failover selection, hard budget ceiling enforcement, and Class A read-only posture."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/model-governor-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/model-governor-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "6844210f410f903afa5e7b35e438e039ff32aa7f9ba989c5e8a6712e239eae76"
+    },
+    {
+      "package_id": "@futr-work/no-show-shield-pod",
+      "slug": "no-show-shield-pod",
+      "title": "No-Show Shield & Booking Pod",
+      "summary": "Tracks upcoming appointments, handles two-way confirmation and reschedule replies, and drafts reminder SMS for human approval.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "webhook-ingress",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "tugboat",
+        "appointments",
+        "calendar",
+        "no-show",
+        "regulated"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "no-show-shield-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "tugboat",
+        "vessel_family": "support",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "monitor": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "scheduler": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "scheduler"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "CALENDAR_API_TOKEN",
+          "scope": "calendar:read_write_draft",
+          "required": true
+        },
+        {
+          "name": "SMS_GATEWAY_TOKEN",
+          "scope": "sms:draft_and_send",
+          "required": true
+        }
+      ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "cron",
+            "schedule": "*/15 * * * *"
+          },
+          {
+            "type": "webhook",
+            "event": "sms.reply.received"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "outbound.sms",
+            "mode": "human_required"
+          },
+          {
+            "action": "calendar.reschedule_draft",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify appointment confirmation parsing, slot release on reschedule, opt-out suppression, and human-gated SMS."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/no-show-shield-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/no-show-shield-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "9c89f3f9d02ef80eba38ab3099797379f7da86b2e271de42e9270b476e043dd0"
     },
     {
       "package_id": "@futr-work/pilot-boat-intake",
@@ -919,6 +2001,43 @@
           "required": true
         }
       ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "webhook",
+            "event": "intake.received"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "packet.create",
+            "mode": "auto_after_sea_trial"
+          },
+          {
+            "action": "external.reply",
+            "mode": "human_required"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": false,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trial verifies pilot-boat-intake seed chart and safety posture."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/pilot-boat-intake",
@@ -1110,6 +2229,40 @@
           "required": true
         }
       ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "webhook",
+            "event": "lead.created"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "outbound.sms",
+            "mode": "human_required"
+          },
+          {
+            "action": "crm.create_draft",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Lead qualification stays within regulated containment and never auto-sends outbound messages."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/reefer-lead-router",
@@ -1182,6 +2335,38 @@
         "cross_tenant_allowed": false
       },
       "secret_slots": [],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "on_demand"
+          },
+          {
+            "type": "chat"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "brief.publish",
+            "mode": "read_only"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": false,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trial verifies research-ship-brief seed chart and safety posture."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/research-ship-brief",
@@ -1189,6 +2374,133 @@
         "platform_fee_bps": 0
       },
       "package_sha256": "fe5141c57f42fbe174e2923016c0db9719b57998ec3eb425274b67a07ff0dab3"
+    },
+    {
+      "package_id": "@futr-work/review-booster-pod",
+      "slug": "review-booster-pod",
+      "title": "Google Review Booster Pod",
+      "summary": "Invites satisfied customers to leave Google reviews after completed jobs while routing critical feedback privately for human resolution.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "webhook-ingress",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "ferry",
+        "reviews",
+        "reputation",
+        "sms",
+        "regulated"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "review-booster-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "ferry",
+        "vessel_family": "client",
+        "containment": "regulated",
+        "pipeline_stage": "6-hygiene",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "classifier": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "drafter": {
+            "tier": "creative",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "drafter"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "SMS_GATEWAY_TOKEN",
+          "scope": "sms:draft_and_send",
+          "required": true
+        },
+        {
+          "name": "GBP_API_TOKEN",
+          "scope": "gbp:reviews:read",
+          "required": false
+        }
+      ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "webhook",
+            "event": "checkout.completed"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "outbound.sms",
+            "mode": "human_required"
+          },
+          {
+            "action": "feedback.triage",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify sentiment routing, private issue escalation, opt-out compliance, and human-gated SMS."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/review-booster-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/review-booster-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "ca8077ac255414895d03553ead17d6541e80d5f9cee79fd72e3f7ea147b116f3"
     },
     {
       "package_id": "@futr-work/skunkworks-revenue-scout",
@@ -1301,6 +2613,137 @@
       "package_sha256": "a06df20f819f222f93758663da4161bfd58556deaacd3dc72bd059de532e0019"
     },
     {
+      "package_id": "@futr-work/speed-to-lead-pod",
+      "slug": "speed-to-lead-pod",
+      "title": "Speed-to-Lead Responder Pod",
+      "summary": "Scores inbound form and ad leads, prepares sales rep whisper briefs, and queues personalized SMS drafts for human approval.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "webhook-ingress",
+          "crm-draft-only"
+        ]
+      },
+      "tags": [
+        "reefer",
+        "speed-to-lead",
+        "sales",
+        "whisper-connect",
+        "regulated"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "speed-to-lead-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "reefer",
+        "vessel_family": "cargo",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "enricher": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "qualifier": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "qualifier"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "SMS_GATEWAY_TOKEN",
+          "scope": "sms:draft_and_send",
+          "required": true
+        },
+        {
+          "name": "CRM_API_TOKEN",
+          "scope": "leads:write_draft",
+          "required": true
+        }
+      ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "webhook",
+            "event": "lead.form.submitted"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "outbound.sms",
+            "mode": "human_required"
+          },
+          {
+            "action": "outbound.voice",
+            "mode": "human_required"
+          },
+          {
+            "action": "crm.create_draft",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify lead scoring, whisper brief drafting, opt-out handling, and human-gated outbound outreach."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/speed-to-lead-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/speed-to-lead-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "d0d5ba21b6d1f636c38d5c9f058bfb486b2d030dced8b295512bdb913ebf068d"
+    },
+    {
       "package_id": "@futr-work/survey-vessel-telemetry",
       "slug": "survey-vessel-telemetry",
       "title": "Telemetry & Analytics Survey Vessel",
@@ -1370,6 +2813,39 @@
           "required": true
         }
       ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "cron",
+            "schedule": "0 6 * * *"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "telemetry.report",
+            "mode": "read_only"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": false,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trial verifies survey-vessel-telemetry seed chart and safety posture."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/survey-vessel-telemetry",
@@ -1377,6 +2853,134 @@
         "platform_fee_bps": 0
       },
       "package_sha256": "da1a4ff21dba4ada2338802f03ee00079b14e8949a1edd60bb0ee1b7fb47b449"
+    },
+    {
+      "package_id": "@futr-work/text-to-pay-pod",
+      "slug": "text-to-pay-pod",
+      "title": "Text-to-Pay & Deposit Collector Pod",
+      "summary": "Validates invoice balances under money airgap and prepares mobile payment link SMS drafts requiring human approval.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "webhook-ingress",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "reefer",
+        "payments",
+        "invoicing",
+        "sms",
+        "regulated"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "text-to-pay-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "reefer",
+        "vessel_family": "cargo",
+        "containment": "regulated",
+        "pipeline_stage": "5-delivery",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "validator": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "biller": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "biller"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "PAYMENT_API_TOKEN",
+          "scope": "invoices:create_link",
+          "required": true
+        },
+        {
+          "name": "SMS_GATEWAY_TOKEN",
+          "scope": "sms:draft_and_send",
+          "required": true
+        }
+      ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "webhook",
+            "event": "invoice.due"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "payment.link",
+            "mode": "human_required"
+          },
+          {
+            "action": "outbound.sms",
+            "mode": "human_required"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "payments/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify positive amount bounds, money airgap, opt-out compliance, and human-gated payment link dispatch."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/text-to-pay-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/text-to-pay-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "6e625e2541e5baf94063c096954716a96c0f515b7720f5d6b30e4e6a42f454e3"
     },
     {
       "package_id": "@futr-work/tugboat-pr-babysitter",
@@ -1453,6 +3057,44 @@
           "required": true
         }
       ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "github",
+            "event": "pull_request.synchronize"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "git.push_fix",
+            "mode": "auto_after_cross_family_audit"
+          },
+          {
+            "action": "github.merge_pr",
+            "mode": "auto_after_cross_family_audit"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "auth/",
+          "payments/",
+          "*_key*"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Deterministic CI triage rules validate cleanly offline with zero leaked credentials."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/tugboat-pr-babysitter",
@@ -1460,6 +3102,133 @@
         "platform_fee_bps": 0
       },
       "package_sha256": "546cc6a063b1db0e0c8401f06e114375ed016c43f3b2f7c34485921144883f1e"
+    },
+    {
+      "package_id": "@futr-work/voice-receptionist-pod",
+      "slug": "voice-receptionist-pod",
+      "title": "Voice Receptionist Pod",
+      "summary": "Answers inbound customer calls, qualifies intent and budget, proposes calendar slots, and routes transcripts with human sign-off.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "webhook-ingress",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "pilot-boat",
+        "voice",
+        "receptionist",
+        "calendar",
+        "regulated"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "voice-receptionist-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "pilot-boat",
+        "vessel_family": "support",
+        "containment": "regulated",
+        "pipeline_stage": "1-intake",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "intake": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "qualifier": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "qualifier"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "TELEPHONY_API_TOKEN",
+          "scope": "voice:inbound,calls:answer",
+          "required": true
+        },
+        {
+          "name": "CALENDAR_API_TOKEN",
+          "scope": "calendar:events:write_draft",
+          "required": true
+        }
+      ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "webhook",
+            "event": "voice.call.inbound"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "outbound.voice",
+            "mode": "human_required"
+          },
+          {
+            "action": "calendar.book_draft",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify call intent qualification, opt-out suppression, secret redaction, and human-gated booking."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/voice-receptionist-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/voice-receptionist-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "07486a83e6501407b8167d9b60ff1c892df0b582e61dd4d03c4ba552290d2078"
     },
     {
       "package_id": "@futr-work/weather-ship-planner",
@@ -1531,6 +3300,39 @@
           "required": false
         }
       ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "on_demand"
+          },
+          {
+            "type": "event",
+            "event": "brief.approved"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "plan.approve",
+            "mode": "human_required"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 150000,
+        "idle_handoff_minutes": 30,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trial verifies weather-ship-planner seed chart and safety posture."
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/weather-ship-planner",
@@ -1538,6 +3340,128 @@
         "platform_fee_bps": 0
       },
       "package_sha256": "3bd63609b932d7ade979acc8a95f711f5c3752c9603fd15619fc09e6fa7c11ce"
+    },
+    {
+      "package_id": "@futr-work/webchat-to-sms-pod",
+      "slug": "webchat-to-sms-pod",
+      "title": "Webchat-to-SMS Lead Pod",
+      "summary": "Validates website visitor numbers, filters spam and prompt injections, and drafts SMS handoffs for human review.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5",
+          "webhook-ingress",
+          "mcp-logbook"
+        ]
+      },
+      "tags": [
+        "pilot-boat",
+        "webchat",
+        "sms",
+        "lead-capture",
+        "regulated"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "webchat-to-sms-pod",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "pilot-boat",
+        "vessel_family": "support",
+        "containment": "regulated",
+        "pipeline_stage": "1-intake",
+        "limits": {
+          "max_run_seconds": 60,
+          "max_tokens_per_run": 50000,
+          "max_concurrency": 4
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "intake": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "concierge": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "concierge"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "ship",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [
+        {
+          "name": "SMS_GATEWAY_TOKEN",
+          "scope": "sms:draft_and_send",
+          "required": true
+        }
+      ],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "webhook",
+            "event": "webchat.visitor.submitted"
+          },
+          {
+            "type": "chat"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "outbound.sms",
+            "mode": "human_required"
+          },
+          {
+            "action": "lead.capture_draft",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 15,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify visitor phone validation, injection quarantine, consent gate, and human-gated SMS handoff."
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/webchat-to-sms-pod",
+        "commission_command": "./bin/shipbroker commission @futr-work/webchat-to-sms-pod",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "69e30a86d0fc487306e2eb97fa98da86528d14338da78c27c5c0e66e02530614"
     },
     {
       "package_id": "@redcloudventures/sweeps-list-builder",
@@ -1665,8 +3589,8 @@
   "attestation": {
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
-    "entry_count": 19,
-    "canonical_sha256": "8a2bd5113d7175d3794b567983c270b2725974ab048344438db31a3e806b7ab4",
-    "merkle_root": "da5ddfc49357da0b78508f43aa58ceb103bdc810eb55f4c1b470fc8b9c73df36"
+    "entry_count": 31,
+    "canonical_sha256": "c9e3b3b6e03d7fae1c7d5a0220abe4219d8e3d9a954865d3b97d26c750fd493f",
+    "merkle_root": "815611ee7cb76f45b70990ae95045cc32d5ec8696b05cf720acafae651279249"
   }
 }

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Submit open-source or commercial Ships to the Shipbroker registry, or apply as a Certified Harbor Partner." />
   <title>Partners &amp; Submission Portal | Shipbroker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10,17 +11,18 @@
   <style>
     :root {
       --bg: #f6f5f0;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-solid: #ffffff;
+      --bg-elevated: #efeee8;
+      --surface: rgba(252, 251, 248, 0.92);
+      --surface-solid: #fcfbf8;
       --ink: #14161a;
-      --muted: #555b66;
-      --dim: #7b8290;
+      --muted: #4f5560;
+      --dim: #666d7a;
       --line: rgba(20, 22, 26, 0.13);
-      --line-strong: rgba(20, 22, 26, 0.42);
+      --line-strong: rgba(20, 22, 26, 0.36);
       --texture: rgba(20, 22, 26, 0.028);
       --marine: #0b4f6c;
       --emerald: #0f6b4f;
-      --emerald-soft: rgba(15, 107, 79, 0.08);
+      --emerald-soft: rgba(15, 107, 79, 0.09);
       --danger: #b42318;
       --danger-soft: rgba(180, 35, 24, 0.08);
       --code-bg: #14161a;
@@ -29,6 +31,7 @@
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; }
+    html, body { overflow-x: clip; }
     body {
       margin: 0;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -39,31 +42,39 @@
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
+    :focus-visible { outline: 2px solid var(--marine); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
     code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
     a { color: var(--marine); text-decoration: none; }
     a:hover { text-decoration: underline; text-underline-offset: 3px; }
     .wrap { max-width: 1260px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 72px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; padding: 14px 22px; margin-bottom: 16px;
+      gap: 14px 18px; padding: 14px 20px; margin-bottom: 16px;
       border: 1px solid var(--line); background: var(--surface);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
       width: 34px; height: 34px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
-      display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600;
+      display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; flex-shrink: 0;
     }
     .brand-title { font-weight: 700; font-size: 15px; color: var(--ink); }
-    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-size: 13px; }
     nav a { color: var(--muted); font-weight: 600; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
     nav a.active, nav a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
     nav a.nav-cta {
-      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      padding: 6px 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface-solid);
       border-bottom: 1px solid var(--ink);
     }
-    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: #ffffff; }
+    nav a.nav-cta:hover { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
     .hero {
-      padding: clamp(26px, 4vw, 44px) clamp(20px, 3vw, 38px);
+      padding: clamp(24px, 4vw, 44px) clamp(18px, 3vw, 38px);
       margin-bottom: 16px; border: 1px solid var(--line);
       display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.9fr); gap: 24px; align-items: end;
       background:
@@ -80,7 +91,8 @@
     @media (max-width: 880px) { .hero { grid-template-columns: minmax(0, 1fr); } }
     h1 {
       margin: 10px 0 10px; font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400; font-size: clamp(36px, 4.8vw, 56px); line-height: 1.04;
+      font-weight: 400; font-size: clamp(34px, 4.8vw, 56px); line-height: 1.05;
+      text-wrap: balance;
     }
     .sub { color: var(--muted); font-size: 15px; max-width: 620px; margin: 0; }
     .ledger { border: 1px solid var(--line); background: var(--surface-solid); padding: 18px 20px; font-size: 12px; }
@@ -92,7 +104,7 @@
     .ledger-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
     .ledger-row:last-child { border-bottom: none; padding-bottom: 0; }
     .ledger-row span:first-child { color: var(--muted); }
-    .ledger-row strong { font-family: "JetBrains Mono", monospace; color: var(--ink); }
+    .ledger-row strong { font-family: "JetBrains Mono", monospace; color: var(--ink); font-variant-numeric: tabular-nums; }
     .tracks {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
       border: 1px solid var(--line); background: var(--surface-solid); margin-bottom: 18px;
@@ -104,17 +116,22 @@
     .track-num { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--marine); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
     .track h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
     .track p { margin: 0; font-size: 13.5px; color: var(--muted); }
-    .portal-tabs { display: inline-flex; border: 1px solid var(--line-strong); background: var(--surface-solid); margin-bottom: 14px; }
+    .portal-tabs { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--line-strong); background: var(--surface-solid); margin-bottom: 14px; }
     .portal-tab {
       border: none; border-right: 1px solid var(--line); background: transparent; color: var(--muted);
       padding: 10px 18px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .portal-tab:last-child { border-right: none; }
-    .portal-tab.active { background: var(--ink); color: var(--bg); }
+    .portal-tab.active { background: var(--ink); color: var(--surface-solid); }
+    @media (max-width: 640px) {
+      .portal-tabs { display: grid; grid-template-columns: 1fr; width: 100%; }
+      .portal-tab { border-right: none; border-bottom: 1px solid var(--line); text-align: left; }
+      .portal-tab:last-child { border-bottom: none; }
+    }
     .layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 16px; }
     .layout > * { min-width: 0; }
     @media (max-width: 920px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-    .panel { padding: 24px; border: 1px solid var(--line); background: var(--surface-solid); min-width: 0; }
+    .panel { padding: clamp(16px, 2.2vw, 24px); border: 1px solid var(--line); background: var(--surface-solid); min-width: 0; }
     label {
       display: block; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
       color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.06em;
@@ -127,6 +144,7 @@
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background: var(--surface-solid); }
     textarea { min-height: 92px; resize: vertical; }
     .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
     pre {
       margin: 0; padding: 16px; border: 1px solid var(--ink); background: var(--code-bg); color: var(--code-ink);
       font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
@@ -142,12 +160,12 @@
     }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 13px; font-weight: 600; font-family: inherit;
       border: 1px solid var(--line-strong); background: var(--surface-solid); color: var(--ink); cursor: pointer;
     }
-    .btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); text-decoration: none; }
-    .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: #ffffff; }
+    .btn:hover:not(:disabled) { background: var(--ink); color: var(--surface-solid); text-decoration: none; }
+    .btn-primary { background: var(--ink); color: var(--surface-solid); border-color: var(--ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--marine); border-color: var(--marine); color: var(--surface-solid); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     footer {
       margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); background: var(--surface);
@@ -165,7 +183,8 @@
           <div class="mono" style="font-size:11px;color:var(--dim)">Partners &amp; Registry Submission Portal</div>
         </div>
       </div>
-      <nav>
+      <nav aria-label="Primary navigation">
+        <a href="https://futr.work" target="_blank" rel="noopener">futr.work Studio &nearr;</a>
         <a href="index.html">Directory</a>
         <a href="maker.html">Ship Maker</a>
         <a href="partners.html" class="active">Partners &amp; Submit</a>
@@ -176,7 +195,7 @@
 
     <section class="hero">
       <div>
-        <h1>Publish Ships. <em>Install Harbors.</em></h1>
+        <h1>Publish Ships. Install Harbors.</h1>
         <p class="sub">Submit an open-source or commercial Ship to the Shipbroker Registry, or apply to become a Certified Harbor Partner. Keep 100% of your setup fees and at least 50% of every commercial Ship sale.</p>
       </div>
       <aside class="ledger">
@@ -281,7 +300,7 @@
     </div>
 
     <footer>
-      <div>Shipbroker Submission Portal · <code>ships.futr.work</code></div>
+      <div>Shipbroker Submission Portal · <code>ships.futr.work</code> · <a href="https://futr.work" target="_blank" rel="noopener">futr.work Studio</a></div>
       <div>Free ships: 0% fee · Commercial ships: 10% platform fee · &ge;50% builder share</div>
     </footer>
   </div>
