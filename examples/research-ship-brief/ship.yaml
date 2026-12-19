@@ -75,3 +75,7 @@ sea_trials:
     - ["python3", "-m", "unittest", "discover", "-s", "tests"]
   require_zero_secrets_in_output: true
   rubric: "Offline sea trial verifies research-ship-brief seed chart and safety posture."
+
+voyage:
+  entrypoint: ["python3", "voyage/brief.py"]
+  timeout_seconds: 200

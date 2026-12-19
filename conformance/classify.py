@@ -281,6 +281,35 @@ def validate_offline_workload(value: Any) -> None:
         raise ValueError("offline_workload requires a bounded printable argv")
 
 
+def validate_voyage(value: Any, ship: dict[str, Any]) -> None:
+    """Validate the optional voyage (job step) a berth runs after sea trials pass.
+
+    The entrypoint is a bounded argv relative to the package, never a shell string.
+    Model access is mediated by the berth's model gateway; the voyage never receives
+    provider keys and never declares models, so the engine room stays model-agnostic.
+    """
+    if not isinstance(value, dict) or not set(value) <= {"entrypoint", "timeout_seconds"} or "entrypoint" not in value:
+        raise ValueError("voyage allows only entrypoint and timeout_seconds")
+    argv = value["entrypoint"]
+    if not isinstance(argv, list) or not 1 <= len(argv) <= 32 or any(
+        not isinstance(arg, str) or not re.fullmatch(r"[ -~]{1,256}", arg) for arg in argv
+    ):
+        raise ValueError("voyage.entrypoint must be a bounded printable argv")
+    for arg in argv[1:]:
+        if arg.startswith("/") or ".." in arg.split("/"):
+            raise ValueError("voyage.entrypoint arguments must stay inside the package")
+    timeout = value.get("timeout_seconds")
+    limits = ship.get("hull", {}).get("limits", {}) if isinstance(ship.get("hull"), dict) else {}
+    max_run = limits.get("max_run_seconds") if isinstance(limits, dict) else None
+    if timeout is not None and (
+        isinstance(timeout, bool) or not isinstance(timeout, int) or timeout < 1
+        or (isinstance(max_run, int) and timeout > max_run)
+    ):
+        raise ValueError("voyage.timeout_seconds must be an integer between 1 and hull.limits.max_run_seconds")
+    if "offline_workload" in ship:
+        raise ValueError("voyage and offline_workload are mutually exclusive")
+
+
 def validate_ship(ship: dict[str, Any], pkg_dir: Path) -> tuple[list[str], str]:
     errors: list[str] = []
     if ship.get("schema") != SHIP_SCHEMA_ID:
@@ -296,6 +325,12 @@ def validate_ship(ship: dict[str, Any], pkg_dir: Path) -> tuple[list[str], str]:
     if "offline_workload" in ship:
         try:
             validate_offline_workload(ship["offline_workload"])
+        except ValueError as exc:
+            errors.append(str(exc))
+
+    if "voyage" in ship:
+        try:
+            validate_voyage(ship["voyage"], ship)
         except ValueError as exc:
             errors.append(str(exc))
 
