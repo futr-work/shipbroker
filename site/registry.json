@@ -2527,7 +2527,7 @@
       },
       "hull": {
         "id": "research-ship-brief",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "node_kind": "ship",
         "vessel_class": "research-ship",
         "vessel_family": "intelligence",
@@ -2630,7 +2630,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/research-ship-brief",
         "platform_fee_bps": 0
       },
-      "package_sha256": "5e95df03355e0449051d967379de189858121f98a1a0ab078243f3bbfd35f2b5"
+      "package_sha256": "11c65a4c14966525bd295a92cd364abcf39ff5bfc4c314cfee916bdf07191044"
     },
     {
       "package_id": "@futr-work/review-booster-pod",
@@ -3959,7 +3959,7 @@
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
     "entry_count": 31,
-    "canonical_sha256": "a7d453266e812a3c38153416e96acf0cafb04d019ad7194621b215728073d784",
-    "merkle_root": "9b9f61c33da4ff2894b101de781d32769b5c1a7fabb03626dfef18a1e800916e"
+    "canonical_sha256": "f67f74827003199714088bb8d31ca3d3b287085b7e813449c03fc1c53b18c70e",
+    "merkle_root": "542796dabb28b07d3cdbc2814f2ec0b480d731cde435a2a4acbb56aec28d94d4"
   }
 }

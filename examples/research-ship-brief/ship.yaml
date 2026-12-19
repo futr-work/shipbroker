@@ -2,7 +2,7 @@ schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
 
 hull:
   id: "research-ship-brief"
-  version: "0.2.0"
+  version: "0.3.0"
   node_kind: "ship"
   vessel_class: "research-ship"
   vessel_family: "intelligence"
