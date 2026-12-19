@@ -2522,16 +2522,16 @@
       ],
       "classification": {
         "ok": true,
-        "rating": "Class A — Airgapped / Read-Only",
+        "rating": "Class A — Read-Only / Allowlisted Fetch",
         "rating_code": "A"
       },
       "hull": {
         "id": "research-ship-brief",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "node_kind": "ship",
         "vessel_class": "research-ship",
         "vessel_family": "intelligence",
-        "containment": "airgapped",
+        "containment": "regulated",
         "pipeline_stage": "2-research",
         "limits": {
           "max_run_seconds": 240,
@@ -2589,7 +2589,7 @@
       },
       "sea_trials": {
         "require_zero_secrets_in_output": true,
-        "rubric": "Offline sea trial verifies research-ship-brief seed chart and safety posture."
+        "rubric": "Offline sea trial verifies the seed chart, the fetch-then-cite voyage, and that it fails closed when nothing can be fetched."
       },
       "cargo": {
         "inputs": [
@@ -2610,7 +2610,19 @@
           "python3",
           "voyage/brief.py"
         ],
-        "timeout_seconds": 200
+        "timeout_seconds": 200,
+        "fetch": {
+          "allow_domains": [
+            "developers.cloudflare.com",
+            "*.rfc-editor.org",
+            "datatracker.ietf.org",
+            "developer.mozilla.org",
+            "docs.python.org",
+            "github.com"
+          ],
+          "max_fetches": 8,
+          "max_bytes": 4000000
+        }
       },
       "distribution": {
         "kind": "open_source",
@@ -2618,7 +2630,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/research-ship-brief",
         "platform_fee_bps": 0
       },
-      "package_sha256": "31b2639d9efd99040eaf2197696a02356eccc470b37ec483512cfc9ea4a0b7ae"
+      "package_sha256": "5e95df03355e0449051d967379de189858121f98a1a0ab078243f3bbfd35f2b5"
     },
     {
       "package_id": "@futr-work/review-booster-pod",
@@ -3947,7 +3959,7 @@
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
     "entry_count": 31,
-    "canonical_sha256": "219646fac585df6016f371856822b7ed9edf1fd579d40a97c024fb4418b68240",
-    "merkle_root": "aab3a38b23b59c68c2a0b46c2ae8ce53dde78572458bdbbc2fdd69029c4df57b"
+    "canonical_sha256": "a7d453266e812a3c38153416e96acf0cafb04d019ad7194621b215728073d784",
+    "merkle_root": "9b9f61c33da4ff2894b101de781d32769b5c1a7fabb03626dfef18a1e800916e"
   }
 }
