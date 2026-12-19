@@ -42,7 +42,9 @@ Which RFC defines HTTP 429?
 - 429 was added in HTTP/1.0.
 
 ## Recommendations
-- Honour Retry-After [2].
+- Honour Retry-After before retrying [2].
+- Switch to a token-bucket limiter.
+- Follow RFC 9110 for 429 handling [3].
 
 ## Open questions
 - None.
@@ -144,6 +146,17 @@ class VoyageTrial(unittest.TestCase):
         self.assertEqual(brief.count("## Sources"), 1, "the model's Sources section is replaced")
         self.assertIn(f"[1] RFC 6585: Additional HTTP Status Codes - https://www.rfc-editor.org/rfc/rfc6585.html (fetched {FETCHED_AT}, HTTP 200)", sources)
         self.assertIn("[2] 429 Too Many Requests - HTTP | MDN", sources)
+        recs = brief.split("## Recommendations", 1)[1].split("##", 1)[0]
+        self.assertIn("Honour Retry-After before retrying [2].", recs)
+        self.assertNotIn("token-bucket", recs)  # no citation
+        self.assertNotIn("RFC 9110", recs)  # cites an unfetched source
+        self.assertIn("Unsupported recommendations", open_q)
+        self.assertIn("Switch to a token-bucket limiter.", open_q)
+        fetch_bodies = [b for p, b in FakeGateway.calls if p == "/v1/fetch"]
+        for body in fetch_bodies:
+            self.assertEqual(set(body), {"url", "focus"})
+            self.assertIn("Which RFC defines HTTP 429?", body["focus"])
+            self.assertLessEqual(len(body["focus"]), 2000)
         self.assertNotIn("blog.example.net", brief)
         self.assertNotIn("proposed by a model", brief)
         self.assertIn("rfc9110.html (fetch failed: unreachable)", sources)
@@ -177,6 +190,51 @@ class VoyageTrial(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("research_question", proc.stderr)
         self.assertEqual(FakeGateway.calls, [])
+
+    def test_recommendation_must_cite_a_fact_backed_source(self):
+        brief = self._import_brief()
+        text = ("## Confirmed facts\n- Paid CPU time is 5 min [1].\n"
+                "## Recommendations\n- Keep handlers short [1].\n- Batch subrequests [2].\n- Cache everything.\n"
+                "## Open questions\n- None.")
+        body, _dropped, cited = brief.enforce_citations(text, {1, 2})
+        recs = body.split("## Recommendations", 1)[1].split("##", 1)[0]
+        self.assertIn("Keep handlers short [1].", recs)
+        # [2] was fetched but backs no confirmed fact, so it cannot ground a recommendation.
+        self.assertNotIn("Batch subrequests", recs)
+        self.assertNotIn("Cache everything", recs)
+        self.assertIn("Unsupported recommendations", body.split("## Open questions", 1)[1])
+        self.assertEqual(cited, {1})
+
+    def test_excerpt_keeps_limits_table_from_a_long_focused_page(self):
+        brief = self._import_brief()
+        filler = "\n".join(f"## Topic {i}\n" + "General prose about routing and deploys. " * 15 for i in range(40))
+        table = ("## Account plan limits\n| Feature | Free | Paid |\n| CPU time | 10 ms | 5 min |\n"
+                 "| Subrequests | 50 | 10,000 |\n| Duration | none | none |\n| Memory | 128 MB | 128 MB |")
+        text = "# Limits\n" + filler + "\n[... 90000 chars elided ...]\n" + table
+        terms = brief._terms("Which Workers limits (CPU time, subrequests, memory) matter for an agent control plane?")
+        out = brief.excerpt(text, terms)
+        self.assertLessEqual(len(out), brief.EXCERPT_CHARS)
+        for row in ("| Feature | Free | Paid |", "| CPU time | 10 ms | 5 min |", "| Subrequests | 50 | 10,000 |",
+                    "| Memory | 128 MB | 128 MB |"):
+            self.assertIn(row, out)
+
+    def test_budgets_unchanged_and_scout_capped(self):
+        brief = self._import_brief()
+        manifest = (ROOT / "ship.yaml").read_text(encoding="utf-8")
+        self.assertIn("max_fetches: 8", manifest)
+        self.assertIn("max_bytes: 4000000", manifest)
+        self.assertIn("max_tokens_per_run: 120000", manifest)
+        self.assertEqual(brief.MAX_CANDIDATES, 3)
+        many = "\n".join(f"[{i}] p | https://docs.python.org/3/p{i}.html | c" for i in range(10))
+        self.assertEqual(len(brief.candidate_urls(many)), 3)
+
+    def _import_brief(self):
+        sys.path.insert(0, str(VOYAGE.parent))
+        try:
+            import brief
+        finally:
+            sys.path.pop(0)
+        return brief
 
     def test_voyage_allowlist_mirrors_ship_manifest(self):
         manifest = (ROOT / "ship.yaml").read_text(encoding="utf-8")
