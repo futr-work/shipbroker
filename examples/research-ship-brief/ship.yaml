@@ -2,11 +2,11 @@ schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
 
 hull:
   id: "research-ship-brief"
-  version: "0.1.0"
+  version: "0.2.0"
   node_kind: "ship"
   vessel_class: "research-ship"
   vessel_family: "intelligence"
-  containment: "airgapped"
+  containment: "regulated"
   description: "Investigates technical specs, competitors, and codebases from primary sources and produces cited decision briefs."
   limits:
     max_run_seconds: 240
@@ -74,8 +74,12 @@ sea_trials:
   commands:
     - ["python3", "-m", "unittest", "discover", "-s", "tests"]
   require_zero_secrets_in_output: true
-  rubric: "Offline sea trial verifies research-ship-brief seed chart and safety posture."
+  rubric: "Offline sea trial verifies the seed chart, the fetch-then-cite voyage, and that it fails closed when nothing can be fetched."
 
 voyage:
   entrypoint: ["python3", "voyage/brief.py"]
   timeout_seconds: 200
+  fetch:
+    allow_domains: ["developers.cloudflare.com", "*.rfc-editor.org", "datatracker.ietf.org", "developer.mozilla.org", "docs.python.org", "github.com"]
+    max_fetches: 8
+    max_bytes: 4000000

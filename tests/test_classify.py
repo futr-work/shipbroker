@@ -15,7 +15,7 @@ class ShipbrokerClassificationTests(unittest.TestCase):
         expected = {
             "pilot-boat-intake": "Class B — Human-Gated Write",
             "survey-vessel-telemetry": "Class A — Airgapped / Read-Only",
-            "research-ship-brief": "Class A — Airgapped / Read-Only",
+            "research-ship-brief": "Class A — Read-Only / Allowlisted Fetch",
             "weather-ship-planner": "Class B — Human-Gated Write",
             "factory-ship-builder": "Class B — Human-Gated Write",
             "creative-catamaran-content": "Class B — Human-Gated Write",

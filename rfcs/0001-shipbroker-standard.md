@@ -136,6 +136,7 @@ Every submission to Shipbroker includes `listing.yaml`:
 - **`compatibility`:** Minimum `shipyard` spec version (`>=0.5.0`) and required Harbor capabilities.
 - **`classification`:** Computed by the automated Classification Society CI (never self-asserted):
   - `Class A — Airgapped / Read-Only`
+  - `Class A — Read-Only / Allowlisted Fetch` (read-only gates, but the voyage declares `voyage.fetch`: GET-only egress to allowlisted hosts through the berth gateway; such a hull must not claim `airgapped`)
   - `Class B — Human-Gated Write`
   - `Class C — Autonomous with Cross-Family Audit`
 
@@ -147,9 +148,10 @@ Every PR or seller submission runs the zero-dependency Python validator `conform
 1. **Schema violation:** `ship.yaml` or `listing.yaml` fails Draft 2020-12 validation.
 2. **Embedded secrets:** Any secret-shaped token (`sk_`, `ghp_`, `gho_`, JWT, private key, `.env`) anywhere in the package.
 3. **Vendor lock-in:** Hardcoded provider API keys or mandatory single-vendor model IDs inside `engine_room.roles`.
-4. **Missing guardrails:** Any `untrusted_input: true` role without `rudder.money_airgap: true`, or any write/publish action without either an `approval_gate` or `sea_trials`.
-5. **Memory & multi-port sync safety:** `logbook.privacy_fence` MUST default to `tenant_only` for `regulated`/`airgapped` hulls, untrusted-input roles MUST quarantine writes (`admission_control.quarantine_untrusted: true`), `logbook.sync.replicate_kinds` MUST NOT include `quarantine`, `cross_tenant_allowed` MUST be `false` on `regulated`/`airgapped` hulls, and packages MUST NOT ship private customer records or live database dumps.
-6. **Missing Sea Trials:** Every listed ship MUST include at least one deterministic `sea_trials` command that exits `0` offline.
+4. **Egress honesty:** `voyage.fetch` (read-only, allowlisted web fetch through the berth gateway) is egress, so it is refused on `airgapped` hulls, and because fetched pages are untrusted input it requires `rudder.money_airgap: true`.
+5. **Missing guardrails:** Any `untrusted_input: true` role without `rudder.money_airgap: true`, or any write/publish action without either an `approval_gate` or `sea_trials`.
+6. **Memory & multi-port sync safety:** `logbook.privacy_fence` MUST default to `tenant_only` for `regulated`/`airgapped` hulls, untrusted-input roles MUST quarantine writes (`admission_control.quarantine_untrusted: true`), `logbook.sync.replicate_kinds` MUST NOT include `quarantine`, `cross_tenant_allowed` MUST be `false` on `regulated`/`airgapped` hulls, and packages MUST NOT ship private customer records or live database dumps.
+7. **Missing Sea Trials:** Every listed ship MUST include at least one deterministic `sea_trials` command that exits `0` offline.
 
 ---
 

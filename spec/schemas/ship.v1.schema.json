@@ -41,7 +41,21 @@
           "type": "array", "minItems": 1, "maxItems": 32,
           "items": {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[ -~]+$"}
         },
-        "timeout_seconds": {"type": "integer", "minimum": 1}
+        "timeout_seconds": {"type": "integer", "minimum": 1},
+        "fetch": {
+          "description": "Optional read-only web fetch through the berth gateway (POST /v1/fetch {url}). Default deny. https + GET only, allowlisted hosts, public IPs only after DNS and on every redirect, per-run budgets. Not allowed on airgapped hulls; requires rudder.money_airgap: true. Fetched content is untrusted input.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allow_domains", "max_fetches", "max_bytes"],
+          "properties": {
+            "allow_domains": {
+              "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
+              "items": {"type": "string", "pattern": "^(\\*\\.)?([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"}
+            },
+            "max_fetches": {"type": "integer", "minimum": 1, "maximum": 50},
+            "max_bytes": {"type": "integer", "minimum": 1, "maximum": 8388608}
+          }
+        }
       }
     },
     "schema": {

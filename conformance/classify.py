@@ -281,6 +281,37 @@ def validate_offline_workload(value: Any) -> None:
         raise ValueError("offline_workload requires a bounded printable argv")
 
 
+FETCH_DOMAIN_RE = re.compile(r"(\*\.)?([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+FETCH_MAX_FETCHES = 50
+FETCH_MAX_BYTES = 8 * 1024 * 1024
+
+
+def validate_voyage_fetch(value: Any, ship: dict[str, Any]) -> None:
+    """Validate `voyage.fetch`: read-only, allowlisted egress through the berth gateway.
+
+    Fetch is egress, so an `airgapped` hull may not declare it; fetched pages are
+    untrusted input, so `rudder.money_airgap` must be true. The berth enforces https,
+    GET, public-IP-only (after DNS and on every redirect), and the per-run budgets.
+    """
+    if not isinstance(value, dict) or set(value) != {"allow_domains", "max_fetches", "max_bytes"}:
+        raise ValueError("voyage.fetch requires exactly allow_domains, max_fetches and max_bytes")
+    domains = value["allow_domains"]
+    if not isinstance(domains, list) or not 1 <= len(domains) <= 32 or any(
+        not isinstance(d, str) or not FETCH_DOMAIN_RE.fullmatch(d) for d in domains
+    ):
+        raise ValueError("voyage.fetch.allow_domains must be 1-32 lowercase hostnames (optional leading '*.')")
+    for key, cap in (("max_fetches", FETCH_MAX_FETCHES), ("max_bytes", FETCH_MAX_BYTES)):
+        n = value[key]
+        if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= cap:
+            raise ValueError(f"voyage.fetch.{key} must be an integer between 1 and {cap}")
+    hull = ship.get("hull") if isinstance(ship.get("hull"), dict) else {}
+    if hull.get("containment") == "airgapped":
+        raise ValueError("voyage.fetch is egress: an airgapped hull cannot declare it (use regulated or standard)")
+    rudder = ship.get("rudder") if isinstance(ship.get("rudder"), dict) else {}
+    if rudder.get("money_airgap") is not True:
+        raise ValueError("voyage.fetch ingests untrusted web content: rudder.money_airgap must be true")
+
+
 def validate_voyage(value: Any, ship: dict[str, Any]) -> None:
     """Validate the optional voyage (job step) a berth runs after sea trials pass.
 
@@ -288,8 +319,8 @@ def validate_voyage(value: Any, ship: dict[str, Any]) -> None:
     Model access is mediated by the berth's model gateway; the voyage never receives
     provider keys and never declares models, so the engine room stays model-agnostic.
     """
-    if not isinstance(value, dict) or not set(value) <= {"entrypoint", "timeout_seconds"} or "entrypoint" not in value:
-        raise ValueError("voyage allows only entrypoint and timeout_seconds")
+    if not isinstance(value, dict) or not set(value) <= {"entrypoint", "timeout_seconds", "fetch"} or "entrypoint" not in value:
+        raise ValueError("voyage allows only entrypoint, timeout_seconds and fetch")
     argv = value["entrypoint"]
     if not isinstance(argv, list) or not 1 <= len(argv) <= 32 or any(
         not isinstance(arg, str) or not re.fullmatch(r"[ -~]{1,256}", arg) for arg in argv
@@ -308,6 +339,8 @@ def validate_voyage(value: Any, ship: dict[str, Any]) -> None:
         raise ValueError("voyage.timeout_seconds must be an integer between 1 and hull.limits.max_run_seconds")
     if "offline_workload" in ship:
         raise ValueError("voyage and offline_workload are mutually exclusive")
+    if "fetch" in value:
+        validate_voyage_fetch(value["fetch"], ship)
 
 
 def validate_ship(ship: dict[str, Any], pkg_dir: Path) -> tuple[list[str], str]:
@@ -503,7 +536,11 @@ def validate_ship(ship: dict[str, Any], pkg_dir: Path) -> tuple[list[str], str]:
 
     # Compute Classification Rating
     gate_modes = {g.get("mode") for g in gates if isinstance(g, dict)}
-    if containment == "airgapped" or (gate_modes and gate_modes == {"read_only"}):
+    voyage = ship.get("voyage") if isinstance(ship.get("voyage"), dict) else {}
+    if "fetch" in voyage and containment != "airgapped" and gate_modes and gate_modes == {"read_only"}:
+        # Honest label: read-only, but not airgapped — it reaches allowlisted hosts over GET.
+        rating = "Class A — Read-Only / Allowlisted Fetch"
+    elif containment == "airgapped" or (gate_modes and gate_modes == {"read_only"}):
         rating = "Class A — Airgapped / Read-Only"
     elif "human_required" in gate_modes:
         rating = "Class B — Human-Gated Write"
