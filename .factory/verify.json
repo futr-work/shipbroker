@@ -1,0 +1,1 @@
+{"install": [], "verify": [["python3", "-m", "unittest", "discover", "-s", "tests"], ["bash", "-c", "python3 conformance/classify.py examples/* --run-sea-trials"]]}
