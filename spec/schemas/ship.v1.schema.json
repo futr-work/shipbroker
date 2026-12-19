@@ -31,6 +31,19 @@
         "network": {"const": "none"}
       }
     },
+    "voyage": {
+      "description": "Optional job step run by a berth after sea trials pass, from its local commissioned package (never from the catalog). stdin: {run_id, inputs} JSON; stdout: {\"outputs\": {name: text}} JSON matching cargo.outputs. Model calls go only through the berth model gateway (SY_MODEL_GATEWAY_URL) by engine_room role; provider keys never enter the voyage process.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entrypoint"],
+      "properties": {
+        "entrypoint": {
+          "type": "array", "minItems": 1, "maxItems": 32,
+          "items": {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[ -~]+$"}
+        },
+        "timeout_seconds": {"type": "integer", "minimum": 1}
+      }
+    },
     "schema": {
       "type": "string",
       "const": "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"

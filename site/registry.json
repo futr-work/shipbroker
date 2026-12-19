@@ -211,6 +211,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify robots.txt disallow parsing, AI crawler governance checks, sitemap URL validation, and Class A read-only posture."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "robots_and_sitemap_snapshot",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "crawler_governance_report",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/authority-seo-pod",
@@ -324,6 +338,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify read-only checkout probe classification, secret redaction, and injection quarantine."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "synthetic_probe_results",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "checkout_health_verdict",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -548,6 +576,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify multi-channel draft formatting, injection quarantine, secret redaction, and human-gated publishing."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "milestone_source_brief",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "multi_channel_drafts",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/content-creator-pod",
@@ -673,6 +715,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Every generated campaign bundle lands as an unpublished draft and passes brand-voice checks."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "source_brief",
+            "format": "markdown"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "campaign_draft_bundle",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/creative-catamaran-content",
@@ -794,6 +850,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify opt-out filtering, velocity cap enforcement, injection quarantine, and human-gated SMS drafts."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "dormant_lead_batch",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "reactivation_campaign_draft",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/database-reactivation-pod",
@@ -898,6 +968,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trial verifies dredger-harbor-hygiene seed chart and safety posture."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "harbor_disk_report",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "reclamation_receipt",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -1009,6 +1093,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trial verifies escort-frigate-auditor seed chart and safety posture."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "commit_diff_packet",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "audit_verdict",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -1125,6 +1223,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trial verifies factory-ship-builder seed chart and safety posture."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "work_packet",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "draft_pull_request",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/factory-ship-builder",
@@ -1239,6 +1351,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trial verifies ferry-fleet-digest seed chart and safety posture."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "logbook_receipts",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "weekly_digest",
+            "format": "markdown"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -1356,6 +1482,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trial verifies the harbormaster provisioning gates chart: plan-first, one identity per host, least privilege, restricted transport, stdin-only secrets, readback before success."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "host_identity_declaration",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "provisioning_receipt",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -1566,6 +1706,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trial verifies minesweeper-security seed chart and safety posture."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "repository_tree",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "security_findings",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/minesweeper-security",
@@ -1688,6 +1842,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify missed-call textback drafting, DNC suppression, secret scrubbing, and human-gated SMS."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "missed_call_event",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "textback_sms_draft",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/missed-call-textback-pod",
@@ -1794,6 +1962,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify HTTP 429 failover selection, hard budget ceiling enforcement, and Class A read-only posture."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "provider_health_telemetry",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "routing_and_budget_verdict",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -1923,6 +2105,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify appointment confirmation parsing, slot release on reschedule, opt-out suppression, and human-gated SMS."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "appointment_reply_event",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "booking_status_packet",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/no-show-shield-pod",
@@ -2037,6 +2233,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trial verifies pilot-boat-intake seed chart and safety posture."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "raw_capture",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "classification_receipt",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -2263,6 +2473,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Lead qualification stays within regulated containment and never auto-sends outbound messages."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "inbound_lead",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "qualified_lead_draft",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/reefer-lead-router",
@@ -2367,13 +2591,34 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trial verifies research-ship-brief seed chart and safety posture."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "research_question",
+            "format": "markdown"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cited_brief",
+            "format": "markdown"
+          }
+        ]
+      },
+      "voyage": {
+        "entrypoint": [
+          "python3",
+          "voyage/brief.py"
+        ],
+        "timeout_seconds": 200
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/research-ship-brief",
         "commission_command": "./bin/shipbroker commission @futr-work/research-ship-brief",
         "platform_fee_bps": 0
       },
-      "package_sha256": "fe5141c57f42fbe174e2923016c0db9719b57998ec3eb425274b67a07ff0dab3"
+      "package_sha256": "31b2639d9efd99040eaf2197696a02356eccc470b37ec483512cfc9ea4a0b7ae"
     },
     {
       "package_id": "@futr-work/review-booster-pod",
@@ -2493,6 +2738,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify sentiment routing, private issue escalation, opt-out compliance, and human-gated SMS."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "completed_job_event",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "review_routing_packet",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -2735,6 +2994,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify lead scoring, whisper brief drafting, opt-out handling, and human-gated outbound outreach."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "lead_form_submission",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "whisper_and_sms_packet",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/speed-to-lead-pod",
@@ -2845,6 +3118,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trial verifies survey-vessel-telemetry seed chart and safety posture."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "property_list",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "telemetry_digest",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -2974,6 +3261,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify positive amount bounds, money airgap, opt-out compliance, and human-gated payment link dispatch."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "invoice_request",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "payment_link_draft",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/text-to-pay-pod",
@@ -3094,6 +3395,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Deterministic CI triage rules validate cleanly offline with zero leaked credentials."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "pull_request",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "verification_receipt",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -3222,6 +3537,20 @@
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify call intent qualification, opt-out suppression, secret redaction, and human-gated booking."
       },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "inbound_call_packet",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "call_qualification_receipt",
+            "format": "json"
+          }
+        ]
+      },
       "distribution": {
         "kind": "open_source",
         "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/voice-receptionist-pod",
@@ -3332,6 +3661,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trial verifies weather-ship-planner seed chart and safety posture."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "cited_brief",
+            "format": "markdown"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "work_packet",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -3454,6 +3797,20 @@
       "sea_trials": {
         "require_zero_secrets_in_output": true,
         "rubric": "Offline sea trials verify visitor phone validation, injection quarantine, consent gate, and human-gated SMS handoff."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "webchat_submission",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "sms_handoff_draft",
+            "format": "json"
+          }
+        ]
       },
       "distribution": {
         "kind": "open_source",
@@ -3590,7 +3947,7 @@
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
     "entry_count": 31,
-    "canonical_sha256": "161346e695b542b5b71147d843dadb7852ce1fcc7255f8b6543f910fd7c0eb2c",
-    "merkle_root": "7d1b7e7b5466958fb9ed0c4d8660093e35cd5542b3f73f7f1f62be526eae0369"
+    "canonical_sha256": "219646fac585df6016f371856822b7ed9edf1fd579d40a97c024fb4418b68240",
+    "merkle_root": "aab3a38b23b59c68c2a0b46c2ae8ce53dde78572458bdbbc2fdd69029c4df57b"
   }
 }

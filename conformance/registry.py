@@ -181,6 +181,13 @@ def build_registry_entry(
             "require_zero_secrets_in_output": bool(ship["sea_trials"].get("require_zero_secrets_in_output", True)),
             "rubric": ship["sea_trials"].get("rubric", ""),
         },
+        "cargo": {
+            side: [{"name": str(i.get("name", "")), "format": str(i.get("format", ""))}
+                   for i in ship["cargo"].get(side, []) if isinstance(i, dict)]
+            for side in ("inputs", "outputs")
+        },
+        # Descriptive only: berths run the voyage from their local commissioned manifest, never from the catalog.
+        **({"voyage": ship["voyage"]} if "voyage" in ship else {}),
         # Descriptive only. Admission to a runtime requires a separate operator decision.
         **({"offline_workload": ship["offline_workload"]} if "offline_workload" in ship else {}),
         "distribution": distribution,
