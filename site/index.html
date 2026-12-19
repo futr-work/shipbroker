@@ -427,10 +427,10 @@
       </div>
       <aside class="ledger">
         <div class="ledger-title">Fleet Ledger</div>
-        <div class="ledger-row"><span>Open-Source Ships</span><strong>25 Free · 0% Fee</strong></div>
+        <div class="ledger-row"><span>Open-Source Ships</span><strong>26 Free · 0% Fee</strong></div>
         <div class="ledger-row"><span>Commercial Ships</span><strong>6 Paid · 10% Platform</strong></div>
         <div class="ledger-row"><span>Builder Share</span><strong>&ge;50% Guaranteed</strong></div>
-        <div class="ledger-row"><span>Registry Digest</span><strong>f67f748270031997&hellip;</strong></div>
+        <div class="ledger-row"><span>Registry Digest</span><strong>77cd2ecdf180d661&hellip;</strong></div>
       </aside>
     </section>
 
@@ -454,8 +454,8 @@
 
     <div class="seg-bar">
       <div class="seg-tabs" role="tablist" aria-label="Pricing tier">
-        <button type="button" class="seg-tab active" data-pricing="">All Ships (31)</button>
-        <button type="button" class="seg-tab" data-pricing="free">Free Open-Source (25)</button>
+        <button type="button" class="seg-tab active" data-pricing="">All Ships (32)</button>
+        <button type="button" class="seg-tab" data-pricing="free">Free Open-Source (26)</button>
         <button type="button" class="seg-tab" data-pricing="paid">Commercial Paid (6)</button>
       </div>
       <div id="countLabel" style="font-size:13px;color:var(--muted);">Loading fleet...</div>
@@ -2144,6 +2144,123 @@
         "builder_min_share_bps": 7500
       },
       "package_sha256": "2f5084ecf89917db761107bde4e086cb6d7d421ca0770ce651ccc9939cf56635"
+    },
+    {
+      "package_id": "@futr-work/lifeboat-wip-snapshot",
+      "slug": "lifeboat-wip-snapshot",
+      "title": "Lifeboat: Unsaved Work Snapshots",
+      "summary": "Nightly, non-destructive snapshots of uncommitted and unpushed Git work to wip/ refs, so agent work never lives only on one disk.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "lifeboat",
+        "git",
+        "backup",
+        "worktrees",
+        "agents"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class B — Human-Gated Write",
+        "rating_code": "B"
+      },
+      "hull": {
+        "id": "lifeboat-wip-snapshot",
+        "version": "0.1.0",
+        "node_kind": "ship",
+        "vessel_class": "lifeboat",
+        "vessel_family": "support",
+        "containment": "standard",
+        "pipeline_stage": "custom",
+        "limits": {
+          "max_run_seconds": 600,
+          "max_tokens_per_run": 1000,
+          "max_concurrency": 1
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "operator": {
+            "tier": "fast",
+            "untrusted_input": false
+          }
+        }
+      },
+      "logbook": {
+        "profile": "lite",
+        "scope": "shipyard",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "local_only",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "cron",
+            "schedule": "30 3 * * *"
+          },
+          {
+            "type": "on_demand"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "git.push_wip_ref",
+            "mode": "auto_after_sea_trial"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 4000,
+        "idle_handoff_minutes": 10,
+        "require_cross_family_audit": false,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "*_key*",
+          "*.pem",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Sea trials prove the checkout (HEAD, branch, index, stash, status) is unchanged by a sweep, secrets are never pushed, a repeat run is a no-op, and never-pushed commits are rescued."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "checkout_list",
+            "format": "text"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "lifeboat_receipt",
+            "format": "json"
+          }
+        ]
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/lifeboat-wip-snapshot",
+        "commission_command": "./bin/shipbroker commission @futr-work/lifeboat-wip-snapshot",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "94269936f04f3aa573017834616c453f0f99cfb6d49206d9aac27ee6e9f4229b"
     },
     {
       "package_id": "@futr-work/minesweeper-security",
@@ -4495,9 +4612,9 @@
   "attestation": {
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
-    "entry_count": 31,
-    "canonical_sha256": "f67f74827003199714088bb8d31ca3d3b287085b7e813449c03fc1c53b18c70e",
-    "merkle_root": "542796dabb28b07d3cdbc2814f2ec0b480d731cde435a2a4acbb56aec28d94d4"
+    "entry_count": 32,
+    "canonical_sha256": "77cd2ecdf180d6612d1297b76257fd95b25d072cceb807b505325c58574cdc9f",
+    "merkle_root": "6e6a68b906dc83390c78eff9c9c8ea4c02987fdec6538b5a2327ecc55cc3ff2f"
   }
 }</script>
   <script>

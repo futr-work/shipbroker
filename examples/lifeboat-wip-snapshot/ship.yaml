@@ -1,0 +1,77 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "lifeboat-wip-snapshot"
+  version: "0.1.0"
+  node_kind: "ship"
+  vessel_class: "lifeboat"
+  vessel_family: "support"
+  containment: "standard"
+  description: "Nightly, non-destructive snapshot of unsaved Git work: pushes uncommitted changes and unpushed commits to wip/ refs so nothing lives only on one disk."
+  limits:
+    max_run_seconds: 600
+    max_tokens_per_run: 1000  # schema minimum; Lifeboat makes no model calls
+    max_concurrency: 1
+
+bridge:
+  captain_role: "platform-ops"
+  kill_switch: true
+  triggers:
+    - type: "cron"
+      schedule: "30 3 * * *"
+    - type: "on_demand"
+  approval_gates:
+    - action: "git.push_wip_ref"
+      mode: "auto_after_sea_trial"
+
+engine_room:
+  roles:
+    operator: { tier: "fast", untrusted_input: false }  # deterministic; no model is invoked
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 4000  # schema minimum; unused
+  idle_handoff_minutes: 10
+  require_cross_family_audit: false
+  deny_paths: [".env", "secrets/", "*_key*", "*.pem", "*.sqlite"]
+
+rigging:
+  skills: []
+  mcp_servers: []
+  secret_slots: []
+
+cargo:
+  inputs:
+    - name: "checkout_list"
+      format: "text"
+  outputs:
+    - name: "lifeboat_receipt"
+      format: "json"
+
+logbook:
+  profile: "lite"
+  scope: "shipyard"
+  kinds: ["receipt", "lesson"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 7776000
+  surface:
+    protocol: "cli"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.75
+  sync:
+    topology: "local_only"
+    mode: "append_only_log"
+    transport: "none"
+    replicate_kinds: ["receipt"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/lifeboat-snapshot-contract.md"]
+
+sea_trials:
+  commands:
+    - ["bun", "test", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Sea trials prove the checkout (HEAD, branch, index, stash, status) is unchanged by a sweep, secrets are never pushed, a repeat run is a no-op, and never-pushed commits are rescued."

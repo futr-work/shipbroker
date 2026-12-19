@@ -27,6 +27,8 @@ class ShipbrokerClassificationTests(unittest.TestCase):
             "ferry-fleet-digest": "Class B — Human-Gated Write",
             # Infrastructure class (stage 0), outside the 12 pipeline Ships.
             "harbormaster-credentials": "Class B — Human-Gated Write",
+            # Support class: non-destructive wip snapshots, the counterpart to the Dredger.
+            "lifeboat-wip-snapshot": "Class B — Human-Gated Write",
             # 12 futr.work homepage modular business pod Ships.
             "authority-seo-pod": "Class A — Airgapped / Read-Only",
             "checkout-sentry-pod": "Class A — Airgapped / Read-Only",
