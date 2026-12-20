@@ -3548,6 +3548,129 @@
       "package_sha256": "546cc6a063b1db0e0c8401f06e114375ed016c43f3b2f7c34485921144883f1e"
     },
     {
+      "package_id": "@futr-work/ux-optimization-ship",
+      "slug": "ux-optimization-ship",
+      "title": "UX Optimization Ship",
+      "summary": "Audits any web frontend against 12 real consumer usability friction signals (jargon leakage, scary dev links, setup fear, pricing shock, trust dial, mobile readiness) and emits prioritized fixes.",
+      "publisher": {
+        "name": "futr.work",
+        "handle": "futr-work",
+        "domain": "futr.work",
+        "support_url": "https://github.com/futr-work/shipbroker/issues"
+      },
+      "license": "Apache-2.0",
+      "pricing_model": "free",
+      "compatibility": {
+        "shipyard_spec_min": "0.5.0",
+        "harbor_capabilities": [
+          "shipyard-v0.5"
+        ]
+      },
+      "tags": [
+        "survey-vessel",
+        "ux",
+        "consumer-copy",
+        "conversion",
+        "airgapped"
+      ],
+      "classification": {
+        "ok": true,
+        "rating": "Class A — Airgapped / Read-Only",
+        "rating_code": "A"
+      },
+      "hull": {
+        "id": "ux-optimization-ship",
+        "version": "1.0.0",
+        "node_kind": "ship",
+        "vessel_class": "survey-vessel",
+        "vessel_family": "client",
+        "containment": "airgapped",
+        "pipeline_stage": "1-intake",
+        "limits": {
+          "max_run_seconds": 120,
+          "max_tokens_per_run": 40000,
+          "max_concurrency": 2
+        }
+      },
+      "engine_room": {
+        "roles": {
+          "intake": {
+            "tier": "fast",
+            "untrusted_input": true
+          },
+          "analyst": {
+            "tier": "reasoning",
+            "untrusted_input": false
+          },
+          "auditor": {
+            "tier": "auditor",
+            "different_family_from": "analyst"
+          }
+        }
+      },
+      "logbook": {
+        "profile": "hybrid",
+        "scope": "fleet",
+        "privacy_fence": "tenant_only",
+        "sync_topology": "hub_and_spoke",
+        "cross_tenant_allowed": false
+      },
+      "secret_slots": [],
+      "bridge": {
+        "triggers": [
+          {
+            "type": "on_demand",
+            "event": "ux.audit"
+          }
+        ],
+        "approval_gates": [
+          {
+            "action": "ux.audit_report",
+            "mode": "read_only"
+          }
+        ]
+      },
+      "rudder": {
+        "money_airgap": true,
+        "max_context_tokens": 120000,
+        "idle_handoff_minutes": 20,
+        "require_cross_family_audit": true,
+        "deny_paths": [
+          ".env",
+          "secrets/",
+          "auth/",
+          "payments/",
+          "*_key*",
+          "*.sqlite"
+        ]
+      },
+      "sea_trials": {
+        "require_zero_secrets_in_output": true,
+        "rubric": "Offline sea trials verify all 12 consumer UX friction detectors fire accurately on anti-pattern fixtures, clean consumer pages score >= 90, and CLI JSON/Markdown outputs emit zero secrets."
+      },
+      "cargo": {
+        "inputs": [
+          {
+            "name": "target_urls",
+            "format": "json"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "ux_audit_report",
+            "format": "json"
+          }
+        ]
+      },
+      "distribution": {
+        "kind": "open_source",
+        "source_url": "https://github.com/futr-work/shipbroker/tree/main/examples/ux-optimization-ship",
+        "commission_command": "./bin/shipbroker commission @futr-work/ux-optimization-ship",
+        "platform_fee_bps": 0
+      },
+      "package_sha256": "abaf20f346c35186b8bb2faba40643e68fb0b75ed8d47c171935c307014a2ddb"
+    },
+    {
       "package_id": "@futr-work/voice-receptionist-pod",
       "slug": "voice-receptionist-pod",
       "title": "Voice Receptionist Pod",
@@ -4075,8 +4198,8 @@
   "attestation": {
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
-    "entry_count": 32,
-    "canonical_sha256": "77cd2ecdf180d6612d1297b76257fd95b25d072cceb807b505325c58574cdc9f",
-    "merkle_root": "6e6a68b906dc83390c78eff9c9c8ea4c02987fdec6538b5a2327ecc55cc3ff2f"
+    "entry_count": 33,
+    "canonical_sha256": "97510a1aa80024f1a1d93e7b7d6bae2a8ecb59b3d6c80224910f2f4e2e9b18e5",
+    "merkle_root": "858cd6df3efa6df9466ecfd55bdd6e0285f8f2d4ea2b1fb9dd08a37ae3157862"
   }
 }

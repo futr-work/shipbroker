@@ -1,0 +1,78 @@
+schema: "https://futr.work/shipbroker/spec/schemas/ship.v1.schema.json"
+
+hull:
+  id: "ux-optimization-ship"
+  version: "1.0.0"
+  node_kind: "ship"
+  vessel_class: "survey-vessel"
+  vessel_family: "client"
+  containment: "airgapped"
+  description: "Consumer-first UX Optimization Ship that audits web frontends against 12 real consumer friction heuristics (jargon leakage, scary dev links, setup fear, visual proof, pricing friction, trust dial, solo Day-1 value, key-copy friction, plain-English receipts, mobile readiness, cognitive load, and live credibility)."
+  limits:
+    max_run_seconds: 120
+    max_tokens_per_run: 40000
+    max_concurrency: 2
+
+bridge:
+  captain_role: "product-ux-operator"
+  kill_switch: true
+  triggers:
+    - type: "on_demand"
+      event: "ux.audit"
+  approval_gates:
+    - action: "ux.audit_report"
+      mode: "read_only"
+
+engine_room:
+  roles:
+    intake: { tier: "fast", untrusted_input: true }
+    analyst: { tier: "reasoning", untrusted_input: false }
+    auditor: { tier: "auditor", different_family_from: "analyst" }
+
+rudder:
+  money_airgap: true
+  max_context_tokens: 120000
+  idle_handoff_minutes: 20
+  require_cross_family_audit: true
+  deny_paths: [".env", "secrets/", "auth/", "payments/", "*_key*", "*.sqlite"]
+
+rigging:
+  skills: ["ux-audit", "consumer-copy"]
+  mcp_servers: ["public-http-readonly"]
+  secret_slots: []
+
+cargo:
+  inputs:
+    - name: "target_urls"
+      format: "json"
+  outputs:
+    - name: "ux_audit_report"
+      format: "json"
+
+logbook:
+  profile: "hybrid"
+  scope: "fleet"
+  kinds: ["fact", "receipt", "lesson", "quarantine"]
+  privacy_fence: "tenant_only"
+  ttl_seconds: 2592000
+  surface:
+    protocol: "http"
+    operations: ["commit", "search", "stats"]
+  admission_control:
+    quarantine_untrusted: true
+    min_score: 0.8
+  sync:
+    topology: "hub_and_spoke"
+    mode: "append_only_log"
+    transport: "http"
+    replicate_kinds: ["fact", "receipt"]
+    conflict_resolution: "append_only"
+    offline_queue: true
+    cross_tenant_allowed: false
+  seed_charts: ["charts/consumer-ux-rubric.md"]
+
+sea_trials:
+  commands:
+    - ["python3", "-m", "unittest", "discover", "-s", "tests"]
+  require_zero_secrets_in_output: true
+  rubric: "Offline sea trials verify all 12 consumer UX friction detectors fire accurately on anti-pattern fixtures, clean consumer pages score >= 90, and CLI JSON/Markdown outputs emit zero secrets."
