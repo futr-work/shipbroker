@@ -30,13 +30,14 @@ class ShipbrokerRegistryTests(unittest.TestCase):
         data = json.loads(reg_path.read_text(encoding="utf-8"))
         ok, errors = verify_registry_index(data, packages_dir=EXAMPLES)
         self.assertTrue(ok, f"Committed registry verification failed: {errors}")
-        self.assertEqual(len(data["entries"]), 32)
+        self.assertEqual(len(data["entries"]), 33)
         stages = {e["package_id"]: (e.get("hull") or {}).get("pipeline_stage") for e in data["entries"]}
+        self.assertIn("@futr-work/ux-optimization-ship", stages)
         # Infrastructure classes carry their own stage from the taxonomy, not the pipeline list.
         self.assertEqual(stages["@futr-work/harbormaster-credentials"], "0-commissioning")
         self.assertEqual(stages["@futr-work/dredger-harbor-hygiene"], "6-hygiene")
-        # 12 standard Ships + 12 homepage pod Ships + harbormaster + lifeboat infrastructure Ships = 26 free.
-        self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] == "free"), 26)
+        # 12 standard Ships + 12 homepage pod Ships + harbormaster + lifeboat + ux-optimization-ship = 27 free.
+        self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] == "free"), 27)
         self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] != "free"), 6)
 
         pkg_dirs = sorted(p for p in EXAMPLES.iterdir() if p.is_dir())

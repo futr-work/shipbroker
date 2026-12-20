@@ -42,6 +42,8 @@ class ShipbrokerClassificationTests(unittest.TestCase):
             "text-to-pay-pod": "Class B — Human-Gated Write",
             "voice-receptionist-pod": "Class B — Human-Gated Write",
             "webchat-to-sms-pod": "Class B — Human-Gated Write",
+            # Consumer-first UX Optimization Ship.
+            "ux-optimization-ship": "Class A — Airgapped / Read-Only",
         }
         discovered = sorted(p.name for p in EXAMPLES.iterdir() if p.is_dir())
         self.assertEqual(discovered, sorted(expected.keys()))
