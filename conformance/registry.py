@@ -761,6 +761,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         <a href="index.html" class="active">Directory</a>
         <a href="maker.html">Ship Maker</a>
         <a href="partners.html">Partners &amp; Submit</a>
+        <a href="https://vault.futr.work" target="_blank" rel="noopener">Vault &nearr;</a>
         <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
         <a href="https://app.futr.work" target="_blank" rel="noopener" class="nav-cta">Open futr.work Harbor &rarr;</a>
       </nav>
@@ -1501,6 +1502,7 @@ def render_maker_html() -> str:
         <a href="index.html">Directory</a>
         <a href="maker.html" class="active">Ship Maker</a>
         <a href="partners.html">Partners &amp; Submit</a>
+        <a href="https://vault.futr.work" target="_blank" rel="noopener">Vault &nearr;</a>
         <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
         <a href="https://app.futr.work" target="_blank" rel="noopener" class="nav-cta">Open futr.work Harbor &rarr;</a>
       </nav>
@@ -2358,6 +2360,7 @@ def render_partners_html() -> str:
         <a href="index.html">Directory</a>
         <a href="maker.html">Ship Maker</a>
         <a href="partners.html" class="active">Partners &amp; Submit</a>
+        <a href="https://vault.futr.work" target="_blank" rel="noopener">Vault &nearr;</a>
         <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard Engine &nearr;</a>
         <a href="https://app.futr.work" target="_blank" rel="noopener" class="nav-cta">Open futr.work Harbor &rarr;</a>
       </nav>
