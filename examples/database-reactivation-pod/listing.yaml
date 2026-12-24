@@ -1,6 +1,6 @@
 schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
 package_id: "@futr-work/database-reactivation-pod"
-title: "Database Reactivation Pod"
+title: "Win Back Old Leads Ship"
 summary: "Filters dormant lead lists for opt-out compliance, enforces staggered send caps, and drafts conversational SMS sequences for human approval."
 publisher:
   name: "futr.work"

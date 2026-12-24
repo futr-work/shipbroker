@@ -1,6 +1,6 @@
 schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
 package_id: "@futr-work/checkout-sentry-pod"
-title: "Checkout & Form Sentry Pod"
+title: "Checkout & Form Monitor Ship"
 summary: "Audits synthetic checkout probes, booking forms, and webhook health read-only to catch broken conversion flows before revenue drops."
 publisher:
   name: "futr.work"

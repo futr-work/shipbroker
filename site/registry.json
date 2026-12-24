@@ -107,12 +107,14 @@
         "platform_fee_bps": 1000,
         "builder_min_share_bps": 7000
       },
-      "package_sha256": "cab3b16622fca9777c0f51ca1390861b8f41d22c77c950984eb3403523c335ef"
+      "status": "in_development",
+      "package_sha256": "c6bbb3856d608d4faaaf4eb23d783363fd3c4289d4189f384e61d78fec13af7f"
     },
     {
       "package_id": "@futr-work/authority-seo-pod",
       "slug": "authority-seo-pod",
-      "title": "Authority SEO Pod",
+      "status": "in_development",
+      "title": "Search Visibility Ship",
       "summary": "Monitors robots.txt crawler rules (Googlebot, GPTBot, ClaudeBot, PerplexityBot) and XML sitemaps read-only to prevent traffic drops.",
       "publisher": {
         "name": "futr.work",
@@ -231,12 +233,13 @@
         "commission_command": "./bin/shipbroker commission @futr-work/authority-seo-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "bbcb3958ba3ba632e13b00387d0299984e33654d07d58c0f41327445bbfb4a30"
+      "package_sha256": "d0a334d62b946ff9be50023f2eeaa70be5314513eccc7b8ba71552804a65e8a8"
     },
     {
       "package_id": "@futr-work/checkout-sentry-pod",
       "slug": "checkout-sentry-pod",
-      "title": "Checkout & Form Sentry Pod",
+      "status": "in_development",
+      "title": "Checkout & Form Monitor Ship",
       "summary": "Audits synthetic checkout probes, booking forms, and webhook health read-only to catch broken conversion flows before revenue drops.",
       "publisher": {
         "name": "futr.work",
@@ -359,7 +362,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/checkout-sentry-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "9732daea01640cf37bb232ee4f6c82c694e021da5414077729d41d35a889195f"
+      "package_sha256": "49222d00752bee64c79031eae39d419ebfd7aeabf2155de3480d95dc11822580"
     },
     {
       "package_id": "@futr-work/compliance-patrol-suite",
@@ -459,12 +462,14 @@
         "platform_fee_bps": 1000,
         "builder_min_share_bps": 7000
       },
-      "package_sha256": "6d7774ca6718735e59b782f3a629249f7b9a8018e880b838033735910a8622c8"
+      "status": "in_development",
+      "package_sha256": "1e7076d98d7bad297f3589fd5699f0d4a77d3807becc59e96a413f3696c16d5c"
     },
     {
       "package_id": "@futr-work/content-creator-pod",
       "slug": "content-creator-pod",
-      "title": "Content Creator & Growth Pod",
+      "status": "in_development",
+      "title": "Social Content Ship",
       "summary": "Transforms company milestones and customer wins into brand-aligned LinkedIn, X, and SEO drafts queued for human approval.",
       "publisher": {
         "name": "futr.work",
@@ -596,11 +601,12 @@
         "commission_command": "./bin/shipbroker commission @futr-work/content-creator-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "70ecf50806abf9d00525f42c8ab048be7308a81cc3fc31af63d8e70dc65e792e"
+      "package_sha256": "c81c156c2b5dc7ac3ab1cf246790f571e03e5561505a878056a978054449c8ec"
     },
     {
       "package_id": "@futr-work/creative-catamaran-content",
       "slug": "creative-catamaran-content",
+      "status": "in_development",
       "title": "Creative Catamaran Content Ship",
       "summary": "Custom hybrid creative vessel that generates multi-channel brand drafts with cross-port brand memory and mandatory human publish gates.",
       "publisher": {
@@ -740,7 +746,8 @@
     {
       "package_id": "@futr-work/database-reactivation-pod",
       "slug": "database-reactivation-pod",
-      "title": "Database Reactivation Pod",
+      "status": "in_development",
+      "title": "Win Back Old Leads Ship",
       "summary": "Filters dormant lead lists for opt-out compliance, enforces staggered send caps, and drafts conversational SMS sequences for human approval.",
       "publisher": {
         "name": "futr.work",
@@ -870,11 +877,12 @@
         "commission_command": "./bin/shipbroker commission @futr-work/database-reactivation-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "d65a465dda2c57de7117efd5e5e43167fe0be3da7c32cf31083681422b7be419"
+      "package_sha256": "168611d3ab75b066b871463b818b33ccb5753ba85f83cf12f10109c087aa7bf3"
     },
     {
       "package_id": "@futr-work/dredger-harbor-hygiene",
       "slug": "dredger-harbor-hygiene",
+      "status": "in_development",
       "title": "Harbor & Worktree Dredger",
       "summary": "Safety-gated cleanup vessel that prunes merged worktrees, stale branches, and build caches to keep Harbors fast and lean.",
       "publisher": {
@@ -994,6 +1002,7 @@
     {
       "package_id": "@futr-work/escort-frigate-auditor",
       "slug": "escort-frigate-auditor",
+      "status": "in_development",
       "title": "Cross-Family PR Auditor Escort Frigate",
       "summary": "Runs static-first diff packaging and cross-family adversarial review to issue ACCEPT or REVISE verdicts on exact commits.",
       "publisher": {
@@ -1119,6 +1128,7 @@
     {
       "package_id": "@futr-work/factory-ship-builder",
       "slug": "factory-ship-builder",
+      "status": "in_development",
       "title": "Autonomous Issue-to-PR Factory Ship",
       "summary": "Executes bounded work packets in isolated worktrees, runs deterministic verification, and opens draft PRs for review.",
       "publisher": {
@@ -1248,6 +1258,7 @@
     {
       "package_id": "@futr-work/ferry-fleet-digest",
       "slug": "ferry-fleet-digest",
+      "status": "in_development",
       "title": "Stakeholder & Fleet Digest Ferry",
       "summary": "Compiles verified fleet receipts, shipped PRs, and key lessons from the multi-port Logbook into crisp weekly digests.",
       "publisher": {
@@ -1377,6 +1388,7 @@
     {
       "package_id": "@futr-work/harbormaster-credentials",
       "slug": "harbormaster-credentials",
+      "status": "in_development",
       "title": "Harbormaster Credential Provisioner",
       "summary": "Issues one least-privilege vault identity per fleet host, sets up restricted transport, and proves access with a readback before reporting success.",
       "publisher": {
@@ -1606,11 +1618,13 @@
         "platform_fee_bps": 1000,
         "builder_min_share_bps": 7500
       },
-      "package_sha256": "2f5084ecf89917db761107bde4e086cb6d7d421ca0770ce651ccc9939cf56635"
+      "status": "in_development",
+      "package_sha256": "5712f49c17b5dde81a54a9369d9236e7092ab898c7e19ed2c36da46551e9ff14"
     },
     {
       "package_id": "@futr-work/lifeboat-wip-snapshot",
       "slug": "lifeboat-wip-snapshot",
+      "status": "in_development",
       "title": "Lifeboat: Unsaved Work Snapshots",
       "summary": "Nightly, non-destructive snapshots of uncommitted and unpushed Git work to wip/ refs, so agent work never lives only on one disk.",
       "publisher": {
@@ -1728,6 +1742,7 @@
     {
       "package_id": "@futr-work/minesweeper-security",
       "slug": "minesweeper-security",
+      "status": "in_development",
       "title": "Secret & Dependency Minesweeper",
       "summary": "Scans repositories, manifests, and packages for leaked credentials, vulnerable dependencies, and prompt-injection hazards.",
       "publisher": {
@@ -1848,7 +1863,8 @@
     {
       "package_id": "@futr-work/missed-call-textback-pod",
       "slug": "missed-call-textback-pod",
-      "title": "Missed-Call Text-Back Pod",
+      "status": "in_development",
+      "title": "Missed-Call Text-Back Ship",
       "summary": "Detects missed inbound calls, checks opt-out rules, and drafts instant SMS follow-ups for human approval.",
       "publisher": {
         "name": "futr.work",
@@ -1979,12 +1995,13 @@
         "commission_command": "./bin/shipbroker commission @futr-work/missed-call-textback-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "abf837232777d1768c1ae5be7d930e1ff871572d25ed4461939df90e0661c81d"
+      "package_sha256": "e4a5203a194cf96e83d7211be64b35a77af7fd9b0cefd2dd5a863f01cd0b93ab"
     },
     {
       "package_id": "@futr-work/model-governor-pod",
       "slug": "model-governor-pod",
-      "title": "Model Governor Pod",
+      "status": "in_development",
+      "title": "AI Spend & Limits Monitor Ship",
       "summary": "Monitors AI provider rate limits, latency, and spend ceilings read-only to recommend failover routes across independent model families.",
       "publisher": {
         "name": "futr.work",
@@ -2100,12 +2117,13 @@
         "commission_command": "./bin/shipbroker commission @futr-work/model-governor-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "46029ca2e7c0f655c9cba87933d85c9f0966712304e42685cad88cad177ae837"
+      "package_sha256": "2409c2e1cad243519d386c1bfcd4fecfd09fd8949b5f283f474497b4d7182d37"
     },
     {
       "package_id": "@futr-work/no-show-shield-pod",
       "slug": "no-show-shield-pod",
-      "title": "No-Show Shield & Booking Pod",
+      "status": "in_development",
+      "title": "Appointment Reminder Ship",
       "summary": "Tracks upcoming appointments, handles two-way confirmation and reschedule replies, and drafts reminder SMS for human approval.",
       "publisher": {
         "name": "futr.work",
@@ -2242,11 +2260,12 @@
         "commission_command": "./bin/shipbroker commission @futr-work/no-show-shield-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "4764834bfd66fbcb1875a00681ecd9686b4ad4dcb037e8149a08fefb4045deb6"
+      "package_sha256": "df7b22cbe646e9c0cd7d3d3d546d42f1c76f70d3b122d94b2cbaabdf74270e6d"
     },
     {
       "package_id": "@futr-work/pilot-boat-intake",
       "slug": "pilot-boat-intake",
+      "status": "in_development",
       "title": "Harbor Intake Pilot Boat",
       "summary": "Classifies and routes any inbound request (email, chat, webhook, issue) into structured work packets with capture receipts.",
       "publisher": {
@@ -2478,11 +2497,13 @@
         "platform_fee_bps": 1000,
         "builder_min_share_bps": 7500
       },
-      "package_sha256": "b42220fb8eb9e91c83b739a2a5429947aab437b81713802697864b8b765bd42f"
+      "status": "in_development",
+      "package_sha256": "b43ae6f52e96b28f79ffdddea652fe1f86d4915d91770f3272fd75976092dcfc"
     },
     {
       "package_id": "@futr-work/reefer-lead-router",
       "slug": "reefer-lead-router",
+      "status": "in_development",
       "title": "Regulated Lead Router Reefer",
       "summary": "Time-sensitive inbound lead enrichment and routing ship with tenant-only multi-port logbook sync and human-gated outreach.",
       "publisher": {
@@ -2615,8 +2636,9 @@
     {
       "package_id": "@futr-work/research-ship-brief",
       "slug": "research-ship-brief",
-      "title": "Primary-Source Research Ship",
-      "summary": "Investigates technical specs, competitors, and codebases from primary sources and produces cited decision briefs.",
+      "status": "available",
+      "title": "Research Brief Ship",
+      "summary": "Answers a technical question from official web pages and writes a short brief with a link for every source it used.",
       "publisher": {
         "name": "futr.work",
         "handle": "futr-work",
@@ -2747,12 +2769,13 @@
         "commission_command": "./bin/shipbroker commission @futr-work/research-ship-brief",
         "platform_fee_bps": 0
       },
-      "package_sha256": "11c65a4c14966525bd295a92cd364abcf39ff5bfc4c314cfee916bdf07191044"
+      "package_sha256": "9ee47494341bfd426b22ab19faeedcdfa8c3cef649b8b6857368e833e8475e86"
     },
     {
       "package_id": "@futr-work/review-booster-pod",
       "slug": "review-booster-pod",
-      "title": "Google Review Booster Pod",
+      "status": "in_development",
+      "title": "Google Review Request Ship",
       "summary": "Invites satisfied customers to leave Google reviews after completed jobs while routing critical feedback privately for human resolution.",
       "publisher": {
         "name": "futr.work",
@@ -2888,7 +2911,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/review-booster-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "be77402d42f9c447df895d493258d7ebbd9ba0bca0ad2f15a9ee2258720dac86"
+      "package_sha256": "4b2f3e50f8000f6cec96b589ed2c7f1f7361a56558fa2fc20d666092850f9e02"
     },
     {
       "package_id": "@futr-work/skunkworks-revenue-scout",
@@ -2998,12 +3021,14 @@
         "platform_fee_bps": 1000,
         "builder_min_share_bps": 7500
       },
-      "package_sha256": "a06df20f819f222f93758663da4161bfd58556deaacd3dc72bd059de532e0019"
+      "status": "in_development",
+      "package_sha256": "d3ac44c3ed14fbd5033fc3b7241ca0164444a848ed70cc6292782a85057732c6"
     },
     {
       "package_id": "@futr-work/speed-to-lead-pod",
       "slug": "speed-to-lead-pod",
-      "title": "Speed-to-Lead Responder Pod",
+      "status": "in_development",
+      "title": "Reply to New Leads Fast Ship",
       "summary": "Scores inbound form and ad leads, prepares sales rep whisper briefs, and queues personalized SMS drafts for human approval.",
       "publisher": {
         "name": "futr.work",
@@ -3143,11 +3168,12 @@
         "commission_command": "./bin/shipbroker commission @futr-work/speed-to-lead-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "9bd719f2d7ce4d9375e50f712697899a32ddb2ba9718abf6ad1cb114eef8736c"
+      "package_sha256": "fe9d1adc0e34e4b9c974c869ecde69c6d74b396eff9a17686075846ebaf724ea"
     },
     {
       "package_id": "@futr-work/survey-vessel-telemetry",
       "slug": "survey-vessel-telemetry",
+      "status": "in_development",
       "title": "Telemetry & Analytics Survey Vessel",
       "summary": "Collects scheduled analytics, search, and health telemetry across properties and surfaces anomalies into actionable reports.",
       "publisher": {
@@ -3273,7 +3299,8 @@
     {
       "package_id": "@futr-work/text-to-pay-pod",
       "slug": "text-to-pay-pod",
-      "title": "Text-to-Pay & Deposit Collector Pod",
+      "status": "in_development",
+      "title": "Text-to-Pay Ship",
       "summary": "Validates invoice balances under money airgap and prepares mobile payment link SMS drafts requiring human approval.",
       "publisher": {
         "name": "futr.work",
@@ -3410,11 +3437,12 @@
         "commission_command": "./bin/shipbroker commission @futr-work/text-to-pay-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "631af98f98c108a261dc0b7634821f4663f60dcbd414042ea56083bd0aa3dd45"
+      "package_sha256": "5e2ad6c5a6558161da2ccbffd1a842c2634e7653188c309db44cc46707db5e7a"
     },
     {
       "package_id": "@futr-work/tugboat-pr-babysitter",
       "slug": "tugboat-pr-babysitter",
+      "status": "in_development",
       "title": "PR Babysitter Tugboat",
       "summary": "Model-agnostic PR babysitter that monitors CI checks, fixes deterministic failures, and requires cross-family verification.",
       "publisher": {
@@ -3550,6 +3578,7 @@
     {
       "package_id": "@futr-work/ux-optimization-ship",
       "slug": "ux-optimization-ship",
+      "status": "in_development",
       "title": "UX Optimization Ship",
       "summary": "Audits any web frontend against 12 real consumer usability friction signals (jargon leakage, scary dev links, setup fear, pricing shock, trust dial, mobile readiness) and emits prioritized fixes.",
       "publisher": {
@@ -3673,7 +3702,8 @@
     {
       "package_id": "@futr-work/voice-receptionist-pod",
       "slug": "voice-receptionist-pod",
-      "title": "Voice Receptionist Pod",
+      "status": "in_development",
+      "title": "Voice Receptionist Ship",
       "summary": "Answers inbound customer calls, qualifies intent and budget, proposes calendar slots, and routes transcripts with human sign-off.",
       "publisher": {
         "name": "futr.work",
@@ -3809,11 +3839,12 @@
         "commission_command": "./bin/shipbroker commission @futr-work/voice-receptionist-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "6812968903e16f50125c7bb59ea8729383f5b4009a92504470c6c7b7d4a84fad"
+      "package_sha256": "f2189fd8c53a804cc96993c3e97071ab91d1d270644ddce55e60350d15eb4e74"
     },
     {
       "package_id": "@futr-work/weather-ship-planner",
       "slug": "weather-ship-planner",
+      "status": "in_development",
       "title": "Risk & Roadmap Weather Ship",
       "summary": "Converts research briefs and telemetry into prioritized, risk-tiered implementation plans and bounded work packets.",
       "publisher": {
@@ -3939,7 +3970,8 @@
     {
       "package_id": "@futr-work/webchat-to-sms-pod",
       "slug": "webchat-to-sms-pod",
-      "title": "Webchat-to-SMS Lead Pod",
+      "status": "in_development",
+      "title": "Webchat-to-Text Ship",
       "summary": "Validates website visitor numbers, filters spam and prompt injections, and drafts SMS handoffs for human review.",
       "publisher": {
         "name": "futr.work",
@@ -4070,7 +4102,7 @@
         "commission_command": "./bin/shipbroker commission @futr-work/webchat-to-sms-pod",
         "platform_fee_bps": 0
       },
-      "package_sha256": "888862b4f0417d524d1a7b048e42439fddc78f3c07d8564dc26b25cd5e400667"
+      "package_sha256": "84f99d49889feb740bedd34ae2663005cdd50ef54b5271054e3b1a60abcd9dfc"
     },
     {
       "package_id": "@redcloudventures/sweeps-list-builder",
@@ -4192,14 +4224,15 @@
         "platform_fee_bps": 1000,
         "builder_min_share_bps": 7500
       },
-      "package_sha256": "735ddfcc54c55cf703f5f91345b964bda966cbd008ae227ebbf497ce3e630738"
+      "status": "in_development",
+      "package_sha256": "c0c662d9c5a37848adbf2bd2ad10b840f3a8818e0fbddd40937abf2a3b8f7205"
     }
   ],
   "attestation": {
     "algorithm": "sha256-canonical",
     "key_id": "deterministic-tree",
     "entry_count": 33,
-    "canonical_sha256": "97510a1aa80024f1a1d93e7b7d6bae2a8ecb59b3d6c80224910f2f4e2e9b18e5",
-    "merkle_root": "858cd6df3efa6df9466ecfd55bdd6e0285f8f2d4ea2b1fb9dd08a37ae3157862"
+    "canonical_sha256": "9f742836788ea344742ecf05b09a7c2e2a0c2d990e1d02fb926d850d83804131",
+    "merkle_root": "9413eff6b47d8134ea8e693fab5e863aab8b293227ab47d933ebfeb2cc9ac75c"
   }
 }

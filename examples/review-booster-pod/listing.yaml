@@ -1,6 +1,6 @@
 schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
 package_id: "@futr-work/review-booster-pod"
-title: "Google Review Booster Pod"
+title: "Google Review Request Ship"
 summary: "Invites satisfied customers to leave Google reviews after completed jobs while routing critical feedback privately for human resolution."
 publisher:
   name: "futr.work"

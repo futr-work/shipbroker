@@ -1,6 +1,6 @@
 schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
 package_id: "@futr-work/authority-seo-pod"
-title: "Authority SEO Pod"
+title: "Search Visibility Ship"
 summary: "Monitors robots.txt crawler rules (Googlebot, GPTBot, ClaudeBot, PerplexityBot) and XML sitemaps read-only to prevent traffic drops."
 publisher:
   name: "futr.work"

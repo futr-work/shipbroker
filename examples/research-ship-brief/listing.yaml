@@ -1,7 +1,7 @@
 schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
 package_id: "@futr-work/research-ship-brief"
-title: "Primary-Source Research Ship"
-summary: "Investigates technical specs, competitors, and codebases from primary sources and produces cited decision briefs."
+title: "Research Brief Ship"
+summary: "Answers a technical question from official web pages and writes a short brief with a link for every source it used."
 publisher:
   name: "futr.work"
   handle: "futr-work"

@@ -1,6 +1,6 @@
 schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
 package_id: "@futr-work/text-to-pay-pod"
-title: "Text-to-Pay & Deposit Collector Pod"
+title: "Text-to-Pay Ship"
 summary: "Validates invoice balances under money airgap and prepares mobile payment link SMS drafts requiring human approval."
 publisher:
   name: "futr.work"

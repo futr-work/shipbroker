@@ -1,6 +1,6 @@
 schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
 package_id: "@futr-work/webchat-to-sms-pod"
-title: "Webchat-to-SMS Lead Pod"
+title: "Webchat-to-Text Ship"
 summary: "Validates website visitor numbers, filters spam and prompt injections, and drafts SMS handoffs for human review."
 publisher:
   name: "futr.work"
