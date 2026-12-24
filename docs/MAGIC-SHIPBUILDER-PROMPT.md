@@ -2,6 +2,8 @@
 
 Paste this prompt into any AI model (Claude, Gemini, ChatGPT, local models, or Managed Harbor) along with 1 to 3 sentences describing what you want automated. The model acts as a **Naval Architect** and compiles a complete, schema-valid Shipbroker `ship.v1` package without making the human fill out dozens of manual form fields.
 
+Have your own files, expertise and tools to build in? Use the [Custom Shipbuilder prompt](CUSTOM-SHIPBUILDER-PROMPT.md).
+
 ---
 
 ## Copy-and-Paste Master Prompt
