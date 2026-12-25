@@ -15,6 +15,7 @@ from conformance.cli import main as cli_main
 from conformance.maker import generate_ship_blueprint
 from conformance.registry import (
     build_registry_index,
+    listed_entries,
     verify_registry_index,
     write_static_directory,
 )
@@ -40,10 +41,28 @@ class ShipbrokerRegistryTests(unittest.TestCase):
         self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] == "free"), 27)
         self.assertEqual(sum(1 for e in data["entries"] if e["pricing_model"] != "free"), 6)
 
+        # Listing follows from having a job. No package can ask to be listed.
+        for e in data["entries"]:
+            has_job = bool(e.get("voyage") or e.get("offline_workload"))
+            self.assertEqual(e["status"], "available" if has_job else "in_development", e["package_id"])
+            self.assertNotRegex(e["title"], r"(?i)\bpods?\b")
+        self.assertEqual([e["slug"] for e in listed_entries(data)], ["research-ship-brief"])
+
         pkg_dirs = sorted(p for p in EXAMPLES.iterdir() if p.is_dir())
         rebuilt = build_registry_index(pkg_dirs, execute_trials=False)
         self.assertEqual(rebuilt["attestation"]["canonical_sha256"], data["attestation"]["canonical_sha256"])
         self.assertEqual(rebuilt["attestation"]["merkle_root"], data["attestation"]["merkle_root"])
+
+    def test_status_cannot_be_claimed_without_a_job(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / "c.json"
+            catalog.write_text(json.dumps({"listings": [{"package_id": "@x/y", "slug": "y", "status": "available"}]}))
+            built = build_registry_index([], commercial_catalog=catalog)
+        self.assertEqual(built["entries"][0]["status"], "in_development")
+        self.assertEqual(listed_entries(built), [])
+        forged = build_registry_index([EXAMPLES / "ferry-fleet-digest"], execute_trials=False)
+        forged["entries"][0]["status"] = "available"
+        self.assertTrue(any("declared job" in e for e in verify_registry_index(forged)[1]))
 
     def test_registry_tamper_and_hmac_verification(self) -> None:
         pkg_dirs = sorted(p for p in EXAMPLES.iterdir() if p.is_dir())[:3]

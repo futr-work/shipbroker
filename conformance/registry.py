@@ -88,6 +88,16 @@ def _rating_code(rating: str) -> str:
     return "B"
 
 
+def listing_status(entry: dict[str, Any]) -> str:
+    """Only a Ship that declares a job a berth can run is available. Worked out here, never set by hand."""
+    return "available" if entry.get("voyage") or entry.get("offline_workload") else "in_development"
+
+
+def listed_entries(index_data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Entries the public directory shows. The rest stay in registry.json for Ships already commissioned."""
+    return [e for e in index_data.get("entries", []) if e.get("status") == "available"]
+
+
 def build_registry_entry(
     pkg_dir: Path,
     *,
@@ -134,6 +144,7 @@ def build_registry_entry(
     return {
         "package_id": package_id,
         "slug": hull["id"],
+        "status": listing_status(ship),
         "title": listing["title"],
         "summary": listing["summary"],
         "publisher": listing["publisher"],
@@ -206,6 +217,7 @@ def _load_commercial_catalog(catalog_path: Path) -> list[dict[str, Any]]:
     for item in listings:
         entry = dict(item)
         entry.pop("package_sha256", None)
+        entry["status"] = listing_status(entry)
         entry["package_sha256"] = _sha256_bytes(_canonical_json(entry).encode("utf-8"))
         out.append(entry)
     return out
@@ -298,6 +310,8 @@ def verify_registry_index(
         if pid in seen_ids:
             errors.append(f"duplicate package_id in registry entries: {pid}")
         seen_ids.add(pid)
+        if entry.get("status") != listing_status(entry):
+            errors.append(f"status does not match the declared job for {pid}")
 
     algo = attestation.get("algorithm")
     if algo == "hmac-sha256":
@@ -351,13 +365,18 @@ def verify_registry_index(
 
 
 def render_directory_html(index_data: dict[str, Any]) -> str:
+    listed = listed_entries(index_data)
+    free_count = sum(1 for e in listed if e.get("pricing_model") == "free")
+    paid_count = len(listed) - free_count
+    # Tabs and filters only help once there is something to filter.
+    filters_hidden = " hidden" if len(listed) < 6 else ""
     embedded_json = json.dumps(index_data, indent=2, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Shipbroker open-source and commercial Ship registry for futr.work modular business pods. Inspect ship.v1 manifests, safety ratings, and launch in Managed Harbor." />
+  <meta name="description" content="Shipbroker open-source and commercial Ship registry for futr.work. Inspect ship.v1 manifests, safety ratings, and launch in Managed Harbor." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23f6f5f0' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E" />
   <title>Shipbroker Directory — Build your AI fleet once. Run it on any model.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -414,6 +433,11 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     code, pre, .mono {{
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }}
+    [hidden] {{ display: none !important; }}
+    .plain {{ margin: 0; font-size: 13.5px; }}
+    .plain div {{ display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }}
+    .plain dt {{ color: var(--muted); }}
+    .plain dd {{ margin: 0; font-weight: 600; overflow-wrap: anywhere; }}
     .tabular {{ font-variant-numeric: tabular-nums; }}
     a {{ color: var(--marine); text-decoration: none; transition: color 200ms var(--ease); }}
     a:hover {{ color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }}
@@ -772,7 +796,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         <div class="pill"><span class="dot"></span><span class="mono">OPEN STANDARD · SHIP.V1</span></div>
         <h1>Build your AI fleet once.<br/>Run it on any model.</h1>
         <p class="sub">
-          Pick a free open-source Ship or charter a commercial one. Plug in your own models and secrets vault. Keep your memory in your own Harbor.
+          Every Ship listed here has a real job it can run. More are being built and tested, and join the list when they work. Plug in your own models and keep your data in your own Harbor.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="maker.html">Open Ship Maker &rarr;</a>
@@ -782,8 +806,8 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       </div>
       <aside class="ledger">
         <div class="ledger-title">Fleet Ledger</div>
-        <div class="ledger-row"><span>Open-Source Ships</span><strong>{sum(1 for e in index_data.get("entries", []) if e.get("pricing_model") == "free")} Free · 0% Fee</strong></div>
-        <div class="ledger-row"><span>Commercial Ships</span><strong>{sum(1 for e in index_data.get("entries", []) if e.get("pricing_model") != "free")} Paid · 10% Platform</strong></div>
+        <div class="ledger-row"><span>Open-Source Ships</span><strong>{free_count} Free · 0% Fee</strong></div>
+        <div class="ledger-row"><span>Commercial Ships</span><strong>{paid_count} Paid · 10% Platform</strong></div>
         <div class="ledger-row"><span>Builder Share</span><strong>&ge;50% Guaranteed</strong></div>
         <div class="ledger-row"><span>Registry Digest</span><strong>{index_data.get("attestation", dict()).get("canonical_sha256", "")[:16]}&hellip;</strong></div>
       </aside>
@@ -793,7 +817,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       <div class="how-step">
         <div class="how-num">01 · Shipbroker (Packaging &amp; Catalog)</div>
         <h3>Pick or draft a Ship</h3>
-        <p>Start with a verified open-source Ship or modular business pod, charter a commercial one, or draft a custom <code>ship.yaml</code> in the <a href="maker.html">Ship Maker</a>.</p>
+        <p>Start with a listed Ship, or draft a custom <code>ship.yaml</code> in the <a href="maker.html">Ship Maker</a>.</p>
       </div>
       <div class="how-step">
         <div class="how-num">02 · <a href="https://github.com/futr-work/shipyard" target="_blank" rel="noopener">Shipyard</a> (Runtime Engine)</div>
@@ -808,15 +832,15 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
     </section>
 
     <div class="seg-bar">
-      <div class="seg-tabs" role="tablist" aria-label="Pricing tier">
-        <button type="button" class="seg-tab active" data-pricing="">All Ships ({len(index_data.get("entries", []))})</button>
-        <button type="button" class="seg-tab" data-pricing="free">Free Open-Source ({sum(1 for e in index_data.get("entries", []) if e.get("pricing_model") == "free")})</button>
-        <button type="button" class="seg-tab" data-pricing="paid">Commercial Paid ({sum(1 for e in index_data.get("entries", []) if e.get("pricing_model") != "free")})</button>
+      <div class="seg-tabs" role="tablist" aria-label="Pricing tier"{filters_hidden}>
+        <button type="button" class="seg-tab active" data-pricing="">All Ships ({len(listed)})</button>
+        <button type="button" class="seg-tab" data-pricing="free">Free Open-Source ({free_count})</button>
+        <button type="button" class="seg-tab" data-pricing="paid">Commercial Paid ({paid_count})</button>
       </div>
       <div id="countLabel" style="font-size:13px;color:var(--muted);">Loading fleet...</div>
     </div>
 
-    <section class="controls-frame" aria-label="Filter Ships">
+    <section class="controls-frame" aria-label="Filter Ships"{filters_hidden}>
       <div class="controls">
       <input id="searchInput" type="search" aria-label="Search ships" placeholder="Search ships, stages, classes..." />
       <select id="stageFilter" aria-label="Filter by pipeline stage">
@@ -1075,8 +1099,33 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         }}
       }}
 
+      function listedShips(data) {{
+        return ((data && data.entries) || []).filter(function (e) {{ return e.status === "available"; }});
+      }}
+
+      function plainName(name) {{
+        const words = String(name || "").replace(/[_-]+/g, " ").trim();
+        return words.charAt(0).toUpperCase() + words.slice(1);
+      }}
+
+      function plainFacts(entry) {{
+        const cargo = entry.cargo || {{}};
+        const names = function (list, none) {{
+          return (list || []).map(function (i) {{ return plainName(i.name); }}).join(", ") || none;
+        }};
+        const rows = [
+          ["You give it", names(cargo.inputs, "Nothing")],
+          ["You get back", names(cargo.outputs, "Not stated")],
+          ["Connects to", (entry.secret_slots || []).map(function (s) {{ return s.name; }}).join(", ") || "No accounts of yours"],
+          ["Price", entry.pricing_model === "free" ? "Free. You pay for the AI models you use" : (entry.price_display || entry.pricing_model)]
+        ];
+        return '<dl class="plain">' + rows.map(function (r) {{
+          return '<div><dt>' + escapeHtml(r[0]) + '</dt><dd>' + escapeHtml(r[1]) + '</dd></div>';
+        }}).join("") + '</dl>';
+      }}
+
       function openShipFromUrl(data) {{
-        const entries = (data && data.entries) || [];
+        const entries = listedShips(data);
         let target = "";
         const hash = window.location.hash || "";
         if (hash.startsWith("#ship=")) {{
@@ -1112,7 +1161,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
       }}
 
       function render(data) {{
-        const entries = data.entries || [];
+        const entries = listedShips(data);
         const att = data.attestation || {{}};
         const q = document.getElementById("searchInput").value.trim().toLowerCase();
         const stage = document.getElementById("stageFilter").value;
@@ -1137,7 +1186,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
         }});
 
         document.getElementById("countLabel").textContent =
-          "Showing " + filtered.length + " of " + entries.length + " verified Ships";
+          "Showing " + filtered.length + " of " + entries.length + (entries.length === 1 ? " Ship" : " Ships");
         document.getElementById("attestationLabel").textContent =
           "Attestation: " + (att.algorithm || "sha256-canonical") + " · sha256:" + String(att.canonical_sha256 || "").slice(0, 12);
         document.getElementById("footerDigest").textContent =
@@ -1190,11 +1239,7 @@ def render_directory_html(index_data: dict[str, Any]) -> str:
               '</div>' +
               '<h2>' + escapeHtml(e.title) + '</h2>' +
               '<p class="summary">' + escapeHtml(e.summary) + '</p>' +
-              '<div class="meta-row">' +
-                '<span class="chip">' + escapeHtml(e.hull.pipeline_stage) + '</span>' +
-                '<span class="chip">' + escapeHtml(e.hull.containment) + '</span>' +
-                '<span class="chip">' + escapeHtml(e.logbook.sync_topology) + '</span>' +
-              '</div>' +
+              plainFacts(e) +
             '</div>' +
             '<div>' + actionBlock + '</div>' +
           '</article>';

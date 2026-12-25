@@ -1,6 +1,6 @@
 schema: "https://futr.work/shipbroker/spec/schemas/listing.v1.schema.json"
 package_id: "@futr-work/model-governor-pod"
-title: "Model Governor Pod"
+title: "AI Spend & Limits Monitor Ship"
 summary: "Monitors AI provider rate limits, latency, and spend ceilings read-only to recommend failover routes across independent model families."
 publisher:
   name: "futr.work"
