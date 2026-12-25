@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # lifeboat-wip-snapshot runs its sea trials with Bun.
+      - uses: oven-sh/setup-bun@v2
       - name: Rebuild and verify Shipbroker static directory & Ship Maker
         run: |
           ./bin/shipbroker registry build
